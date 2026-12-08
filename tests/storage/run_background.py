@@ -1,12 +1,12 @@
 """Foreground -> background using emitted BIN and real kernel, not Digital."""
 import struct
-from run_storage import StorageCPU, ROOT, image_words
+from run_storage import StorageCPU, ROOT, image_words,file_record
 
 def net(c): return ''.join(map(chr,c.network_out)).replace('\r','')
 def remote(c, command):
-    n=net(c).count('aurora:remote:/ > ')
+    n=net(c).count('root@aurora-remote:~ > ')
     c.network_in.extend(map(ord,command+'\r\n'))
-    c.until(lambda:net(c).count('aurora:remote:/ > ')>n,limit=8000000)
+    c.until(lambda:net(c).count('root@aurora-remote:~ > ')>n,limit=8000000)
 
 class BackgroundCPU(StorageCPU):
     def __init__(self, words):
@@ -44,12 +44,12 @@ raw=(ROOT/'tests/storage/build/background_contract.bin').read_bytes()
 code=list(struct.unpack('<'+'I'*(len(raw)//4),raw))
 exe=[0x41455845,1,16,22+len(code),0x80000000,3,2,1,16,6,1,0,0,0,0,0,
      0x80000000,22,len(code),len(code),1,0]+code
-at=16+40 # replace guess-number only in test memory
+at=file_record(words,'guess-number') # replace guess-number only in test memory
 words[at+1]=len(words); words[at+2]=words[at+37]=len(exe)
 words[at+3]=sum(exe)&0xffffffff
 words[at+4:at+36]=list(map(ord,'detach'))+[0]*26
 words.extend(exe); words[3]=len(words)
-c=BackgroundCPU(words); c.until(lambda:c.prompt_count==1 and net(c).endswith('aurora:remote:/ > '))
+c=BackgroundCPU(words); c.until(lambda:c.prompt_count==1 and net(c).endswith('root@aurora-remote:~ > '))
 c.muted_banks.add(0)
 c.command_done('detach &'); c.until(lambda:(0,1234) in c.sleeps); silent(c)
 c.run_program('detach','FG READY')
@@ -73,9 +73,9 @@ print('PASS Background: callback/defer rejection, busy atomicity, same bank/stac
 # Remote detach also returns its own prompt, not the local one; CRLF consumed.
 start=len(net(c)); c.network_in.extend(map(ord,'detach\r\n'))
 c.until(lambda:'FG READY' in net(c)[start:])
-n=net(c).count('aurora:remote:/ > '); c.network_in.extend(map(ord,'b\r\n'))
+n=net(c).count('root@aurora-remote:~ > '); c.network_in.extend(map(ord,'b\r\n'))
 c.until(lambda:(0,2345) in c.sleeps); silent(c)
-c.until(lambda:net(c).count('aurora:remote:/ > ')>n)
+c.until(lambda:net(c).count('root@aurora-remote:~ > ')>n)
 c.command_done('ps'); assert 'remote   BG' in c.output
 c.command_done('kill 1')
 assert 'name=detach slot=1 bank=0 remote background' in net(c)
@@ -86,7 +86,7 @@ c.sleeps.clear()
 c.muted_banks.add(0)
 c.command_done('detach &'); c.until(lambda:(0,1234) in c.sleeps); silent(c)
 c.run_program('compiler','Source > ')
-start=len(c.output); c.pending.extend('tinyc/hello.c\r')
+start=len(c.output); c.pending.extend('src/hello.c\r')
 c.until(lambda:'Output > ' in c.output[start:])
 n=c.prompt_count; c.pending.extend('busycompile\ry\r')
 c.until(lambda:c.prompt_count>n,limit=20000000)

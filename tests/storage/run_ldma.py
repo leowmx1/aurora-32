@@ -1,7 +1,7 @@
 """Production loader with ideal LDMA: actual BIN, not Digital timing."""
 import struct
 from collections import Counter
-from run_storage import StorageCPU, image_words, ROOT
+from run_storage import StorageCPU, image_words, ROOT,file_record
 
 
 for quick, duration in ((False, 50000), (True, 0)):
@@ -13,7 +13,7 @@ for quick, duration in ((False, 50000), (True, 0)):
     before_urom_reads = c.cpu_urom_reads
     c.pending.extend(('quickrun ' if quick else 'run ') + 'calculator\r')
     c.until(lambda:not c.kernel_mode, limit=8000000)
-    off = c.image[17]
+    off = c.image[file_record(c.image)+1]
     assert c.dma_jobs == [(off + c.image[off+17], 0, c.image[off+18])]
     assert c.cpu_urom_writes == 0 and c.storage_writes == 0
     assert c.dma_deadline is None
@@ -41,7 +41,7 @@ exe = [0x41455845,1,16,size,0x80000000,3,2,3,16,6,1,0,0,0,0,0,
        0x80000008,42,len(code)-8,len(code)-8,1,0,
        0x81004000,34+len(code),4,9,2,0] + code + data
 origin = len(image)
-image[17] = origin; image[18] = image[53] = len(exe); image[19] = sum(exe)&0xffffffff
+image[file_record(image)+1] = origin; image[file_record(image)+2] = image[file_record(image)+37] = len(exe); image[file_record(image)+3] = sum(exe)&0xffffffff
 image.extend(exe); image[3] = len(image)
 c = StorageCPU(image)
 for i in range(9): c.mem[0x81004000+i] = 0xdeadbeef
@@ -95,8 +95,8 @@ for fault in ('corrupt', 'sum', 'tail', 'stuck', 'busy'):
 
 def run_layout(executable, jobs):
     image = image_words(); origin = len(image)
-    image[17] = origin; image[18] = image[53] = len(executable)
-    image[19] = sum(executable)&0xffffffff
+    image[file_record(image)+1] = origin; image[file_record(image)+2] = image[file_record(image)+37] = len(executable)
+    image[file_record(image)+3] = sum(executable)&0xffffffff
     image.extend(executable); image[3] = len(image)
     c = StorageCPU(image)
     c.until(lambda:c.prompt_count == 1)
@@ -125,7 +125,7 @@ exe=[0x41455845,1,16,size,0x80000000,3,2,2,16,6,1,0,0,0,0,0,
      0x80000000+duplicate,28,8,8,1,0]+code
 c=run_layout(exe, [(28,0,len(code)),(28,duplicate,8)])
 assert c.rom[duplicate:duplicate+8] == code[:8]
-origin = c.image[17]
+origin = c.image[file_record(c.image)+1]
 reads = Counter(c.storage_reads)
 assert all(reads[origin+28+i] == (1 if i<8 else 0) for i in range(len(code)))
 print('PASS readback SUM: shared-source correction without full source scan', flush=True)

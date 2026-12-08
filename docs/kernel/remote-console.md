@@ -5,8 +5,8 @@
 
 | 端点 | 输入 / 输出 | 提示符 |
 |---|---|---|
-| 本地 | 键盘 IRQ / 终端 MMIO | `aurora:/ >` |
-| 远程 | Telnet IRQ / Telnet MMIO | `aurora:remote:/ >` |
+| 本地 | 键盘 IRQ / 终端 MMIO | `root@aurora:~ >` |
+| 远程 | Telnet IRQ / Telnet MMIO | `root@aurora-remote:~ >` |
 
 Telnet 数据地址 `0x06000000`、硬中断向量 `0x03000002` 不变。
 每端有独立的命令行、CRLF 状态、最近十条命令历史和提示状态。

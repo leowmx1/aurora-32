@@ -1,5 +1,5 @@
 """Actual production BIN: ASFS2 management, editor persistence, quickrun."""
-from run_storage import StorageCPU, image_words
+from run_storage import StorageCPU, image_words,file_record
 
 
 def shell(cpu, command, expected):
@@ -58,7 +58,7 @@ def main():
     # A reset re-reads modified EEPROM rather than depending on kernel cache.
     again=StorageCPU(cpu.image.copy()); again.until(lambda:again.prompt_count==1)
     shell(again,'ls work','Directory not found.')
-    words=image_words(); words[19]^=1  # wrong checksum, executable bytes unchanged
+    words=image_words(); words[file_record(words)+3]^=1  # wrong checksum, executable bytes unchanged
     quick=StorageCPU(words); quick.until(lambda:quick.prompt_count==1)
     shell(quick,'run calculator','Load failed:')
     assert quick.loaded_writes>0 and quick.user_steps==0  # checksum now completes during Copy
@@ -68,7 +68,7 @@ def main():
     assert 'Copy   [' in report and 'Check  [' not in report and 'Verify [' not in report
     quick.command('2+3','Result: 5'); quick.quit_key()
     print('PASS quickrun skips checksum comparison and executes; normal run rejects',flush=True)
-    words=image_words(); words[words[17]+16]=0x01000000
+    words=image_words(); words[words[file_record(words)+1]+16]=0x01000000
     bad=StorageCPU(words); bad.until(lambda:bad.prompt_count==1)
     shell(bad,'quickrun calculator','Load failed:')
     assert bad.loaded_writes==0

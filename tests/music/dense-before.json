@@ -1,0 +1,8 @@
+{
+  "attacks": 135,
+  "dropped": 28,
+  "max_error_ms": 455.7,
+  "p95_error_ms": 221.0,
+  "max_append_ms": 2167.4,
+  "append_calls": 261
+}

@@ -28,10 +28,10 @@ class ObservedCPU(StorageCPU):
         super().step()
 
 def net(c): return ''.join(map(chr,c.network_out)).replace('\r','')
-REMOTE='aurora:remote:/ > '
+REMOTE='root@aurora-remote:~ > '
 c=ObservedCPU(); c.until(lambda:c.prompt_count==1 and net(c).endswith(REMOTE))
 c.run_program('compiler','Source > ')
-c.pending.extend('tinyc/compiler.c\r')
+c.pending.extend('src/compiler.c\r')
 c.until(lambda:c.read_calls>=1)
 for _ in range(12):
     n=net(c).count(REMOTE); c.network_in.extend(map(ord,'ls\r\n'))
@@ -50,7 +50,7 @@ print(f'PASS compiler reads full source during remote ls: {len(c.fs_busy)} actua
 c=StorageCPU(); c.until(lambda:c.prompt_count==1 and net(c).endswith(REMOTE))
 c.network_in.extend(map(ord,'compiler\r\n'))
 c.until(lambda:'Source > ' in net(c))
-c.network_in.extend(map(ord,'tinyc/hello.c\r\n'))
+c.network_in.extend(map(ord,'src/hello.c\r\n'))
 c.until(lambda:'Output > ' in net(c))
 c.network_in.extend(map(ord,'linechoice\r\n'))
 c.until(lambda:'Run in background? [Y/n] > ' in net(c))
@@ -64,7 +64,7 @@ print('PASS remote CRLF pairing and bare-LF default answer',flush=True)
 
 c=StorageCPU(); c.until(lambda:c.prompt_count==1)
 c.run_program('compiler','Source > ')
-c.pending.extend('tinyc/hello.c\r'); c.until(lambda:'Output > ' in c.output)
+c.pending.extend('src/hello.c\r'); c.until(lambda:'Output > ' in c.output)
 before=c.storage_writes
 c.pending.extend('cancelled\rq\r')
 c.until(lambda:process_exited(c.output,'compiler'))

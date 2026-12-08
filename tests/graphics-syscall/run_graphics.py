@@ -11,6 +11,8 @@ REGS = [0x09000000+i*0x100000 for i in range(5)]
 DATA = 0x09600000
 PARAMS = REGS+[0x09500000,DATA,DATA+1,0x09800000]
 MODE = 0x09800000
+SCALE = 0x09700000
+BUFFER = 0x09a00000
 WIDTH,HEIGHT=480,240
 RECTS = [(40, 25, 80, 50, 4), (5, 5, 25, 15, 2), (125, 80, 30, 15, 3)]
 
@@ -22,9 +24,15 @@ class GraphicsCPU(CheckedCPU):
         self.commands = []
         self.operations = []
         self.writes = []
-        self.screen = [-1] * (WIDTH*HEIGHT)
+        self.buffers = [[-1] * (WIDTH*HEIGHT) for _ in range(2)]
+        self.display_page = 0
+        self.flips = []
+        self.job_pages = []
+        self.physical_operations = []
         self.data_ram={}
+        self.capture_ram=[]
         self.image_bits=[]
+        self.scales=[]
         self.deadline = None
         self.duration = duration
         self.inject_keyboard = inject
@@ -35,22 +43,38 @@ class GraphicsCPU(CheckedCPU):
         self.injected_keys = 0
         self.user_yields = 0
 
+    @property
+    def screen(self):
+        return self.buffers[self.display_page]
+
     def complete(self):
         if self.deadline is not None and self.steps >= self.deadline and not self.stuck:
             x, y, w, h, color, bg, low, high, mode = self.operations[-1]
             bits = self.image_bits[-1]
+            scale = self.scales[-1]
+            target = self.buffers[self.job_pages[-1]]
+            if mode in (3,4):
+                indices=[row*WIDTH+col for row in range(y,y+h) for col in range(x,x+w)]
+                if mode==3:
+                    self.capture_ram=[target[i] for i in indices]
+                else:
+                    assert len(self.capture_ram)==w*h, 'restore dimensions differ from capture'
+                    for i,c in zip(indices,self.capture_ram): target[i]=c
+                self.busy_ticks += self.ticks - self.ticks_at_start
+                self.deadline=None
+                return
             for row in range(y, y+h):
                 for col in range(x, x+w):
-                    bit = (bits >> ((row-y)*w + col-x)) & 1
+                    bit = (bits >> ((row-y)*w*scale*scale + (col-x)*scale)) & 1
                     if mode == 0 or bit:
-                        self.screen[row*WIDTH+col] = color
+                        target[row*WIDTH+col] = color
                     elif mode == 1:
-                        self.screen[row*WIDTH+col] = bg
+                        target[row*WIDTH+col] = bg
             self.busy_ticks += self.ticks - self.ticks_at_start
             self.deadline = None
 
     def read(self, address):
-        assert address == 0x0d000000 or not 0x0a000000 <= address < 0x10000000, 'retired graphics / write-only MIDI read'
+        assert address in (0x0d000000,0x0d000001,0x0e000000) or not 0x0a000000 <= address < 0x10000000, 'retired graphics / write-only MIDI read'
         if 0x09000000 <= address < 0x0a000000:
             assert address == STATUS, 'reserved or unexpected graphics register read'
         if address == STATUS:
@@ -60,12 +84,17 @@ class GraphicsCPU(CheckedCPU):
         return super().read(address)
 
     def write(self, address, value):
+        if address == BUFFER:
+            assert self.kernel_mode and not self.ie and value in (0,1)
+            self.display_page=value
+            self.flips.append((self.steps,value))
+            return  # B is independent of engine busy and does not draw pixels.
         # MidiDevice handles valid 0x0A writes before reaching this layer.
-        assert address == 0x0d000000 or not 0x0a000000 <= address < 0x10000000, 'retired graphics / unhandled MIDI write'
+        assert address in (0x0d000000,0x0d000001,0x0e000000) or not 0x0a000000 <= address < 0x10000000, 'retired graphics / unhandled MIDI write'
         if 0x09000000 <= address < 0x0a000000:
-            assert address in PARAMS or address == STATUS or DATA<=address<DATA+3600, 'unexpected graphics register'
+            assert address in PARAMS or address in (STATUS,SCALE) or DATA<=address<DATA+3600, 'unexpected graphics register'
         assert address != 0x03000003, 'graphics IVT entry must not be installed'
-        if address in PARAMS or address == STATUS or DATA<=address<DATA+3600:
+        if address in PARAMS or address in (STATUS,SCALE) or DATA<=address<DATA+3600:
             assert self.kernel_mode and not self.ie
             self.complete()
             if address == STATUS and value == 0:
@@ -78,22 +107,31 @@ class GraphicsCPU(CheckedCPU):
             elif value == 1:
                 rect = tuple(self.params[r] for r in REGS)
                 x, y, w, h, color = rect
+                assert 0 <= y < 2*HEIGHT
+                page,y=divmod(y,HEIGHT)
                 assert 0 <= x < WIDTH and 0 <= y < HEIGHT
                 assert 0 < w <= WIDTH-x and 0 < h <= HEIGHT-y
                 mode = self.params[MODE]
-                assert mode in (0, 1, 2)
+                assert mode in (0, 1, 2, 3, 4)
                 # The complete transfer belongs to this job; no stale words
                 # or old low-four-bit register aliases are accepted.
                 last_stop=max(i for i,pair in enumerate(self.writes[:-1]) if pair==(STATUS,0))
                 actual=[a for a,v in self.writes[last_stop:]]
-                count=len(actual)-9 if mode else 0
-                if mode: assert count==(w*h+31)//32 or (w*h<=32 and count==2)
-                sequence = [STATUS] + (REGS+[0x09500000]+[DATA+i for i in range(count)]+[MODE] if mode else REGS + [MODE]) + [STATUS]
+                scale=self.params[SCALE]
+                bitmap=mode in (1,2)
+                assert scale>=1 and (bitmap or scale==1)
+                count=len(actual)-10 if bitmap else 0
+                if bitmap: assert count==(w*h*scale*scale+31)//32 or (w*h<=32 and count==2 and scale==1)
+                sequence = [STATUS] + (REGS+[0x09500000]+[DATA+i for i in range(count)]+[SCALE,MODE] if bitmap else REGS + [SCALE,MODE]) + [STATUS]
                 assert [a for a, v in self.writes[-len(sequence):]] == sequence
                 assert self.writes[-len(sequence)][1] == 0
-                self.commands.append(rect)
-                self.operations.append(tuple(self.params.get(r, 0) for r in PARAMS))
-                self.image_bits.append(sum(self.data_ram[i]<<(32*i) for i in range(count)) if mode else 0)
+                self.commands.append((x,y,w,h,color))
+                physical=tuple(self.params.get(r, 0) for r in PARAMS)
+                self.physical_operations.append(physical)
+                self.job_pages.append(page)
+                self.operations.append((x,y)+physical[2:])
+                self.scales.append(scale)
+                self.image_bits.append(sum(self.data_ram[i]<<(32*i) for i in range(count)) if bitmap else 0)
                 self.deadline = self.steps + self.duration
                 self.ticks_at_start = self.ticks
                 self.injected = False
@@ -139,7 +177,7 @@ def run():
         cpu = GraphicsCPU(demo, duration=duration)
         cpu.until(lambda: cpu.halted)
         assert cpu.exit_commands == RECTS + [(56,40,8,8,2), (104,40,8,8,2), (56,52,8,2,3)]
-        assert len(cpu.exit_writes) == 54
+        assert len(cpu.exit_writes) == 60
         assert 'Graphics complete:' in cpu.output and 'exited with code 0.' in cpu.output
         expected = [-1]*115200
         for x,y,w,h,c in RECTS + [(56,40,8,8,5), (56,52,8,2,3)]:
@@ -160,7 +198,7 @@ def run():
     assert 'GRAPHICS CONTRACT PASS' in cpu.output, cpu.output
     assert 'exited with code 0.' in cpu.output
     assert cpu.exit_commands == [(0, 0, 480, 240, 0)] + RECTS + [(479, 239, 1, 1, 4)]
-    assert len(cpu.exit_writes) == 40 and cpu.injected_keys == 5 and cpu.busy_ticks > 0
+    assert len(cpu.exit_writes) == 45 and cpu.injected_keys == 5 and cpu.busy_ticks > 0
     assert cpu.restores == 5 and not cpu.snapshots
     assert cpu.exit_screen.count(4) == 4001 and cpu.exit_screen.count(2) == 375
     assert cpu.exit_screen.count(3) == 450 and cpu.exit_screen.count(0) == 110374
@@ -169,7 +207,7 @@ def run():
     cpu = GraphicsCPU(ROOT / 'tests/graphics-syscall/build/contract.bin', inject=True, stuck=True)
     cpu.until(lambda: cpu.halted)
     assert 'Graphics timeout (10 s).' in cpu.output and 'exited with code 1.' in cpu.output
-    assert len(cpu.exit_commands) == 1 and len(cpu.exit_writes) == 8
+    assert len(cpu.exit_commands) == 1 and len(cpu.exit_writes) == 9
     print('PASS stuck status: user timeout without an in-kernel busy loop or command overwrite')
 
     cpu = GraphicsCPU(demo, stuck=True)

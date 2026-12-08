@@ -46,6 +46,9 @@ int main() { print(a); print(b[0]); print(b[1]); scratch[0]=42; print(scratch[0]
     while cpu.exit_code is None: cpu.step()
     assert cpu.exit_code==0 and cpu.compiled,cpu.output
     out=ROOT/'tests/compiler/build/noinit.bin'
+    assert 'Loading: 100%' in cpu.output and '\rLoading:' not in cpu.output,cpu.output
+    assert '\b'*13 in cpu.output,cpu.output
+    out.parent.mkdir(parents=True,exist_ok=True)
     out.write_bytes(struct.pack('<'+'I'*len(cpu.compiled),*cpu.compiled))
     generated=PoisonCompilerCPU(out,'')
     while generated.exit_code is None: generated.step()

@@ -32,7 +32,7 @@ def compile_source(source, output='native', expected_error=None, image=None, bac
     words[off:off+len(data)]=data; words[at+2]=len(data); words[at+3]=sum(data)&0xffffffff
     before=words.copy()
     c=StorageCPU(words); c.until(lambda:c.prompt_count==1)
-    c.run_program('compiler','Source > ')
+    c.run_program('-d compiler','Source > ')
     c.pending.extend('docs/notes.txt\r')
     c.until(lambda:'Output > ' in c.output,limit=8000000)
     n=c.prompt_count; start=len(c.output); c.pending.extend(output+'\r'+background_answer+'\r')
@@ -50,7 +50,7 @@ def compile_source(source, output='native', expected_error=None, image=None, bac
 
 
 def run_generated(c, output='native', expected='', exit_code=0):
-    start=len(c.output); c.command_done('run '+output)
+    start=len(c.output); c.command_done('run -d '+output)
     report=c.output[start:]
     assert expected in report, report
     assert f'exited with code {exit_code}.' in report, report
@@ -63,7 +63,7 @@ def main():
 int twice(int value) { return value*2; }
 int main() { print(twice(21)); return 0; }''')
     # A background progress line may follow the already-printed shell prompt.
-    progress=[s for s in c.output.replace('aurora:/ > ','').splitlines() if s.startswith('  Function: ')]
+    progress=[s for s in c.output.replace('root@aurora:~ > ','').splitlines() if s.startswith('  Function: ')]
     assert progress==['  Function: twice','  Function: main'],c.output
     assert c.output.index('Compiling...')<c.output.index(progress[0])<c.output.index('Saving executable...')
     run_generated(c,expected='42\n')

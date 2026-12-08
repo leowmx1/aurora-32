@@ -6,6 +6,14 @@
 
 ## 工具清单
 
+音乐导入另提供标准库 Python 脚本 `build-tools/midi-to-am32.py`，将固定速度、
+单乐器的 MIDI 格式 0/1 转换为紧凑 AM32 二进制曲谱，保留和弦。
+用法、限制及镜像打包步骤见 [音乐程序](../user_program/music-player/README.md)。
+
+2026-11-15 已更新自带 clang/llc：FRAMEADDR 和移位伪指令声明 R15/FLAGS 副作用，修复优化后局部结构体地址误用导致嵌套 mv 返回 -6 的问题。两份 SDK 增加每进程 Chdir/GetCwd。音乐在镜像内用 `.mid` 后缀，内容为 AM32 v1；`--piano-import` 处理兼容的钢琴初始化与初始音量。`python build-tools/build-music.py` 可重建三首原创短曲；原始用户 MIDI 保留于 storage/music/source，不打包到镜像。
+
+`python build-tools/import-rickroll.py` 从用户提供的 Never Gonna Give You Up MIDI 重建 16 小节副歌五遍的钢琴精简曲目。提取区间、声部取舍、时长和原文件校验和见音乐程序说明；完成后运行 `build-tools/pack-storage.ps1` 更新镜像。
+
 | 路径（相对 build-tools） | 用途 |
 |---|---|
 | `bin/clang.exe` | C 前端、驱动和内置 Aurora 后端/集成汇编器；日常编译入口 |
@@ -31,6 +39,12 @@ Clang 的前端和后端已集成在同一个 `clang.exe`，无需另一个所�
 单独提供 llc/opt/llvm-mc 是为了可观察和分阶段验证。
 当前构建没有通用链接步骤：后端为单个完整模块安排入口、全局初始化和绝对地址，
 构建脚本确认对象没有未定义符号/重定位后才提取 `.text`。这不是任意多对象链接方案。
+
+公共构建保留 `-O2`，并设置 `-fno-jump-tables`：当前 Aurora 前端生成字寻址，
+但 LLVM 通用优化器新增的 switch/字符串查找表仍可能使用字节步长（指针索引乘 4）。
+这会把错误地址甚至 ROM 指令传给字符串输出。此选项禁止这类表转换，保留条件分支；
+不是取消全部优化，也不是修改硬件。直接调用 clang 而不经过脚本时同样需要该选项。
+这是构建层的安全规避，未宣称底层后端已完整支持优化器生成的所有字节模型 GEP。
 
 ## 运行环境
 
@@ -115,10 +129,11 @@ resource dir 显式指定为本包的 `lib/clang/24`。用户模式另定义
 4. objcopy 提取 `.text`。检查长度按 4 字节对齐、首字为 JMP，以及入口落在生成镜像内。
 5. bin-to-logisim 输出无 BOM 的 `v2.0 raw` HEX，每个单元为一个 32 位字。
 
-用户代码最多 `2^22` 字，全局数据只分配到 `0x81000000–0x813fffff`，
-以适配四银行硬件。用户构建元数据包含 `UserBankWords=4194304`；pack-storage
-拒绝缺少此标记的旧产物。系统调用 ABI 仍为 3，但旧全局地址布局不兼容新银行硬件，
-因此需要重新构建用户程序并重新打包 storage，不能只替换内核。
+用户代码和全局数据上限各为 `2^24` 字；用户全局数据从 `0x81000000` 向上分配。
+编译器输出 `__aurora_user_data_words` 绝对符号，构建元数据记录 `MemoryLayout=2`
+与代码/数据/栈需求；pack-storage 将共同窗口需求写入 AEXE 第 11 字。
+内核使用 UBASE/ULIMIT 分配连续区间，详见 [UBB](../kernel/user-banks.md)。
+必须重建全部用户程序和 storage，不能只替换内核。
 
 `.s` 是审查文件，`.o` 是对象和符号依据，`.bin` 是小端机器字字节序列，`.hex` 是
 加载到电路存储器的文本。四者不应互换；尤其不能把 ELF `.o` 直接加载进 ROM。
@@ -169,6 +184,20 @@ Clang 可用 `-print-resource-dir` 查看默认头文件路径，`--version`/`-p
 硬件稳定性和中断时序仍须在电路中测试。
 
 ## 许可证与校验
+
+音频导入脚本 `audio-to-opus.py` 需要主机 PATH 中的 FFmpeg/FFprobe，
+不属于编译 C 所需的工具依赖。默认保留整首、单声道、48kHz，按最多
+2000000 字节选择 Opus 码率，VBR 目标上限为 32kbps，并完整解码验证输出。
+这个上限兼顾低主频下的供数速度，可用 `--max-bitrate` 调整。标准 Ogg 标签用于
+四字节对齐，不在文件尾部追加无效填充。
+
+```powershell
+python build-tools/audio-to-opus.py input.mp3 storage/music/example.opus
+python build-tools/audio-to-opus.py input.m4a storage/music/excerpt.opus --duration 151 --bitrate 20000 --max-bytes 400000 --fade-out 0.6
+```
+
+`--start`、`--duration` 以秒指定片段；`--bitrate` 固定 CBR 码率，超过预算会报错，
+不会自动降码率。没有指定固定码率时使用 VBR，在目标码率上限内利用预算。原文件不修改。
 
 LLVM 使用 Apache-2.0 WITH LLVM-exception，完整内容随包放于 LICENSE-LLVM.txt。
 VC DLL 来自本机 Visual Studio 的 x64 redistributable CRT，归 Microsoft 所有，

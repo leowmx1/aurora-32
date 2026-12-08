@@ -32,11 +32,11 @@ print('PASS packaged keys.c: callback-driven blocking input',flush=True)
 # CRLF remote compiler prompts, then a generated blocking-input application.
 c=StorageCPU(); c.until(lambda:c.prompt_count==1)
 def net(): return ''.join(map(chr,c.network_out)).replace('\r','')
-prompt='aurora:remote:/ > '
+prompt='root@aurora-remote:~ > '
 c.until(lambda:net().endswith(prompt))
-c.network_in.extend(map(ord,'run compiler\r\n'))
+c.network_in.extend(map(ord,'run -d compiler\r\n'))
 c.until(lambda:'Source > ' in net(),limit=12000000)
-c.network_in.extend(map(ord,'tinyc/keys.c\r\n'))
+c.network_in.extend(map(ord,'src/keys.c\r\n'))
 c.until(lambda:'Output > ' in net(),limit=8000000)
 n=net().count(prompt); c.network_in.extend(map(ord,'netkeys\r\ny\r\n'))
 c.until(lambda:'name=compiler slot=' in net() and ' remote background\n\n' in net(),limit=20000000)

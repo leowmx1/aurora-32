@@ -47,7 +47,10 @@ class BoardCPU(GraphicsCPU):
         glyph_pixels(self.screen, 120, 8, '1', 1, 0xe28d)
         for i,c in enumerate('TURN'):
             glyph_pixels(self.screen, 112+i*8, 24, c, 0x9ca3, 0xe28d)
-        assert self.baseline.count('Screen Gomoku:') == 1
+        assert self.baseline.count('Screen Gomoku:') == 0
+        restored=self.restores;self.inject.append((1,ord('H')))
+        self.until(lambda:self.restores==restored+1)
+        self.baseline=self.output
         for line in ['Type A3 or 3A (A-E, 1-5); lowercase works.',
                      'Second character places a stone; no Enter needed.',
                      'First letter highlights a row; first digit a column.',
@@ -65,7 +68,7 @@ class BoardCPU(GraphicsCPU):
             assert self.screen==[0x8000]*115200
             # Board assertions below inspect the completed pre-exit image;
             # the normal shutdown itself must already have painted black.
-            self.screen=self.exit_screen
+            self.buffers[self.display_page]=self.exit_screen
             self.commands=self.exit_commands
             self.operations=self.exit_operations
             self.writes=self.exit_writes

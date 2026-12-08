@@ -9,12 +9,12 @@ $root = Split-Path -Parent $manifestPath
 if (-not $OutputFile) { $OutputFile = Join-Path $root 'build/storage.hex' }
 $output = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputFile)
 $config = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
-if ($config.Version -ne 2 -or $config.Files.Count -gt 64 -or $config.Files.Count -lt 1) {
-  throw 'Expected manifest version 2 and 1..64 files'
+if ($config.Version -ne 2 -or $config.Files.Count -gt 128 -or $config.Files.Count -lt 1) {
+  throw 'Expected manifest version 2 and 1..128 files'
 }
 if ($CapacityWords -gt 16777216 -or $CapacityWords -lt 16) { throw 'Invalid device capacity' }
 [uint64]$dataOffset = $config.DataOffsetWords
-if ($dataOffset -lt (16 + 40 * 64) -or $dataOffset -gt $CapacityWords) {
+if ($dataOffset -lt (16 + 40 * 128) -or $dataOffset -gt $CapacityWords) {
   throw 'DataOffsetWords overlaps directory or exceeds device capacity'
 }
 $image = New-Object 'System.Collections.Generic.List[uint32]'
@@ -33,20 +33,22 @@ $listing = @()
      if ($paths.ContainsKey($prefix)) {
        if ($p -eq $parts.Length-1 -or $entries[$paths[$prefix]-1].Kind -ne 'Directory') { throw "Duplicate/conflicting path: $prefix" }
      } else {
-       $kind = if ($p -lt $parts.Length-1) { 'Directory' } elseif ($file.Type -eq 'Text') { 'Text' } elseif ($file.Hex -and (!$file.Type -or $file.Type -eq 'Executable')) { 'Executable' } else { throw "Unknown type: $path" }
-       $entries.Add([pscustomobject]@{Name=$part; Path=$prefix; Parent=$parent; Kind=$kind; Source=$file.Source; Hex=$file.Hex; ReserveWords=$file.ReserveWords})
+       $kind = if ($p -lt $parts.Length-1) { 'Directory' } elseif ($file.Type -in @('Binary','Music','Source','Registry','Config','Text')) { [string]$file.Type } elseif ($file.Hex -and (!$file.Type -or $file.Type -eq 'Executable')) { 'Executable' } else { throw "Unknown type: $path" }
+       $entries.Add([pscustomobject]@{Name=$part; Path=$prefix; Parent=$parent; Kind=$kind; Source=$file.Source; Hex=$file.Hex; ReserveWords=$file.ReserveWords; Capabilities=$file.Capabilities})
        $paths[$prefix] = $entries.Count
      }
      $parent = $paths[$prefix]
    }
  }
- if ($entries.Count -gt 64) { throw 'At most 64 directory slots, including directories' }
+ if ($entries.Count -gt 128) { throw 'At most 128 directory slots, including directories' }
 foreach ($item in $entries) {
   $name = [string]$item.Name
   if ($item.Parent -eq 0 -and $name -in @('ls','programs','run','quickrun','tree','cat','mkdir','touch','rm','mv','rename','stat','verify','df','mount','help','halt','about','version',
-                  'uptime','ps','mem','devices','selftest','echo','send','netstat','history','clear','all')) {
+                  'uptime','ps','mem','devices','selftest','echo','send','netstat','history','clear','all',
+                  'console','color','bgcolor','fontsize','passwd','logout')) {
     throw "Reserved shell name: $name"
   }
+  if ($item.Parent -eq 0 -and $name -eq 'setting' -and $item.Kind -ne 'Text') { throw 'setting must be a text configuration file' }
   $exe = New-Object 'System.Collections.Generic.List[uint32]'
   [uint32]$type = 1; [uint32]$reserve = 0
   if ($item.Kind -eq 'Executable') {
@@ -54,7 +56,8 @@ foreach ($item in $entries) {
   $meta = Get-Content -LiteralPath ([IO.Path]::ChangeExtension($hex, '.program.json')) -Raw | ConvertFrom-Json
   if ($meta.Format -ne 'AuroraExecutableSource' -or $meta.Version -ne 1 -or
       $meta.ABI -ne 3 -or $meta.SyscallGateway -ne 2 -or $meta.Startup -ne 'compiler-init' -or
-      $meta.UserBankWords -ne 4194304 -or
+      $meta.MemoryLayout -ne 2 -or $meta.UserMemoryWords -lt $meta.Words -or $meta.UserMemoryWords -lt $meta.UserDataWords -or
+      $meta.UserMemoryWords -lt $meta.UserStackWords -or $meta.UserMemoryWords -gt 16777216 -or
       $meta.HexSHA256 -ne (Get-FileHash -LiteralPath $hex -Algorithm SHA256).Hash) {
     throw "Unverified/stale executable metadata; rebuild $hex"
   }
@@ -80,11 +83,23 @@ foreach ($item in $entries) {
     throw "Invalid user entry or image length: $hex"
   }
   # AEXE has its own version/header/segment table, independent of ASFS.
-  foreach ($v in @(0x41455845,1,16,(22+$code.Count),2147483648,3,2,1,16,6,1,0,0,0,0,0,
+  foreach ($v in @(0x41455845,1,16,(22+$code.Count),2147483648,3,2,1,16,6,1,$meta.UserMemoryWords,0,0,0,0,
                   2147483648,22,$code.Count,$code.Count,1,0)) { $exe.Add([uint32]$v) }
   $exe.AddRange($code)
+  [uint32]$caps=0
+  foreach($cap in $item.Capabilities) {
+    $caps=$caps -bor $(switch($cap) { 'info' {1} 'files' {2} 'registry' {4} 'process' {8} 'power' {16} default {throw "Unknown capability: $cap"} })
+  }
+  $exe[12]=$caps
   $reserve = $exe.Count
-  } elseif ($item.Kind -eq 'Text') {
+  } elseif ($item.Kind -in @('Binary','Music')) {
+    $type = 4
+    $source = [IO.Path]::GetFullPath((Join-Path $root $item.Source))
+    $bytes = [IO.File]::ReadAllBytes($source)
+    if (!$bytes.Length -or ($bytes.Length % 4)) { throw "Binary must contain whole little-endian 32-bit words: $source" }
+    for($i=0; $i -lt $bytes.Length; $i+=4) { $exe.Add([BitConverter]::ToUInt32($bytes,$i)) }
+    $reserve=$exe.Count
+  } elseif ($item.Kind -in @('Text','Source','Registry','Config')) {
     $type = 2
     $source = [IO.Path]::GetFullPath((Join-Path $root $item.Source))
     $content = [IO.File]::ReadAllText($source).Replace("`r`n","`n").Replace("`r","`n")
@@ -105,6 +120,8 @@ foreach ($item in $entries) {
   $image[$index+2] = $exe.Count; $image[$index+3] = [uint32]$sum
   for ($i=0; $i -lt $name.Length; ++$i) { $image[$index+4+$i] = [uint32][char]$name[$i] }
   $image[$index+36] = $item.Parent; $image[$index+37] = $reserve
+  $format = switch($item.Kind) { 'Executable' {1} 'Text' {if($name.EndsWith('.c')) {3} else {2}} 'Source' {3} 'Music' {4} 'Registry' {5} 'Config' {6} 'Binary' {7} 'Directory' {8} }
+  $image[$index+38] = [uint32]$format
   $listing += [ordered]@{ Name=$item.Path; Type=$item.Kind; ID=($listing.Count+1); Parent=$item.Parent; OffsetWords=$offset; Words=$exe.Count; CapacityWords=$reserve; Checksum=('{0:X8}' -f $sum) }
   $image.AddRange($exe)
   for ($i=$exe.Count; $i -lt $reserve; ++$i) { $image.Add(0) }

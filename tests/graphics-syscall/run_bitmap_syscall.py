@@ -31,7 +31,7 @@ def run():
         assert 'exited with code 0.' in cpu.output, cpu.output
         assert len(cpu.exit_commands) == 13
         assert [op[-1] for op in cpu.exit_operations] == [0,0,0,1,2,2,1,1,1,1,0,2,1]
-        assert len(cpu.exit_writes) == 4*8+9*11
+        assert len(cpu.exit_writes) == 4*9+9*12
         assert cpu.exit_screen == expected_screen(), 'pixel mismatch'
         assert cpu.screen == [0x8000]*115200
         if inject:
@@ -41,7 +41,7 @@ def run():
     cpu = GraphicsCPU(binary, duration=80000, inject=True, stuck=True)
     cpu.until(lambda: cpu.halted)
     assert 'Bitmap timeout (10 s).' in cpu.output and 'exited with code 1.' in cpu.output
-    assert len(cpu.exit_commands) == 1 and len(cpu.exit_writes) == 8
+    assert len(cpu.exit_commands) == 1 and len(cpu.exit_writes) == 9
     print('PASS bitmap client timeout: no overwrite, tick/callbacks remain live')
 
 

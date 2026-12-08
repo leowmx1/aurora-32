@@ -4,7 +4,7 @@ Not a Digital circuit, real socket, or microcode timing test.
 import pathlib
 import os
 import sys
-from collections import deque
+from collections import deque, defaultdict
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 KERNEL_DIR = pathlib.Path(os.environ.get('AURORA_TEST_KERNEL_DIR', ROOT / 'kernel/build'))
@@ -22,7 +22,7 @@ class DemoCPU(SystemCPU):
         self.network_in = deque()
         self.network_word = 0
         self.network_reads = self.network_irqs = 0
-        self.bank_callbacks=[dict(telnet_entry=0,keyboard_entry=0,callback_inflight=False) for _ in range(4)]
+        self.bank_callbacks=defaultdict(lambda: dict(telnet_entry=0,keyboard_entry=0,callback_inflight=False))
         self.telnet_entry = 0
         self.keyboard_entry = 0
         self.callback_inflight = False

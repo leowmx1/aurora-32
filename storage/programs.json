@@ -1,24 +1,374 @@
 {
   "Version": 2,
-  "DataOffsetWords": 4096,
+  "DataOffsetWords": 8192,
   "Files": [
-    { "Name": "calculator", "Hex": "../user-programs/programs/calculator/build/calculator.hex" },
-    { "Name": "guess-number", "Hex": "../user-programs/programs/guess-number/build/guess-number.hex" },
-    { "Name": "snake", "Hex": "../user-programs/programs/snake-screen/build/snake-screen.hex" },
-    { "Name": "maze", "Hex": "../user-programs/programs/maze-screen/build/maze-screen.hex" },
-    { "Name": "gomoku", "Hex": "../user-programs/programs/gomoku-screen/build/gomoku-screen.hex" },
-    { "Name": "tetris", "Hex": "../user-programs/programs/tetris/build/tetris.hex" },
-    { "Name": "editor", "Hex": "../user-programs/programs/editor/build/editor.hex" },
-    { "Name": "compiler", "Hex": "../user-programs/programs/compiler/build/compiler.hex" },
-    { "Name": "process-demo", "Hex": "../user-programs/programs/process-demo/build/process-demo.hex" },
-    { "Name": "docs/welcome.txt", "Type": "Text", "Source": "texts/welcome.txt", "ReserveWords": 2048 },
-    { "Name": "docs/notes.txt", "Type": "Text", "Source": "texts/notes.txt", "ReserveWords": 2048 },
-    { "Name": "tinyc/hello.c", "Type": "Text", "Source": "texts/hello.c", "ReserveWords": 2048 },
-    { "Name": "tinyc/keys.c", "Type": "Text", "Source": "texts/keys.c", "ReserveWords": 2048 },
-    { "Name": "tinyc/recursion.c", "Type": "Text", "Source": "texts/recursion.c", "ReserveWords": 2048 },
-    { "Name": "tinyc/arrays.c", "Type": "Text", "Source": "texts/arrays.c", "ReserveWords": 2048 },
-    { "Name": "tinyc/pointers.c", "Type": "Text", "Source": "texts/pointers.c", "ReserveWords": 2048 },
-    { "Name": "tinyc/readme.txt", "Type": "Text", "Source": "texts/tinyc-readme.txt", "ReserveWords": 2048 },
-    { "Name": "tinyc/compiler.c", "Type": "Text", "Source": "../user-programs/programs/compiler/compiler.c", "ReserveWords": 65536 }
+    {
+      "Name": "usr/calculator",
+      "Hex": "../user-programs/programs/calculator/build/calculator.hex"
+    },
+    {
+      "Name": "usr/guess-number",
+      "Hex": "../user-programs/programs/guess-number/build/guess-number.hex"
+    },
+    {
+      "Name": "usr/snake",
+      "Hex": "../user-programs/programs/snake-screen/build/snake-screen.hex"
+    },
+    {
+      "Name": "usr/maze",
+      "Hex": "../user-programs/programs/maze-screen/build/maze-screen.hex"
+    },
+    {
+      "Name": "usr/gomoku",
+      "Hex": "../user-programs/programs/gomoku-screen/build/gomoku-screen.hex"
+    },
+    {
+      "Name": "usr/tetris",
+      "Hex": "../user-programs/programs/tetris/build/tetris.hex"
+    },
+    {
+      "Name": "usr/editor",
+      "Hex": "../user-programs/programs/editor/build/editor.hex"
+    },
+    {
+      "Name": "usr/compiler",
+      "Hex": "../user-programs/programs/compiler/build/compiler.hex"
+    },
+    {
+      "Name": "usr/process-demo",
+      "Hex": "../user-programs/programs/process-demo/build/process-demo.hex"
+    },
+    {
+      "Name": "home/root/docs/welcome.txt",
+      "Type": "Text",
+      "Source": "texts/welcome.txt",
+      "ReserveWords": 2048
+    },
+    {
+      "Name": "home/root/docs/notes.txt",
+      "Type": "Text",
+      "Source": "texts/notes.txt",
+      "ReserveWords": 2048
+    },
+    {
+      "Name": "home/root/src/hello.c",
+      "Type": "Text",
+      "Source": "texts/hello.c",
+      "ReserveWords": 2048
+    },
+    {
+      "Name": "home/root/src/keys.c",
+      "Type": "Text",
+      "Source": "texts/keys.c",
+      "ReserveWords": 2048
+    },
+    {
+      "Name": "home/root/src/recursion.c",
+      "Type": "Text",
+      "Source": "texts/recursion.c",
+      "ReserveWords": 2048
+    },
+    {
+      "Name": "home/root/src/arrays.c",
+      "Type": "Text",
+      "Source": "texts/arrays.c",
+      "ReserveWords": 2048
+    },
+    {
+      "Name": "home/root/src/pointers.c",
+      "Type": "Text",
+      "Source": "texts/pointers.c",
+      "ReserveWords": 2048
+    },
+    {
+      "Name": "home/root/src/readme.txt",
+      "Type": "Text",
+      "Source": "texts/tinyc-readme.txt",
+      "ReserveWords": 2048
+    },
+    {
+      "Name": "home/root/src/compiler.c",
+      "Type": "Text",
+      "Source": "../user-programs/programs/compiler/compiler.c",
+      "ReserveWords": 65536
+    },
+    {
+      "Name": "sys/registry",
+      "Type": "Registry",
+      "Source": "texts/registry",
+      "ReserveWords": 8192
+    },
+    {
+      "Name": "home/root/music/night-crusing.opus",
+      "Type": "Binary",
+      "Source": "music/night-crusing.opus"
+    },
+    {
+      "Name": "home/root/music/kamin.opus",
+      "Type": "Binary",
+      "Source": "music/kamin.opus"
+    },
+    {
+      "Name": "home/root/music/unchanged-mind.opus",
+      "Type": "Binary",
+      "Source": "music/unchanged-mind.opus"
+    },
+    {
+      "Name": "home/root/music/pod-lunoy.opus",
+      "Type": "Binary",
+      "Source": "music/pod-lunoy.opus"
+    },
+    {
+      "Name": "home/root/music/x-cool.opus",
+      "Type": "Binary",
+      "Source": "music/x-cool.opus"
+    },
+    {
+      "Name": "home/root/music/once-upon-a-time.opus",
+      "Type": "Binary",
+      "Source": "music/once-upon-a-time.opus"
+    },
+    {
+      "Name": "home/root/music/the-best-of-me.opus",
+      "Type": "Binary",
+      "Source": "music/the-best-of-me.opus"
+    },
+    {
+      "Name": "home/root/music/dongnan-kuxingshan.opus",
+      "Type": "Binary",
+      "Source": "music/dongnan-kuxingshan.opus"
+    },
+    {
+      "Name": "usr/music-player",
+      "Hex": "../user-programs/programs/music-player/build/music-player.hex"
+    },
+    {
+      "Name": "home/root/music/readme.txt",
+      "Type": "Text",
+      "Source": "music/readme.txt",
+      "ReserveWords": 4096
+    },
+    {
+      "Name": "home/root/music/dongnan-kuxingshan.mid",
+      "Type": "Music",
+      "Source": "music/dongnan-kuxingshan.mid"
+    },
+    {
+      "Name": "home/root/music/tori-no-uta.mid",
+      "Type": "Music",
+      "Source": "music/tori-no-uta.mid"
+    },
+    {
+      "Name": "home/root/music/never-gonna-give-you-up.mid",
+      "Type": "Music",
+      "Source": "music/never-gonna-give-you-up.mid"
+    },
+    {
+      "Name": "home/root/music/that-girl.mid",
+      "Type": "Music",
+      "Source": "music/that-girl.mid"
+    },
+    {
+      "Name": "home/root/music/x-cool.mid",
+      "Type": "Music",
+      "Source": "music/x-cool.mid"
+    },
+    {
+      "Name": "sys/path",
+      "Type": "Config",
+      "Source": "texts/path",
+      "ReserveWords": 512
+    },
+    {
+      "Name": "sys/bin/ls",
+      "Hex": "../user-programs/programs/system-command/build/system-ls.hex"
+    },
+    {
+      "Name": "sys/bin/programs",
+      "Hex": "../user-programs/programs/system-command/build/system-programs.hex"
+    },
+    {
+      "Name": "sys/bin/tree",
+      "Hex": "../user-programs/programs/system-command/build/system-tree.hex"
+    },
+    {
+      "Name": "sys/bin/cat",
+      "Hex": "../user-programs/programs/system-command/build/system-cat.hex"
+    },
+    {
+      "Name": "sys/bin/mkdir",
+      "Hex": "../user-programs/programs/system-command/build/system-mkdir.hex",
+      "Capabilities": [
+        "files"
+      ]
+    },
+    {
+      "Name": "sys/bin/touch",
+      "Hex": "../user-programs/programs/system-command/build/system-touch.hex",
+      "Capabilities": [
+        "files"
+      ]
+    },
+    {
+      "Name": "sys/bin/rm",
+      "Hex": "../user-programs/programs/system-command/build/system-rm.hex",
+      "Capabilities": [
+        "files"
+      ]
+    },
+    {
+      "Name": "sys/bin/rename",
+      "Hex": "../user-programs/programs/system-command/build/system-rename.hex",
+      "Capabilities": [
+        "files"
+      ]
+    },
+    {
+      "Name": "sys/bin/mv",
+      "Hex": "../user-programs/programs/system-command/build/system-mv.hex",
+      "Capabilities": [
+        "files"
+      ]
+    },
+    {
+      "Name": "sys/bin/stat",
+      "Hex": "../user-programs/programs/system-command/build/system-stat.hex",
+      "Capabilities": [
+        "info"
+      ]
+    },
+    {
+      "Name": "sys/bin/verify",
+      "Hex": "../user-programs/programs/system-command/build/system-verify.hex",
+      "Capabilities": [
+        "info"
+      ]
+    },
+    {
+      "Name": "sys/bin/df",
+      "Hex": "../user-programs/programs/system-command/build/system-df.hex",
+      "Capabilities": [
+        "info"
+      ]
+    },
+    {
+      "Name": "sys/bin/mount",
+      "Hex": "../user-programs/programs/system-command/build/system-mount.hex",
+      "Capabilities": [
+        "files"
+      ]
+    },
+    {
+      "Name": "sys/bin/ps",
+      "Hex": "../user-programs/programs/system-command/build/system-ps.hex",
+      "Capabilities": [
+        "info"
+      ]
+    },
+    {
+      "Name": "sys/bin/kill",
+      "Hex": "../user-programs/programs/system-command/build/system-kill.hex",
+      "Capabilities": [
+        "process"
+      ]
+    },
+    {
+      "Name": "sys/bin/uptime",
+      "Hex": "../user-programs/programs/system-command/build/system-uptime.hex"
+    },
+    {
+      "Name": "sys/bin/echo",
+      "Hex": "../user-programs/programs/system-command/build/system-echo.hex"
+    },
+    {
+      "Name": "sys/bin/about",
+      "Hex": "../user-programs/programs/system-command/build/system-about.hex"
+    },
+    {
+      "Name": "sys/bin/version",
+      "Hex": "../user-programs/programs/system-command/build/system-version.hex"
+    },
+    {
+      "Name": "sys/bin/netstat",
+      "Hex": "../user-programs/programs/system-command/build/system-netstat.hex",
+      "Capabilities": [
+        "info"
+      ]
+    },
+    {
+      "Name": "sys/bin/mem",
+      "Hex": "../user-programs/programs/system-command/build/system-mem.hex"
+    },
+    {
+      "Name": "sys/bin/devices",
+      "Hex": "../user-programs/programs/system-command/build/system-devices.hex"
+    },
+    {
+      "Name": "sys/bin/selftest",
+      "Hex": "../user-programs/programs/system-command/build/system-selftest.hex",
+      "Capabilities": [
+        "info"
+      ]
+    },
+    {
+      "Name": "sys/bin/clear",
+      "Hex": "../user-programs/programs/system-command/build/system-clear.hex",
+      "Capabilities": [
+        "info"
+      ]
+    },
+    {
+      "Name": "sys/bin/halt",
+      "Hex": "../user-programs/programs/system-command/build/system-halt.hex",
+      "Capabilities": [
+        "power"
+      ]
+    },
+    {
+      "Name": "sys/bin/setting",
+      "Hex": "../user-programs/programs/system-command/build/system-setting.hex",
+      "Capabilities": [
+        "registry"
+      ]
+    },
+    {
+      "Name": "sys/bin/help",
+      "Hex": "../user-programs/programs/system-command/build/system-help.hex"
+    },
+    {
+      "Name": "sys/bin/passwd",
+      "Hex": "../user-programs/programs/system-command/build/system-passwd.hex",
+      "Capabilities": [
+        "registry"
+      ]
+    },
+    {
+      "Name": "sys/bin/color",
+      "Hex": "../user-programs/programs/system-command/build/system-color.hex",
+      "Capabilities": [
+        "registry"
+      ]
+    },
+    {
+      "Name": "sys/bin/bgcolor",
+      "Hex": "../user-programs/programs/system-command/build/system-bgcolor.hex",
+      "Capabilities": [
+        "registry"
+      ]
+    },
+    {
+      "Name": "sys/bin/fontsize",
+      "Hex": "../user-programs/programs/system-command/build/system-fontsize.hex",
+      "Capabilities": [
+        "registry"
+      ]
+    },
+    {
+      "Name": "sys/bin/perf",
+      "Hex": "../user-programs/programs/system-command/build/system-perf.hex",
+      "Capabilities": [
+        "info"
+      ]
+    }
   ]
 }

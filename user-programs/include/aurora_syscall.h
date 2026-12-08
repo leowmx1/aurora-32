@@ -1,5 +1,6 @@
 #ifndef AURORA_SYSCALL_H
 #define AURORA_SYSCALL_H
+#define AURORA_FS_MAX_FILES 128u
 
 /*
  * Shared kernel/user ABI.  Every value is a 32-bit Aurora hardware word.
@@ -55,10 +56,10 @@ enum {
   /* 0=idle, 1=busy. No acknowledgement or other side effect. */
   AURORA_SYSCALL_GRAPHICS_BUSY = 20,
   /* 21 (former graphics subscription) is retired; returns ENOSYS. */
-  /* Single hardware-selected MIDI channel; all parameters are 0..127. */
-  AURORA_SYSCALL_MIDI_NOTE_ON = 22,  /* r1=note, r2=velocity; 0=release */
-  AURORA_SYSCALL_MIDI_NOTE_OFF = 23, /* r1=note */
-  AURORA_SYSCALL_MIDI_PROGRAM = 24,  /* r1=zero-based instrument */
+  /* Twelve hardware channels (0..11); pitches/programs/velocities are 0..127. */
+  AURORA_SYSCALL_MIDI_NOTE_ON = 22,  /* r1=note, r2=velocity, r3=channel; 0=release */
+  AURORA_SYSCALL_MIDI_NOTE_OFF = 23, /* r1=note, r2=channel */
+  AURORA_SYSCALL_MIDI_PROGRAM = 24,  /* r1=zero-based instrument, r2=channel */
   AURORA_SYSCALL_MIDI_ALL_NOTES_OFF = 25,
   /* r1=word array [note,velocity,hold_ms,gap_ms] repeated r2 times (1..64).
    * r3=0 once, 1 loop background, 2 foreground effect; note128=rest. */
@@ -86,7 +87,32 @@ enum {
   AURORA_SYSCALL_GRAPHICS_RECT16 = 37,
   /* Eight words: x,y,w,h,fg,bg,data pointer,word count. r2=mode, r3=0. */
   AURORA_SYSCALL_GRAPHICS_IMAGE = 38,
+  /* Same packet; w/h are OUTPUT size, r3=integer shrink factor (0 means 1).
+   * Source stride=w*scale; words=ceil(w*h*scale*scale/32), max 3600. */
+  AURORA_SYSCALL_GRAPHICS_IMAGE_SCALED = 39,
+  /* r1=global word array, r2=count 1..256, r3=channel 0..11.
+   * Each word: note[6:0], velocity[13:7]; velocity zero releases.
+   * Entire batch validated before output; no tick between hardware writes. */
+  AURORA_SYSCALL_MIDI_BATCH = 40,
+  /* r1=AM32 global word span, r2=words 8..8200, r3=(speed 25..200 <<1)|loop.
+   * Kernel copies and schedules score via tick; SequenceBusy bit0 reports it. */
+  AURORA_SYSCALL_MIDI_PLAY = 41,
+  AURORA_SYSCALL_FS_CHDIR = 42, /* r1=path, r2=r3=0; process-private cwd. */
+  AURORA_SYSCALL_FS_GETCWD = 43, /* r1=URAM buffer, r2=capacity including NUL. */
+  AURORA_SYSCALL_FS_FORMAT = 44, /* r1=file ID, r2=r3=0; semantic format. */
+  AURORA_SYSCALL_LAUNCH_FILE = 45, /* r1=URAM path buffer, r2=capacity<=128. */
+  AURORA_SYSCALL_ARGUMENTS = 46, /* raw argument string, excludes executable. */
+  AURORA_SYSCALL_ADMIN = 47, /* bounded capability-checked services. */
+  /* r1=performance hint 0..3, r2=r3=0. Affects caller only. */
+  AURORA_SYSCALL_PERFORMANCE = 48,
+  /* r1=r2=r3=0, returns current clocks per tick (not Hz). */
+  AURORA_SYSCALL_TICK_CYCLES = 49,
+  AURORA_SYSCALL_MIDI_STREAM = 51,
+  AURORA_SYSCALL_MIDI_STREAM_STATUS = 52,
+  AURORA_SYSCALL_OPUS = 50, /* r1=0 open, 1 pump, 2 start, 3 status, 4 stop; r2=file ID on open */
 };
+enum { AURORA_PERFORMANCE_AUTO=0,AURORA_PERFORMANCE_THROUGHPUT=1,
+  AURORA_PERFORMANCE_INTERACTIVE=2,AURORA_PERFORMANCE_REALTIME=3 };
 
 #define AURORA_GRAPHICS_WIDTH 480u
 #define AURORA_GRAPHICS_HEIGHT 240u
@@ -101,7 +127,9 @@ typedef struct aurora_graphics_bitmap {
 
 /* Descriptor AND data must be static/global UROM/URAM, not user stack.
  * Row-major bit0 first, no row padding. words must equal ceil(width*height/32).
- * Maximum full-screen image: 3600 words. Consumed before syscall returns. */
+ * ImageScaled uses OUTPUT width/height and SOURCE words: ceil(w*h*s*s/32).
+ * s=0 defaults to 1. Source stride=w*s, tightly packed with no row padding.
+ * Maximum upload: 3600 words. Consumed before syscall returns. */
 typedef struct aurora_graphics_image {
   aurora_word_t x, y, width, height;
   aurora_word_t color, background;
@@ -125,7 +153,10 @@ enum {
   AURORA_EEXIST = -10,
 };
 
-enum { AURORA_FILE_EXECUTABLE=1, AURORA_FILE_TEXT=2, AURORA_FILE_DIRECTORY=3 };
+enum { AURORA_FILE_EXECUTABLE=1, AURORA_FILE_TEXT=2, AURORA_FILE_DIRECTORY=3, AURORA_FILE_BINARY=4 };
+enum { AURORA_FORMAT_EXECUTABLE=1,AURORA_FORMAT_TEXT=2,AURORA_FORMAT_SOURCE=3,
+  AURORA_FORMAT_MUSIC=4,AURORA_FORMAT_REGISTRY=5,AURORA_FORMAT_CONFIG=6,
+  AURORA_FORMAT_BINARY=7,AURORA_FORMAT_DIRECTORY=8 };
 /* All kernel output buffers/descriptors must be static/global URAM, not USTACK. */
 typedef struct aurora_fs_info {
   aurora_word_t id, type, words, capacity, parent, name[32];

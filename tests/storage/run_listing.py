@@ -8,7 +8,7 @@ def check_listing(image):
         at = image[5] + i * image[6]
         if not image[at] or (image[1] == 2 and image[at + 36]): continue
         name = ''.join(chr(c) for c in image[at + 4:at + 36] if c)
-        expected.append((name, image[at + 2], {1:'EXE',2:'TXT',3:'DIR'}[image[at]]))
+        expected.append((name, image[at + 2], {1:'EXE',2:'TXT',3:'DIR',4:'BIN'}[image[at]]))
     width = max([4] + [len(name) for name, _, _ in expected])
     table = '\n'.join([f"{'NAME':<{width}}  TYPE  SIZE (words)"] +
                       [f'{name:<{width}}  {kind:<4}  {size:>12}' for name, size, kind in expected]) + '\n'

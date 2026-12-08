@@ -12,9 +12,9 @@
 不再使用旧的 `0x82ffff00`；越界在分配函数栈帧前报错退出。
 
 ```text
-aurora:/ > ls tinyc
-aurora:/ > run compiler
-Source > tinyc/arrays.c
+root@aurora:~ > ls src
+root@aurora:~ > run compiler
+Source > src/arrays.c
 Output > sorted
 Run in background? [Y/n] > N
 Compiler running in foreground.
@@ -23,10 +23,10 @@ Compiling...
   Function: main
 Saving executable...
 Compiled ... code words. Run: sorted
-aurora:/ > run sorted
+root@aurora:~ > run sorted
 ```
 
-输入/输出路径都从根目录解析。输出必须是**尚不存在**的名字；不会覆盖源码、已有程序或正在
+输入/输出相对路径使用继承的工作目录，开机默认 `/home/root`；也支持绝对路径及 `~/`。输出必须是**尚不存在**的名字；不会覆盖源码、已有程序或正在
 运行的编译器。父目录必须存在。输入 `q` 取消。前台语法错误显示行号，不安装半成品。
 输入被内核派发给用户回调，内置输入运行库暂存字符，`getchar()` 无数据时通过 WaitEvent 休眠。
 解析、代码生成和文件操作都在主执行流，不在键盘回调里执行。
@@ -58,11 +58,11 @@ q/Q 取消且不安装产物；其他回答会重新询问。CRLF 只作为一�
 
 ```text
 run compiler
-Source > tinyc/compiler.c
+Source > src/compiler.c
 Output > compiler2
 
 run compiler2
-Source > tinyc/compiler.c
+Source > src/compiler.c
 Output > compiler3
 ```
 

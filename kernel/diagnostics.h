@@ -1,11 +1,14 @@
 #ifndef AURORA_KERNEL_DIAGNOSTICS_H
 #define AURORA_KERNEL_DIAGNOSTICS_H
 static volatile aurora_word_t diagnostic_scratch, diagnostic_timer_ok;
+static aurora_word_t diagnostic_verbose;
 static aurora_word_t diagnostic_report(const char *name, int ok) {
+  if(ok && !diagnostic_verbose) return 0u;
   kernel_status_prefix(); kernel_boot_put_string(ok ? "[PASS] " : "[WARN] ");
   kernel_boot_put_string(name); console_putchar('\n'); return ok ? 0u : 1u;
 }
-static void kernel_self_test(void) {
+static void kernel_self_test(aurora_word_t verbose) {
+  diagnostic_verbose=verbose;
   aurora_word_t warnings = 0u, old = diagnostic_scratch;
   diagnostic_scratch = 0x55aa55aau;
   int ok = diagnostic_scratch == 0x55aa55aau;
@@ -29,6 +32,7 @@ static void kernel_self_test(void) {
   }
   warnings += diagnostic_report("Millisecond timer progression", diagnostic_timer_ok != 0u);
   warnings += diagnostic_report("EEPROM directory validation", fs_mount());
+  if(!verbose && !warnings) { kernel_boot_status("System self-test passed.");return; }
   kernel_status_prefix(); kernel_boot_put_string("Self-test complete: ");
   kernel_console_put_uint(warnings); kernel_boot_put_string(" warning(s).\n");
   kernel_boot_put_string("Basic checks only; use verify all for files.\n");

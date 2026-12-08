@@ -1,6 +1,6 @@
 """Actual kernel/user BIN event regression; ideal ISA, not Digital timing."""
 import subprocess
-from collections import deque
+from collections import deque, defaultdict
 from run_examples import DemoCPU, ROOT, KERNEL_DIR
 
 
@@ -16,8 +16,8 @@ class CheckedCPU(DemoCPU):
         super().__init__('events', binary)
         self.entries = symbols()
         self.inject = deque()
-        self.bank_snapshots=[deque() for _ in range(4)]
-        self.bank_restoring=[False]*4
+        self.bank_snapshots=defaultdict(deque)
+        self.bank_restoring=defaultdict(bool)
         self.snapshots = deque()
         self.restoring = False
         self.restores = self.user_steps = self.system_yields = 0
@@ -36,6 +36,19 @@ class CheckedCPU(DemoCPU):
             self.system_yields += 1
         super().syscall()
 
+    def check_callback_restore(self):
+        if not self.kernel_mode and self.restoring:
+            frame, sp, fp = self.snapshots.popleft()
+            z, n, v, c = self.flags
+            flags = int(z) | int(c)<<1 | int(n)<<2 | int(v)<<3
+            assert (self.pc, flags, self.r, self.sp, self.fp) == (frame[1], frame[0], frame[2:], sp, fp), (
+                'callback context mismatch',self.steps,self.memory_bank,
+                'pc/flags/sp/fp actual',(hex(self.pc),flags,hex(self.sp),hex(self.fp)),
+                'expected',(hex(frame[1]),frame[0],hex(sp),hex(fp)),
+                'register differences',[(i,hex(a),hex(b)) for i,(a,b) in enumerate(zip(self.r,frame[2:])) if a!=b],
+                'queued snapshots',len(self.snapshots))
+            self.restoring=False;self.restores+=1
+
     def step(self):
         if self.ie and self.inject:
             kind, char = self.inject.popleft()
@@ -53,14 +66,12 @@ class CheckedCPU(DemoCPU):
             self.restoring = True
         if not self.kernel_mode:
             self.user_steps += 1
-            if self.restoring:
-                frame, sp, fp = self.snapshots.popleft()
-                z, n, v, c = self.flags
-                flags = int(z) | int(c)<<1 | int(n)<<2 | int(v)<<3
-                assert (self.pc, flags, self.r, self.sp, self.fp) == (frame[1], frame[0], frame[2:], sp, fp), 'callback context mismatch'
-                self.restoring = False
-                self.restores += 1
+            self.check_callback_restore()
         super().step()
+        # Observe the actual IRET boundary. A new tick may preempt before the
+        # next step's observer and even deliver another callback first; waiting
+        # until its first instruction would compare the wrong callback frame.
+        self.check_callback_restore()
 
 
 def contract(period):
@@ -85,7 +96,9 @@ def contract(period):
     cpu.until(lambda: cpu.halted, limit=50000)
     assert 'Event contract PASS' in cpu.output and 'exited with code 0.' in cpu.output, cpu.output
     assert cpu.restores == 64 and not cpu.snapshots
-    assert cpu.system_yields > 100 and cpu.ticks > 0
+    # Faster callback setup changes how many SYSTEM quanta the same 64 events
+    # need. Require real scheduler activity, not the old slow-path turn count.
+    assert cpu.system_yields > 0 and cpu.ticks > 0
     print(f'PASS events tick={period}: FIFO, overflow, unsubscribe, nested defer, sleep/wake without tick, 64 full-context restores, {cpu.system_yields} system yields', flush=True)
 
 

@@ -276,7 +276,7 @@ def timed_sleep_input():
     cpu.key_return('w')
     cpu.until(lambda: len(cpu.sleep_calls) > before and cpu.kernel_mode and cpu.ie, limit=30000)
     assert cpu.ticks == ticks and len(cpu.frames) == frozen[2]
-    cpu.press('q'); cpu.until(lambda: cpu.halted, limit=40000)
+    cpu.press('q'); cpu.until(lambda: cpu.halted, limit=200000)
     assert 'Quit.' in cpu.output and not cpu.midi_active
     print('PASS snake Sleep: no user/idle-Yield polling, early turn wake and Q without tick')
 

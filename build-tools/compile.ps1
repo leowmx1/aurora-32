@@ -23,8 +23,11 @@ $assembly = [IO.Path]::ChangeExtension($hex, '.s')
 $object = [IO.Path]::ChangeExtension($hex, '.o')
 $binary = [IO.Path]::ChangeExtension($hex, '.bin')
 $arguments = @('-target', 'aurora', '-x', 'c', '-std=c11', '-ffreestanding',
-  '-fomit-frame-pointer', '-O2', '-resource-dir', $resource) +
+  '-fomit-frame-pointer', '-O2', '-fno-jump-tables', '-resource-dir', $resource) +
   $ExtraArguments + @('-I', (Join-Path $PSScriptRoot 'include'))
+# Aurora uses word pointers, but generic SimplifyCFG lookup tables introduce
+# byte-stride GEPs. Disable both switch jump/lookup tables until that backend
+# lowering supports them. Keep normal optimization; branch chains are safe.
 if ($Mode -eq 'user') { $arguments += '-DAURORA_USER_API_ONLY=1' }
 Write-Output "Compiling $Mode image: $source"
 & $clang @arguments -S $source -o $assembly
@@ -48,7 +51,7 @@ if ($bytes.Length -lt 8 -or ($bytes.Length % 4) -ne 0 -or
     [BitConverter]::ToUInt32($bytes, 0) -ne 0x30) { throw "Invalid ROM entry in $binary" }
 $base = [uint64]0
 $regionWords = [uint64]16777216
-if ($Mode -eq 'user') { $base = [uint64]2147483648; $regionWords = [uint64]4194304 }
+if ($Mode -eq 'user') { $base = [uint64]2147483648; $regionWords = [uint64]16777216 }
 $entry = [uint64][BitConverter]::ToUInt32($bytes, 4)
 if (($bytes.Length / 4) -gt $regionWords -or
     $entry -lt $base -or $entry -ge ($base + $regionWords) -or
@@ -66,8 +69,14 @@ if ($Mode -eq 'user') {
   if ($gate.Count -ne 1 -or $gateValue -ne 2) {
     throw 'Storage executables require the stable kernel gateway at ROM word 2'
   }
+  $symbol = @(& $nm --defined-only $object | Where-Object { $_ -match '\b__aurora_user_data_words$' })
+  if ($symbol.Count -ne 1) { throw 'Compiler missing UBB data-layout metadata; update bundled clang' }
+  $dataWords = [Convert]::ToUInt64(($symbol[0].Trim() -split '\s+')[0],16)
+  $stackWords = [uint64]65536
+  $memoryWords = [Math]::Max([Math]::Max($dataWords,($bytes.Length/4)),$stackWords)
+  if($memoryWords -gt 16777216) { throw 'User image exceeds physical memory' }
   $metadata = [ordered]@{ Format='AuroraExecutableSource'; Version=1; ABI=3;
-    SyscallGateway=2; Startup='compiler-init'; UserBankWords=4194304; Words=($bytes.Length / 4);
+    SyscallGateway=2; Startup='compiler-init'; MemoryLayout=2; UserDataWords=$dataWords; UserStackWords=$stackWords; UserMemoryWords=$memoryWords; Words=($bytes.Length / 4);
     HexSHA256=(Get-FileHash -LiteralPath $hex -Algorithm SHA256).Hash }
   [IO.File]::WriteAllText([IO.Path]::ChangeExtension($hex, '.program.json'),
     ($metadata | ConvertTo-Json) + "`n", (New-Object Text.UTF8Encoding($false)))

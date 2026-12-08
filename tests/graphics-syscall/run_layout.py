@@ -6,7 +6,7 @@ import pathlib, sys
 ROOT=pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'tests/storage'))
 from run_storage import StorageCPU
-from font_reference import FONT, glyph_bits
+from font_reference import FONT, source_bits
 
 class LayoutCPU(StorageCPU):
     def __init__(self):
@@ -34,7 +34,7 @@ def run():
         logo=[(o,b) for o,b in zip(c.operations,c.image_bits) if o[-1]==1]
         assert len(logo)==9 and all(o[2:4]==(24,32) for o,b in logo)
         for (o,b),ch in zip(logo,'AURORA-32'):
-            if ch!='-': assert b==glyph_bits(ch,4)
+            assert b==source_bits(ch,8)
         if name=='tetris': preview('console',c.screen)
         first=len(c.operations)
         c.pending.extend('quickrun '+name+'\r')
@@ -44,9 +44,10 @@ def run():
         glyphs=[(o,b) for o,b in zip(jobs,bits) if o[-1]==1]
         assert glyphs
         for op,b in glyphs:
-            assert op[2:4] in ((12,16),(18,24))
-            scale=op[2]//6
-            assert b in {glyph_bits(ch,scale) for ch in FONT}
+            assert op[2:4] in ((12,16),(24,32))
+            master=op[2]//3
+            assert b in {source_bits(ch,master) for ch in FONT}
+        assert all(s==(1 if o[-1]==0 else 2) for o,s in zip(jobs,c.scales[first:]) if o[-1]!=2)
         assert not any('failed' in line.lower() for line in c.output.splitlines())
         preview(name,c.frames[-1])
         c.quit_key('q')

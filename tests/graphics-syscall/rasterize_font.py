@@ -1,7 +1,7 @@
 """Offline font reference generator (Pillow + locally installed regular font).
 
 Prints JSON only. No TTF or rasterizer is included in the target firmware;
-the C tables contain ready-to-upload 1bpp glyphs. No runtime scaling.
+the C tables contain two 1bpp master sizes; hardware performs downsampling.
 """
 import argparse, json
 from PIL import Image, ImageDraw, ImageFont
@@ -9,7 +9,7 @@ p=argparse.ArgumentParser()
 p.add_argument('--font',default='C:/Windows/Fonts/consola.ttf')
 args=p.parse_args()
 result={}
-for scale,size in ((2,18),(3,26),(4,36)):
+for scale,size in ((4,36),(8,72)):
     w,h=6*scale,8*scale
     font=ImageFont.truetype(args.font,size)
     top,bottom=font.getbbox('H')[1::2]

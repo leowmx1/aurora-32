@@ -1,6 +1,6 @@
 param(
   [string]$KernelObject = (Join-Path $PSScriptRoot '..\kernel\build\kernel.o'),
-  [ValidateSet('all', 'calculator', 'gomoku-screen', 'guess-number', 'snake-screen', 'maze-screen', 'editor', 'tetris', 'compiler', 'process-demo')]
+  [ValidateSet('all', 'calculator', 'gomoku-screen', 'guess-number', 'snake-screen', 'maze-screen', 'editor', 'tetris', 'compiler', 'process-demo', 'music-player', 'system-commands')]
   [string]$Program = 'all'
 )
 $ErrorActionPreference = 'Stop'
@@ -25,11 +25,16 @@ $programs = @(
   @{ Name='maze-screen'; Directory='maze-screen'; Source='maze_screen.c'; Extra=@() },
   @{ Name='tetris'; Directory='tetris'; Source='tetris.c'; Extra=@() },
   @{ Name='editor'; Directory='editor'; Source='editor.c'; Extra=@() },
+  @{ Name='music-player'; Directory='music-player'; Source='music_player.c'; Extra=@() },
   @{ Name='compiler'; Directory='compiler'; Source='compiler.c'; Extra=@('-fwrapv','-fno-inline-functions') },
   @{ Name='process-demo'; Directory='process-demo'; Source='process_demo.c'; Extra=@() }
 )
+$commandNames=@('ls','programs','tree','cat','mkdir','touch','rm','rename','mv','stat','verify','df','mount','ps','kill','uptime','echo','about','version','netstat','mem','devices','selftest','clear','halt','setting','help','passwd','color','bgcolor','fontsize','perf')
+for($commandIndex=0;$commandIndex -lt $commandNames.Count;++$commandIndex) {
+  $programs += @{ Name=('system-'+$commandNames[$commandIndex]);Directory='system-command';Source='system_command.c';Extra=@('-DAURORA_COMMAND_ID='+($commandIndex+1));SystemCommand=$true }
+}
 foreach ($item in $programs) {
-  if ($Program -ne 'all' -and $Program -ne $item.Name) { continue }
+  if ($Program -ne 'all' -and $Program -ne $item.Name -and -not ($Program -eq 'system-commands' -and $item.SystemCommand)) { continue }
   $directory = Join-Path $PSScriptRoot ("programs\" + $item.Directory)
   $extra = @('-I', (Join-Path $PSScriptRoot 'include'), $entryDefine) + $item.Extra
   & (Join-Path $tools 'compile.ps1') -SourceFile (Join-Path $directory $item.Source) `

@@ -16,6 +16,9 @@ class SystemCPU(CPU):
         self.stack = [0, 0]
         self.frame_pointer = [0, 0]
         self.memory_bank = 0
+        self.user_limit = 0x1000000
+        self.tick_cycles=16384
+        self.tick_frequency_writes=[]
         super().__init__(user, frames)
         data = pathlib.Path(kernel).read_bytes()
         self.kernel_rom = struct.unpack('<' + 'I' * (len(data) // 4), data)
@@ -45,11 +48,14 @@ class SystemCPU(CPU):
         self.frame_pointer[int(self.kernel_mode)] = value
 
     def read(self, address):
+        if address==0x0e000000:
+            assert self.kernel_mode
+            return self.tick_cycles
         if not self.kernel_mode and 0x80000000 <= address < 0x83000000:
             address=self.user_address(address)
-        if address == 0x0d000000:
+        if address in (0x0d000000,0x0d000001):
             assert self.kernel_mode
-            return self.memory_bank
+            return self.memory_bank if address==0x0d000000 else self.user_limit
         if address < len(self.kernel_rom):
             return self.kernel_rom[address]
         if address == 0x04000000:
@@ -63,11 +69,21 @@ class SystemCPU(CPU):
         return super().read(address)
 
     def write(self, address, value):
+        if address==0x0e000000:
+            assert self.kernel_mode and not self.ie
+            assert 4096<=value<=65536
+            self.tick_cycles=value
+            self.tick_frequency_writes.append((self.steps,value))
+            return
         if not self.kernel_mode and 0x80000000 <= address < 0x83000000:
             address=self.user_address(address)
         if address == 0x0d000000:
             assert self.kernel_mode
-            self.memory_bank = value & 3
+            assert not self.ie and value < 0x1000000
+            self.memory_bank = value
+        elif address == 0x0d000001:
+            assert self.kernel_mode and not self.ie and 0<=value<=0x1000000
+            self.user_limit=value
         elif address == 0x05000000:
             self.emit(chr(value & 255))
         elif 0x01000000 <= address < 0x04000000:
@@ -76,7 +92,10 @@ class SystemCPU(CPU):
             super().write(address, value)
 
     def user_address(self, address):
-        return (address & 0xff000000) | (self.memory_bank << 22) | (address & 0x3fffff)
+        offset=address & 0xffffff
+        assert offset < self.user_limit, ("UBB limit violation",hex(address),self.user_limit,hex(self.pc))
+        assert self.memory_bank+offset < 0x1000000, "UBB physical overflow"
+        return address+self.memory_bank
 
     def emit(self, text):
         if '\f' in text:
@@ -141,11 +160,11 @@ class SystemCPU(CPU):
             elif op == 0x60:
                 # Current microcode selects USP without clearing KernelMode.
                 # The memory-bank mux therefore takes the physical address.
-                self.write(self.stack[0], self.r[(word >> 16) & 15])
+                self.write(self.user_address(self.stack[0]), self.r[(word >> 16) & 15])
                 self.stack[0] += 1
             elif op == 0x61:
                 self.stack[0] -= 1
-                self.r[(word >> 8) & 15] = self.read(self.stack[0])
+                self.r[(word >> 8) & 15] = self.read(self.user_address(self.stack[0]))
             else:
                 raise AssertionError(f'HALT at {self.pc-1:x}:\n{self.frame}')
         else:

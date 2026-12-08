@@ -20,11 +20,14 @@ ldma_copy(aurora_word_t origin, aurora_word_t target, aurora_word_t words) {
   aurora.Write(LDMA_TARGET,target);
   aurora.Write(LDMA_LENGTH,words);
   aurora.Write(LDMA_SUM,0u);
-  aurora_word_t start=aurora.Read(AURORA_TIMER_DEVICE), polls=0u;
+  aurora_word_t start=aurora.Read(AURORA_TIMER_DEVICE), polls=0u,reported=0u;
   aurora.Write(LDMA_STATUS,1u);
   /* IRQs stay enabled: tick/keyboard/Telnet can run; user dispatch is paused.
    * Do not read Storage or UROM until status becomes idle. */
   while(aurora.Read(LDMA_STATUS)) {
+    if(!reported && aurora.Read(AURORA_TIMER_DEVICE)-start>=2000u) {
+      kernel_boot_put_string("Loading...\n");screen_output_progress();reported=1u;
+    }
     if(aurora.Read(AURORA_TIMER_DEVICE)-start>=30000u || ++polls>=1000000u) {
       kernel_boot_put_string("\nLDMA timeout. Reset required.\n");
       /* No abort protocol: never return to a shell that could read Storage,

@@ -1,12 +1,21 @@
 # Aurora-32
 
 Aurora-32 是一个自定义 32 位、字寻址、微程序控制的 CPU 项目。项目包含电路、
-主/用户/中断微码、早期裸机示例、四用户槽内核、用户态终端与图形程序，以及配套的
-Windows x64 Clang/LLVM 工具快照，以及机内可自举的 Tiny C 编译器。更新于 2026-11-03。
+主/用户/中断微码、早期裸机示例、UBB 多用户进程内核、用户态终端与图形程序，以及配套的
+Windows x64 Clang/LLVM 工具快照，以及机内可自举的 Tiny C 编译器。更新于 2026-11-28。
 
 > **不受支持、已弃用：** [deprecated-bare-metal/](deprecated-bare-metal/README.md)
 > 仅保留早期裸机源码供历史参考，不参与当前构建，不保证兼容现有 CPU、微码和内核。
 > 请使用 `user-programs/` 中的现行示例，不要将旧裸机程序加载到 UROM。
+
+系统命令现在作为用户态可执行文件放在 `/sys/bin`，使用受能力限制的管理接口。
+应用统一放在镜像 `/usr`，系统命令和配置位于 `/sys`，用户文件位于 `/home/root`。
+默认 PATH 为 `/sys/bin:/usr`，根目录只包含目录；`cd` 或 `cd ~` 返回主目录。
+本地提示符为 `root@aurora:~ >`，远程为 `root@aurora-remote:~ >`。
+详见[目录、主目录与 PATH](docs/kernel/paths.md)。
+
+正常启动/退出保持安静，`run -d` 查看诊断；文件关联、树形设置和参数接口见
+[用户态系统命令与注册表](docs/kernel/user-commands.md)。
 
 ## 快速开始
 
@@ -40,7 +49,7 @@ Windows x64 Clang/LLVM 工具快照，以及机内可自举的 Tiny C 编译器�
    普通 `run` 用 LDMA 的 UROM 读回 SUM 验证代码，不再由 CPU 扫描代码源和目标；`quickrun` 跳过校验和比较，详见 [装载行为](docs/kernel/storage.md)。
 4. 将 `micro-code/kernel/micro_code.hex`、`micro-code/user/micro_code_user.hex`、
    `micro-code/hard-int/micro_code_int.hex` 分别用于对应控制单元。
-5. 复位后出现 `aurora:/ > `。输入 `ls`、`run calculator`、`snake`、`maze`、`gomoku` 等。
+5. 复位后进入 `/home/root`（`~`），出现 `root@aurora:~ > `。输入 `ls`、`run calculator`、`snake`、`maze`、`gomoku` 等。
 6. 程序正常退出后回到系统终端；用户保护异常显示蓝屏并停机；`halt` 刷黑屏后停机。
 
 新版 `INT 0x00000002` 指向 ROM 中固定的 JMP 跳板，不是 IVT。
@@ -88,9 +97,9 @@ Windows x64 Clang/LLVM 工具快照，以及机内可自举的 Tiny C 编译器�
 
 ## 在 Aurora-32 上编写与编译程序
 
-`run editor` 编辑文本源码；`run compiler` 输入 `tinyc/arrays.c` 和新输出名 `sorted`，
-返回系统终端后 `run sorted`。`tinyc/` 中提供未编译的入门、键盘、递归、数组和指针示例。
-编译 `tinyc/compiler.c` 得到 `compiler2`，再运行 compiler2 编译同一源码得到 compiler3，
+`run editor` 编辑文本源码；`run compiler` 输入 `src/arrays.c` 和新输出名 `sorted`，
+返回系统终端后 `run sorted`。`src/` 中提供未编译的入门、键盘、递归、数组和指针示例。
+编译 `src/compiler.c` 得到 `compiler2`，再运行 compiler2 编译同一源码得到 compiler3，
 即完成机内自举。它们都是用户态原生程序，不是解释执行；不能把完整 ISO C 或现有游戏源码
 直接交给 Tiny C。源文件、容量与运行库限制见 [详细说明](docs/user_program/compiler/README.md)。
 

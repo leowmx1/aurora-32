@@ -15,6 +15,15 @@ def image_words():
     return [int(s, 16) for s in ' '.join(lines[1:]).split()]
 
 
+def file_record(image, name='calculator'):
+    """Resolve a record by name; directory slots are not fixed executable IDs."""
+    for i in range(image[4]):
+        at=image[5]+i*image[6]
+        if image[at] and ''.join(chr(x) for x in image[at+4:at+36] if x)==name:
+            return at
+    raise AssertionError(name)
+
+
 class StorageCPU(MidiDevice, GraphicsCPU):
     def __init__(self, image=None, writable=True):
         super().__init__(ROOT / 'user-programs/programs/calculator/build/calculator.bin', duration=120)
@@ -39,6 +48,7 @@ class StorageCPU(MidiDevice, GraphicsCPU):
         self.storage_write_addresses = []
         self.storage_writable = True
         self.prompt_count = 0
+        self.process_bases={}
         self.instruction_limit = 40000000
         self.tick_period = self.next_tick = 3001
         self.key_period = self.next_key = 4001
@@ -133,14 +143,20 @@ class StorageCPU(MidiDevice, GraphicsCPU):
 
     def emit(self, text):
         super().emit(text)
-        if self.output.endswith('aurora:/ > '):
+        if self.output.endswith(' > ') and '@aurora:' in self.output.rsplit('\n',1)[-1]:
             self.prompt_count += 1
 
     def step(self):
+        if self.pc == self.entries['initialize_user_process']:
+            # Physical frame base is bound when that user first executes.
+            self.pending_init_pid=self.r[0]
+        if not self.kernel_mode:
+            pid=1+(self.stack[1]-0x02010000)//0x30000
+            self.process_bases[pid]=self.memory_bank
         # Exit/kill abandon callbacks. A prompt in the OTHER terminal must not
         # discard a still-running user's context-check bookkeeping.
         if self.pc == self.entries['finish_process_exit']:
-            bank=self.r[0]-1
+            bank=self.process_bases.get(self.r[0],self.memory_bank)
             self.bank_callbacks[bank]=dict(telnet_entry=0,keyboard_entry=0,callback_inflight=False)
             self.bank_restoring[bank]=False
             self.bank_snapshots[bank].clear()

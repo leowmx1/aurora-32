@@ -95,8 +95,8 @@ def run():
     glyph_pixels(screen, 20, 0, 'S', WALL, BACKGROUND)
     glyph_pixels(screen, 100, 0, 'T', WALL, BACKGROUND)
     baseline = cpu.output
-    assert baseline.count('Screen Maze:') == 1
-    assert 'WASD move  R restart  N new maze  Q quit\n' in baseline
+    assert baseline.count('Screen Maze:') == 0
+    assert 'WASD move  R restart  N new maze  Q quit\n' not in baseline
     assert 'New maze.' not in baseline and 'Restart.' not in baseline
     score_pixels(screen,0)
     count=len(cpu.frames); restored=cpu.restores
@@ -136,7 +136,7 @@ def run():
         assert cpu.output == baseline, 'printed before finishing final frame'
     cpu.until(lambda: cpu.halted)
     assert 'Escaped! Well done.' in cpu.output and 'exited with code 0.' in cpu.output
-    assert cpu.output.count('Screen Maze:') == 1 and cpu.output.count('Steps: ') == 1
+    assert cpu.output.count('Screen Maze:') == 0 and cpu.output.count('Steps: ') == 1
     assert f'Steps: {steps}  Time: ' in cpu.output
     assert cpu.ticks>0 and cpu.restores>10 and cpu.deadline is None
     assert sum(c[:4]==(0,0,480,240) for c in cpu.exit_commands)==1
@@ -144,9 +144,13 @@ def run():
     print(f'PASS maze BIN: walls/reachability, dirty moves, restart, {len(layouts)} distinct layouts, exit; {cpu.restores} restored callbacks')
     cpu=MazeCPU(); cpu.next_frame(); cpu.press('q'); cpu.until(lambda:cpu.halted)
     assert 'Quit.' in cpu.output and 'exited with code 0.' in cpu.output
-    assert cpu.output.count('Screen Maze:') == 1 and cpu.output.count('Steps: ') == 1
+    assert cpu.output.count('Screen Maze:') == 0 and cpu.output.count('Steps: ') == 1
     assert 'Steps: 0  Time: ' in cpu.output
     print('PASS quit from keyboard callback; no graphics IRQ required')
+    cpu=MazeCPU();cpu.next_frame();restored=cpu.restores;cpu.press('H')
+    cpu.until(lambda:cpu.restores>restored)
+    assert 'WASD move  R restart  N new maze  Q quit\n' in cpu.output
+    print('PASS maze help appears only on request')
 
 
 if __name__=='__main__': run()

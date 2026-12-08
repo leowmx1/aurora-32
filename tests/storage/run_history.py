@@ -2,7 +2,7 @@
 import re
 from run_storage import StorageCPU
 
-REMOTE = 'aurora:remote:/ > '
+REMOTE = 'root@aurora-remote:~ > '
 c = StorageCPU()
 def output(port):
     return (''.join(map(chr, c.network_out)).replace('\r', '') if port else c.output)

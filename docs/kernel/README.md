@@ -1,10 +1,18 @@
 # Aurora-32 内核
 
-源码：[kernel/kernel.c](../../kernel/kernel.c)。这是 SYSTEM + 四个用户槽的内核，
+系统命令的用户态实现、参数、文件格式关联和新注册表见
+[用户态系统命令与注册表](user-commands.md)。旧文档中的扁平设置接口以该文档为准。
+
+源码：[kernel/kernel.c](../../kernel/kernel.c)。这是 SYSTEM + 32 个用户槽的内核，
 提供启动、tick 抢占切换、终端输入回调、双端系统终端、用户异常日志和进程退出。
+当前短系统调用和输入唤醒路径的实现、测量及边界见
+[公共执行开销优化](../../tests/scheduling/user-paths-results.md)。ABI 仍为 3，ROM 字 2 的入口不变。
 现在包含 EEPROM ASFS2 目录/文本文件系统、程序加载器和常驻系统终端；仍没有通用进程创建、
-分页虚拟内存或 malloc。支持银行隔离的四用户并发；详见 [多进程与银行](user-banks.md)
+分页虚拟内存或 malloc。支持UBB 连续分区隔离的多用户并发；详见 [多进程与银行](user-banks.md)
 和 [存储格式和启动流程](storage.md)。
+
+本地显存终端、颜色/字号、持久设置以及双端登录见
+[屏幕终端与账户设置](console-settings.md)。默认仍在独立终端设备输入命令，显存显示开机图标。
 
 ## 构建和启动
 
@@ -37,12 +45,13 @@ KSP/KFP 为 `0x02000000`，再分配局部栈空间和执行初始化。启动�
 | 终端数据 | `0x05000000` | 写字符 |
 | tick 设备 | `0x07000000` | ISR 先读以应答，值不使用 |
 | timer 设备 | `0x08000000` | 读系统运行毫秒数，不负责调度 |
-| 图形参数 | `0x09000000`..`0x09800000` | [23:20] 译码 x/y/w/h/color/bgcolor/data RAM/保留/mode |
+| 图形参数 | `0x09000000`..`0x09800000` | [23:20] 译码 x/y/w/h/color/bgcolor/data RAM/scale/mode |
 | 图形状态 | `0x09900000` | 读 busy；写 1 启动，完成自动清零；写 0 停止 |
 | MIDI | `0x0A000000`..`0x0A00007F` | 地址低 7 位音符/乐器；数据力度、OnOff、PC |
 | EEPROM 存储 | `0x0B000000`..`0x0BFFFFFF` | 64 MiB，内核按字读写 ASFS2；用户通过系统调用访问 |
 | LDMA | `0x0C000000`..`0x0C000004` | 内核专用代码搬运：origin/target/len/stat/sum；写 SUM 清零，读 UROM 写入后的读回累加和 |
 | Bank | `0x0D000000` | 内核读写，低 2 位；调度时选择用户银行 0..3 |
+| Tickfreq | `0x0E000000` | 内核设置每次 tick 间隔的 CPU 时钟数，见 [动态 tick](tick-policy.md) |
 | 键盘向量 | `0x03000001` | `aurora_keyboard_irq` |
 | Telnet 向量 | `0x03000002` | `aurora_telnet_irq` |
 | 用户内存异常 | `0x03000004` | `aurora_user_memory_fault` |
@@ -77,12 +86,12 @@ INT 不读取上述向量表。软件调用写 `INT 0x00000002`，跳板 `aurora
 | 栈基址 | 用途 |
 |---|---|
 | `0x02000000` | 系统/内核启动栈 |
-| `0x02010000+(slot-1)*0x30000` | 用户槽 1..4 普通内核栈 |
+| `0x02010000+(slot-1)*0x30000` | 用户槽 1..32 普通内核栈 |
 | 普通内核栈起点加 `0x10000`、`0x20000` | 各槽回调的专用内核栈 |
 | `0x82000000` | 用户入口初始化的 USP/UFP |
 
 这些是固定区域约定，不是具有边界保护的动态分配器。
-用户逻辑范围已缩至每区 `2^22` 字，用户程序、系统调用范围校验和装载器使用同一上限。
+用户逻辑范围由各进程 ULIMIT 决定，系统调用按当前窗口校验；每物理区最大 `2^24` 字。
 后端已支持内核专用 LUSP/LUFP/OUSP/OUFP，以及 aurora.h 的四个用户指针读写接口，
 调度器已使用这些接口切换用户上下文。KSP/UStack 的区分必须由硬件保持。
 
@@ -144,6 +153,21 @@ PCB 保存 `subscribed_vector`、`callback`、`callback_trampoline`、`callback_
 | 29 | SLEEP | ms (0..INT32_MAX) / 0 / 0 | 0 到期或事件唤醒；0ms 让出；参数 -1，回调/暂缓区 -5 |
 | 30..35 | FS_LIST/OPEN/READ/SAVE/INFO/INSTALL | 见文件系统文档 | 文件系统状态或结果；SYSTEM 占用工作区时 -5 |
 | 36 | BACKGROUND | 0 / 0 / 0 | 0 原槽位转后台并释放前台输入；配额满/回调/暂缓区 -5，非法参数 -1 |
+| 37 | GRAPHICS_RECT16 | x+65536*y / w+65536*h / color | 480×240 矩形；scale 固定为 1 |
+| 38 | GRAPHICS_IMAGE | 八字图像描述符 / mode=1或2 / 0 | 数据 RAM 位图，scale 固定为 1 |
+| 39 | GRAPHICS_IMAGE_SCALED | 同 38 / mode=1或2 / scale | 整数缩小，0 等效 1；详见 graphics.md |
+| 40 | MIDI_BATCH | 事件数组地址 / 数量≤256 / 0 | 低7位音高、接着7位力度；0力度关音符；完整校验后集中写入 |
+| 41 | MIDI_PLAY | AM32数组地址 / 总字数 / (speedPercent<<1)或loop | 复制整首曲谱，由tick按绝对时间播放；速度25..200% |
+| 42 | FS_CHDIR | 路径地址 / 0 / 0 | 修改本进程工作目录，成功0 |
+| 43 | FS_GETCWD | URAM缓冲地址 / 容量(含NUL，≤128) / 0 | 返回路径长度，不含NUL；容量不足-8 |
+| 44 | FS_FORMAT | 文件 ID / 0 / 0 | 读取语义文件格式 |
+| 45 | LAUNCH_FILE | URAM 缓冲 / 容量≤128 / 0 | 关联启动的路径 |
+| 46 | ARGUMENTS | URAM 缓冲 / 容量≤128 / 0 | 不含程序名的原始参数 |
+| 47 | ADMIN | 操作号 / 参数 / 参数 | 能力限定服务；op21 为 24 字性能快照 |
+| 48 | PERFORMANCE | 本进程需求 0..3 / 0 / 0 | AUTO、吞吐、交互、实时；不能直接设置全局周期 |
+| 49 | TICK_CYCLES | 0 / 0 / 0 | 当前 CPU clocks/IRQ，不是 Hz；见 [动态 tick](tick-policy.md) |
+
+工作目录、相对路径与可保存的 PATH 搜索配置见 [paths.md](paths.md)。键盘回调准备和恢复保持全部 GPR/FLAGS/USP/UFP；热点控制函数启用优化，GPR 快照与目标帧合为单遍，固定长度恢复展开。回调预算和冷却规则仍保证主循环有机会运行，WaitEvent/Sleep 的唤醒语义不变。
 
 错误码：`AURORA_EINVAL=-1`、`AURORA_EAGAIN=-2`、`AURORA_ENOSYS=-3`、
 `AURORA_EFAULT=-4`、`AURORA_EBUSY=-5`。未知请求返回 ENOSYS。回调返回在当前非用户进程或没有活跃

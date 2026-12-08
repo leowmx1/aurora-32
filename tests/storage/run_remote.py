@@ -1,7 +1,7 @@
 """Two physical terminals, real kernel/user BINs; no Digital/socket simulation."""
 from run_storage import StorageCPU
 
-PROMPT='aurora:remote:/ > '
+PROMPT='root@aurora-remote:~ > '
 def net(cpu): return ''.join(map(chr,cpu.network_out)).replace('\r','')
 def remote(cpu, command, expected=None):
     start=len(net(cpu)); n=net(cpu).count(PROMPT)
@@ -36,7 +36,7 @@ remote(c,'touch remote-test/note.txt','Done.')
 remote(c,'rm remote-test/note.txt','Done.')
 remote(c,'rm remote-test','Done.')
 remote(c,'kill 1','User process terminated.')
-c.until(lambda:c.output.endswith('aurora:/ > '))
+c.until(lambda:c.output.endswith('root@aurora:~ > '))
 assert 'exited with code 137.' in c.output
 remote(c,'kill','No user program running.')
 print('PASS local + remote users concurrently, independent globals/stacks/callbacks, metadata commands, kill',flush=True)
@@ -62,7 +62,7 @@ print('PASS remote user + independent local shell, CRLF handoff, isolated I/O, l
 c.run_program('snake','Q quit')
 c.until(lambda:not c.kernel_mode and c.ie)
 remote(c,'kill','User process terminated.')
-c.until(lambda:c.output.endswith('aurora:/ > '))
+c.until(lambda:c.output.endswith('root@aurora:~ > '))
 remote(c,'ps','EMPTY')
 print('PASS kill game, cleanup, return to owner console; callbacks/ticks preserved',flush=True)
 
@@ -72,6 +72,6 @@ start=len(c.output); c.pending.extend('open docs/notes.txt\r')
 c.until(lambda:c.output[start:].endswith('editor > '),limit=4000000)
 remote(c,'rm docs/notes.txt','File operation failed: -5')
 remote(c,'kill','User process terminated.')
-c.until(lambda:c.output.endswith('aurora:/ > '))
+c.until(lambda:c.output.endswith('root@aurora:~ > '))
 remote(c,'rm docs/notes.txt','Done.')
 print('PASS live file IDs pinned until exit/kill; concurrent deletion cannot recycle editor target',flush=True)

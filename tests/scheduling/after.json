@@ -1,0 +1,61 @@
+{
+  "snake": {
+    "instructions": 50000,
+    "tick_percent": 36.2,
+    "user_percent": 26.4,
+    "period": 8192,
+    "max_echo": 0,
+    "mean_echo": 0,
+    "graphics_commands": 9
+  },
+  "music_input": {
+    "instructions": 17166,
+    "tick_percent": 55.3,
+    "user_percent": 2.0,
+    "period": 8192,
+    "max_echo": 3721,
+    "mean_echo": 2900.2,
+    "echoes": [
+      2297,
+      2637,
+      2946,
+      3721
+    ]
+  },
+  "plain_input": {
+    "instructions": 15991,
+    "tick_percent": 23.3,
+    "user_percent": 5.7,
+    "period": 8192,
+    "max_echo": 2632,
+    "mean_echo": 2516.5,
+    "echoes": [
+      2172,
+      2632,
+      2630,
+      2632
+    ]
+  },
+  "multi_output": {
+    "instructions": 295959,
+    "tick_percent": 12.0,
+    "user_percent": 17.8,
+    "period": 12288,
+    "max_echo": 1513,
+    "mean_echo": 1513.0
+  },
+  "multi_input": {
+    "instructions": 15991,
+    "tick_percent": 23.3,
+    "user_percent": 5.7,
+    "period": 8192,
+    "max_echo": 2632,
+    "mean_echo": 2516.5,
+    "echoes": [
+      2172,
+      2632,
+      2630,
+      2632
+    ]
+  }
+}

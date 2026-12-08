@@ -1,8 +1,8 @@
 """Exercise full existing pointer contracts in bank 3, with other users alive."""
 import struct
-from run_storage import StorageCPU, ROOT, image_words
+from run_storage import StorageCPU, ROOT, image_words,file_record
 
-PROMPT='aurora:remote:/ > '
+PROMPT='root@aurora-remote:~ > '
 def net(c): return ''.join(map(chr,c.network_out)).replace('\r','')
 def remote(c,cmd,expected):
     at=len(net(c)); n=net(c).count(PROMPT)
@@ -13,13 +13,14 @@ def remote(c,cmd,expected):
 for fixture,expected in [('storage/fs_contract','FS CONTRACT PASS'),
                          ('compiler/install_contract','INSTALL CONTRACT PASS'),
                          ('storage/console_contract','CONSOLE CONTRACT PASS'),
-                         ('graphics-syscall/image_contract','IMAGE CONTRACT PASS')]:
+                         ('graphics-syscall/image_contract','IMAGE CONTRACT PASS'),
+                         ('graphics-syscall/scale_contract','SCALE CONTRACT PASS')]:
     directory,name=fixture.split('/')
     raw=(ROOT/f'tests/{directory}/build/{name}.bin').read_bytes()
     code=list(struct.unpack('<'+'I'*(len(raw)//4),raw))
     exe=[0x41455845,1,16,22+len(code),0x80000000,3,2,1,16,6,1,0,0,0,0,0,
          0x80000000,22,len(code),len(code),1,0]+code
-    image=image_words(); at=16+5*40  # Replace tetris only, preserve calculator.
+    image=image_words(); at=file_record(image,'tetris')  # Replace tetris only, preserve calculator.
     image[at+1]=len(image); image[at+2]=image[at+37]=len(exe)
     image[at+3]=sum(exe)&0xffffffff; image.extend(exe); image[3]=len(image)
     c=StorageCPU(image); c.until(lambda:c.prompt_count==1 and net(c).endswith(PROMPT))

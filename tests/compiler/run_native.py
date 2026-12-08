@@ -37,7 +37,7 @@ class CompilerCPU(CPU):
             self.write(b+3,65536); self.r[0]=0
         elif req==32:
             offset=self.read(a+1); dest=self.read(a+2); n=self.read(a+3)
-            assert n<=64
+            assert n<=256
             data=self.source[offset:offset+n]
             for i,word in enumerate(data): self.write(dest+i,word)
             self.r[0]=len(data)

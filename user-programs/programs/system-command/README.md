@@ -1,0 +1,13 @@
+# User-mode system commands
+
+One C source is compiled with AURORA_COMMAND_ID into separate executables in build/.
+The storage image publishes them under /sys/bin. They use the normal user
+stack, memory bank, scheduler, console and Arguments API. AEXE capabilities
+authorize only bounded kernel services; Install-generated programs receive none.
+
+setting without arguments is interactive; use list/tree/cd/get/set/reset/q.
+Other commands accept arguments and return quietly. run -d enables load/exit details.
+
+perf shows adaptive tick clocks/IRQ, IRQ/dispatch counts, processes and devices.
+perf bench measures a fixed Integer + URAM v1 workload for about one second and
+reports blocks/s. There is no standalone tickfreq command.

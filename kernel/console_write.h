@@ -5,8 +5,22 @@
  * aurora, the user-address validator and the shared syscall constants. */
 static aurora_status_t kernel_console_write_words(aurora_word_t address,
                                                   aurora_word_t count) {
-  for (aurora_word_t i = 0u; i < count; ++i)
-    console_putchar(aurora.Read(address + i) & 0xffu);
+  /* The caller has already validated the span and suppressed background
+   * stdout. Its console is immutable for this syscall, even across ticks.
+   * Avoid repeating the process/notice/renderer routing for every character. */
+  if (!user_console && !screen_terminal_enabled) {
+    for (aurora_word_t i = 0u; i < count; ++i)
+      aurora.io.PutChar(aurora.Read(address + i) & 0xffu);
+  } else if (user_console) {
+    for (aurora_word_t i = 0u; i < count; ++i) {
+      aurora_word_t c=aurora.Read(address+i)&0xffu;
+      if(c=='\n') kernel_telnet_putchar('\r');
+      kernel_telnet_putchar(c);
+    }
+  } else {
+    for (aurora_word_t i = 0u; i < count; ++i)
+      screen_terminal_putchar(aurora.Read(address+i)&0xffu);
+  }
   return (aurora_status_t)count;
 }
 

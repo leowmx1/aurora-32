@@ -29,7 +29,7 @@ def compile_file(c, compiler, source, output):
     c.until(lambda: 'Output > ' in c.output[start:], limit=30000000)
     n = c.prompt_count
     c.pending.extend(output + '\ry\r')
-    concurrent = compiler == 'compiler' and source == 'tinyc/compiler.c'
+    concurrent = compiler == 'compiler' and source == 'src/compiler.c'
     if concurrent:
         c.until(lambda:c.prompt_count>n,limit=8000000)
         c.run_program('calculator','>> ')
@@ -62,11 +62,11 @@ def main():
     c.until(lambda: c.prompt_count == 1)
     original = (ROOT/'user-programs/programs/compiler/compiler.c').read_text()
     assert ''.join(map(chr, payload(c.image, 'compiler.c'))) == original
-    first = compile_file(c, 'compiler', 'tinyc/compiler.c', 'compiler2')
+    first = compile_file(c, 'compiler', 'src/compiler.c', 'compiler2')
     build = ROOT/'tests/compiler/build'
     build.mkdir(exist_ok=True)
     (build/'stage2.bin').write_bytes(struct.pack('<'+'I'*(len(first)-22), *first[22:]))
-    second = compile_file(c, 'compiler2', 'tinyc/compiler.c', 'compiler3')
+    second = compile_file(c, 'compiler2', 'src/compiler.c', 'compiler3')
     (build/'stage3.bin').write_bytes(struct.pack('<'+'I'*(len(second)-22), *second[22:]))
     if first != second:
         print('Differences (AEXE word, stage2, stage3):',
@@ -82,7 +82,7 @@ def main():
                   instructions=c.steps, ticks=c.ticks,
                   validation='Actual kernel/binaries on ideal ISA/devices, not Digital')
     (build/'selfhost.json').write_text(json.dumps(report, indent=2)+'\n')
-    compile_file(c, 'compiler3', 'tinyc/arrays.c', 'native')
+    compile_file(c, 'compiler3', 'src/arrays.c', 'native')
     run_generated(c, expected='Sorted:\n1\n2\n3\n4\n5\n')
     c.command_done('mount')
     c.command_done('verify compiler2')

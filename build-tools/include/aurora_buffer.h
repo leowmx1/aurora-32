@@ -140,9 +140,40 @@ __aurora_buffer_report_error(const aurora_io_buffer *out) {
   __aurora_system_put_char('\n');
 }
 
+/* Append word-addressed strings by chunk. Volatile source loads prevent
+ * host-byte constant folding through a nominal byte-pointer cast over a word
+ * array. Keep one count validation per chunk. */
+__attribute__((noinline)) static void
+__aurora_buffer_words(aurora_io_buffer *out,const aurora_word_t *text) {
+  const volatile aurora_word_t *source=text;
+  for(;;) {
+    if(out->error) return;
+    aurora_word_t count=out->used;
+    if(count>=AURORA_CONSOLE_WRITE_MAX) {
+      __aurora_buffer_flush(out);if(out->error) return;count=out->used;
+      if(count>=AURORA_CONSOLE_WRITE_MAX) {
+        out->requested=out->after=count;out->failed_stage=1u;out->error=AURORA_EINVAL;return;
+      }
+    }
+    aurora_word_t room=AURORA_CONSOLE_WRITE_MAX-count,n=0u,last=0u;
+    while(n<room) {
+      aurora_word_t c=source[n];if(!c) break;
+      out->words[count+n]=c;last=c;++n;
+    }
+    if(!n) return;
+    out->last_before=count;out->last_character=last;out->last_expected=count+n;
+    out->used=count+n;out->last_observed=out->used;
+    if(out->last_observed!=out->last_expected) {
+      out->requested=out->last_expected;out->after=out->last_observed;
+      out->failed_stage=4u;out->error=AURORA_EINVAL;return;
+    }
+    source+=n;
+    if(n<room) return;
+    __aurora_buffer_flush(out);
+  }
+}
 static void __aurora_buffer_string(aurora_io_buffer *out, const char *text) {
-  while (*text)
-    __aurora_buffer_char(out, (aurora_word_t)*text++);
+  __aurora_buffer_words(out,(const aurora_word_t*)text);
 }
 
 static void __aurora_buffer_unsigned(aurora_io_buffer *out, aurora_word_t n) {

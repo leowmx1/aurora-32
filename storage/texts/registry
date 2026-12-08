@@ -1,0 +1,21 @@
+AURORA-REGISTRY 1
+account/name=root
+security/login/local=off
+security/login/remote=off
+security/password/salt=00000000000000000000000000000000
+security/password/sha256=0000000000000000000000000000000000000000000000000000000000000000
+console/local/output=device
+console/local/font=medium
+console/local/color=f39a
+console/local/bgcolor=8864
+filetypes/text/handler=/usr/editor
+filetypes/source/handler=/usr/editor
+filetypes/music/handler=/usr/music-player
+filetypes/config/handler=/usr/editor
+filetypes/registry/handler=/sys/bin/setting
+filetypes/extensions/txt=text
+filetypes/extensions/c=source
+filetypes/extensions/mid=music
+filetypes/extensions/opus=music
+filetypes/extensions/cfg=config
+filetypes/extensions/reg=registry

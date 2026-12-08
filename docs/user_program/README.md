@@ -1,10 +1,11 @@
 # 用户程序总览
 
 这里的示例运行于用户态，依赖同一版本的 `kernel/kernel.c` 和用户 ABI。
-当前有九个用户程序、九个构建目标：
+当前有十个应用程序，另有 `system-commands` 目标生成 32 个用户态系统命令：
 
 | 构建名称 | 源文件（相对根目录） | 交互与结束方式 |
 |---|---|---|
+| `system-commands` | `user-programs/programs/system-command/system_command.c` | 文件、设置、进程和系统命令；[说明](system-command/README.md) |
 | `calculator` | `user-programs/programs/calculator/calculator.c` | 表达式、回车求值，大写 Q 立即退出 |
 | `gomoku-screen` | `user-programs/programs/gomoku-screen/gomoku_screen.c` | 屏幕 5×5 五子棋，A3/3A 坐标输入；[说明](gomoku-screen/README.md) |
 | `guess-number` | `user-programs/programs/guess-number/guess_number.c` | 自定义含负数范围，回车提交，猜中或 Q 退出 |
@@ -14,6 +15,9 @@
 | `editor` | `user-programs/programs/editor/editor.c` | 目录浏览、文本查看与行编辑、保存；[说明](editor/README.md) |
 | `compiler` | `user-programs/programs/compiler/compiler.c` | 机内原生 Tiny C 编译器，支持自举；[说明](compiler/README.md) |
 | `process-demo` | `user-programs/programs/process-demo/process_demo.c` | 可后台运行的休眠计时任务；[说明](process-demo/README.md) |
+| `music-player` | `user-programs/programs/music-player/music_player.c` | AM32 紧凑曲谱、内核定时和弦播放；[说明](music-player/README.md) |
+
+用户进程继承启动终端的当前目录，`system.fs.Open/Install` 支持相对路径、`.` 和 `..`；`system.fs.Chdir(path)` 改变本进程目录，`system.fs.GetCwd(globalBuffer,128)` 读取。终端用 `cd`/`pwd` 切换/查看目录，默认主目录 `/home/root`（`~`），默认 PATH `/sys/bin:/usr`；可用 `path /sys/bin:/usr:/home/root/bin` 修改并保存到 `/sys/path`。本地和远程目录独立，程序改变目录不影响终端。音乐文件现在使用 `.mid` 后缀，内部为 AM32 紧凑事件流，标准 MIDI 需先转换。
 
 早期脚本中列出的 `keyboard-client`、`hello-loop`、`system-io-demo` 已不在当前
 项目源文件中；它们不是本次可构建的示例，不会生成占位 HEX。
@@ -31,7 +35,7 @@
 
 产物始终在各程序自己的 `build/`，包括 `.s`、`.o`、`.bin`、`.hex`、`.program.json`。
 默认总构建还会打包 `storage/build/storage.hex`。内核加载到 ROM，存储镜像加载到 EEPROM B；
-UROM 允许内核写入，程序由开机 `aurora:/ > ` 终端装载，不再手动更换 UROM。
+UROM 允许内核写入，程序由开机 `root@aurora:~ > ` 终端装载，不再手动更换 UROM。
 `ls` 查看程序，`run calculator` 或 `snake` 等启动，退出后返回终端。
 存储中的游戏名称为 `snake`、`maze`、`gomoku`、`tetris`；前三个构建目标名称仍带 `-screen`。
 本地/远程归属由启动端决定，统一使用 system.io；原始 system.telnet 接口已保留为 EBUSY。
@@ -163,3 +167,5 @@ Begin 重置待输出计数和错误，不清屏，也不自动提交旧内容�
 图形示例：[屏幕迷宫](maze-screen/README.md)、[屏幕五子棋](gomoku-screen/README.md)。
 终端说明：[本地/远程系统终端](../kernel/remote-console.md)；用户文本示例：[editor](editor/README.md)。
 这些程序使用内核 FIFO 和普通业务回调，不依赖贪吃蛇的游戏代码。
+
+性能需求：`system.Performance(AURORA_PERFORMANCE_AUTO/THROUGHPUT/INTERACTIVE/REALTIME)` 只声明本进程需求，`system.TickCycles()` 查询当前 CPU clocks/IRQ。内核综合可运行数量、前后台、睡眠、事件及音乐需求决定周期，用户不能直接写全局 Tickfreq。详见 [动态 tick](../kernel/tick-policy.md)。

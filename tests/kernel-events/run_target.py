@@ -142,6 +142,10 @@ class CPU:
             assert self.sp == sp and self.fp == fp, 'callback broke user frame'
             self.r, self.pc, self.flags = regs, pc, flags
             self.saved = None
+        elif request == 48:
+            self.r[0]=0 if a<=3 and not b and not self.r[3] else MASK
+        elif request == 49:
+            self.r[0]=16384
         elif request == 10:
             self.clock = (self.clock + 100) & MASK
             self.r[0] = self.clock
@@ -195,6 +199,14 @@ class CPU:
         elif op == 0x14: self.write(immediate, x)
         elif op in (0x15, 0x16): self.r[d] = immediate
         elif op == 0x17: self.r[d] = self.read((x+y) & MASK)
+        elif op in (0x51,0x52):
+            left,right=signed(x),signed(y)
+            assert right!=0
+            quotient=abs(left)//abs(right)
+            if (left<0)!=(right<0): quotient=-quotient
+            result=(quotient if op==0x51 else left-quotient*right)&MASK
+            self.r[d]=result
+            self.flags=(result==0,bool(result&0x80000000),False,False)
         elif op in (0x20, 0x21, 0x24, 0x25, 0x26, 0x28, 0x2a, 0x2c, 0x2f):
             if op == 0x20: result = (x+y) & MASK
             elif op in (0x21, 0x2f): result = (x-y) & MASK

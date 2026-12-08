@@ -7,10 +7,28 @@ AURORA_USER_PROGRAM;
 static aurora_word_t text[TEXT_MAX] __attribute__((section(".noinit")));
 static aurora_word_t scratch[TEXT_MAX] __attribute__((section(".noinit")));
 static aurora_word_t line[160];
+static aurora_word_t launch_path[128];
 static aurora_fs_info info, current;
 static aurora_fs_read_request request;
 static aurora_word_t length, used;
 static volatile aurora_word_t opened, dirty, skip_lf, overflow;
+static aurora_io_buffer progress_output;
+static aurora_word_t progress_percent;
+static void loading(aurora_word_t percent) {
+  percent=percent==100u?100u:percent/10u*10u;
+  if(percent==progress_percent) return;
+  system.io.buffer.Begin(&progress_output);
+  if(progress_percent<100u) for(aurora_word_t i=0u;i<25u;++i) system.io.buffer.Char(&progress_output,'\b');
+  progress_percent=percent;
+  system.io.buffer.String(&progress_output,"Loading [");
+  for(aurora_word_t i=0u;i<10u;++i) system.io.buffer.Char(&progress_output,i<percent/10u?'=':' ');
+  system.io.buffer.String(&progress_output,"] ");
+  if(percent<100u) system.io.buffer.Char(&progress_output,' ');
+  if(percent<10u) system.io.buffer.Char(&progress_output,' ');
+  system.io.buffer.Unsigned(&progress_output,percent);
+  system.io.buffer.String(&progress_output,percent==100u?"%\n":"%");
+  system.io.buffer.Flush(&progress_output);
+}
 
 /* Bounded batches keep long help/error strings from masking IRQs for an entire
  * message, and avoid one syscall per filename character. */
@@ -54,17 +72,22 @@ static void open_text(const aurora_word_t *path) {
   int id=system.fs.Open((const char *)path); if(id<0) { error(id); return; }
   int status=system.fs.Info((aurora_word_t)id,&info); if(status<0) { error(status); return; }
   if(info.type!=2u || info.words>TEXT_MAX) { put_text("Not a supported text file.\n"); return; }
+  progress_percent=101u;loading(0u);
   request.id=(aurora_word_t)id; request.offset=0u;
   while(request.offset<info.words) {
-    request.count=info.words-request.offset; if(request.count>64u) request.count=64u;
+    request.count=info.words-request.offset; if(request.count>256u) request.count=256u;
     request.buffer=(aurora_word_t)(unsigned long)(scratch+request.offset);
     status=system.fs.Read(&request);
     if(status<=0) { error(status<0?status:AURORA_EIO); return; }
     request.offset+=(aurora_word_t)status;
+    loading(request.offset*80u/info.words);
   }
   /* Commit local view only after all reads succeed. */
   current.id=info.id; current.capacity=info.capacity;
-  length=info.words; for(aurora_word_t i=0;i<length;++i) text[i]=scratch[i];
+  length=info.words; for(aurora_word_t i=0;i<length;++i) {
+    text[i]=scratch[i];if((i&1023u)==0u) loading(80u+i*19u/length);
+  }
+  loading(100u);
   opened=1u; dirty=0u; show();
 }
 static void help(void) {
@@ -73,7 +96,7 @@ static void help(void) {
       "delete N       Delete line N\nclear          Empty draft\n"
       "save           Save to EEPROM\ndiscard        Close without saving\n"
       "q              Exit (save/discard edits first)\n"
-      "Paths start at root; no current directory.\n");
+      "Paths use the inherited current directory.\n");
 }
 static void execute(void) {
   line[used]=0u;
@@ -149,7 +172,10 @@ __attribute__((noreturn)) void _start(void) {
   aurora.SetUpStackPointer();
   system.DeferEvents();
   if(system.io.Subscribe(key)!=AURORA_OK) system.Exit(1);
-  put_text("Aurora-32 Editor\n"); help(); prompt();
+  int launch=system.LaunchFile(launch_path,128u);
+  if(!launch) launch=system.Arguments(launch_path,128u);
+  if(launch>0) open_text(launch_path);
+  prompt();
   system.ResumeEvents();
   for(;;) system.WaitEvent();
 }

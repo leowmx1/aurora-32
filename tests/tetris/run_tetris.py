@@ -2,7 +2,7 @@
 import pathlib, struct, sys
 ROOT=pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'tests/storage'))
-from run_storage import StorageCPU, image_words
+from run_storage import StorageCPU, image_words,file_record
 
 def logic():
     words=image_words()
@@ -10,7 +10,7 @@ def logic():
     code=list(struct.unpack('<'+'I'*(len(raw)//4),raw))
     exe=[0x41455845,1,16,22+len(code),0x80000000,3,2,1,16,6,1,0,0,0,0,0,
          0x80000000,22,len(code),len(code),1,0]+code
-    words[17]=len(words); words[18]=words[53]=len(exe); words[19]=sum(exe)&0xffffffff
+    words[file_record(words)+1]=len(words); words[file_record(words)+2]=words[file_record(words)+37]=len(exe); words[file_record(words)+3]=sum(exe)&0xffffffff
     words.extend(exe); words[3]=len(words)
     c=StorageCPU(words); c.until(lambda:c.prompt_count==1)
     c.command_done('quickrun calculator')

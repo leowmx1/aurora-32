@@ -32,6 +32,8 @@ volatile int calculation_stack[MAX_TOKEN * 2]
     __attribute__((section(".noinit")));
 volatile int calculation_stack_pointer;
 volatile aurora_word_t keyboard_event_radix = 256u;
+static int command_mode;
+static int help_prefix;
 
 __attribute__((noinline, optnone)) static void
 keyboard_callback(aurora_word_t input_character);
@@ -77,7 +79,7 @@ static int should_pop_operator(int stack_words, int top_op, int top_priority,
 static void reset_input(void) {
   token_count = -1; input_done = has_digit = current_value = err_flag = 0;
   calculation_stack_pointer = 0;
-  system.io.PutString("Enter expression, end with <Enter>:\n>> ");
+  if(!command_mode) system.io.PutString(">> ");
 }
 
 /* Original infix-to-postfix and software-stack evaluator, now serialized
@@ -257,6 +259,15 @@ keyboard_callback(aurora_word_t event) {
 
 __attribute__((noreturn)) void _start(void) {
   aurora.SetUpStackPointer();
+  static aurora_word_t launch_arguments[128];
+  if(system.Arguments(launch_arguments,128u)>0) {
+    command_mode=1;
+    reset_input();
+    for(aurora_word_t i=0u;launch_arguments[i];++i) process_input(launch_arguments[i]);
+    process_input('\n');
+    if(input_done==INPUT_COMPLETE) evaluate_expression();
+    system.Exit(0);
+  }
   system.DeferEvents();
   if (system.io.Subscribe(keyboard_callback) != AURORA_OK) system.Exit(1);
   reset_input();
@@ -267,6 +278,17 @@ __attribute__((noreturn)) void _start(void) {
 __attribute__((noinline, optnone)) static void
 process_input(aurora_word_t input_character) {
   aurora_word_t c = input_character & 0xffu;
+  if(!command_mode) {
+    if(help_prefix==4 && (c=='\r' || c=='\n')) {
+      system.io.PutString("\nEnter an integer expression with + - * / and parentheses.\n~ uses the previous answer; Q quits.\n");
+      help_prefix=0;reset_input();discard_line_endings=1;return;
+    }
+    if(help_prefix || (c=='h' && token_count<0 && !has_digit)) {
+      const char *word="help";
+      if(help_prefix<4 && c==(aurora_word_t)word[help_prefix]) { ++help_prefix;system.io.PutChar(c);return; }
+      help_prefix=0;
+    }
+  }
 
   /* Keyboards may report Enter as CR, LF, CR/LF, or repeated IRQs.  Once a
    * line has ended, discard all newline codes until an ordinary character
@@ -286,7 +308,7 @@ process_input(aurora_word_t input_character) {
   }
 
   if (c == ' ') {
-    system.io.PutChar(c);
+    if(!command_mode) system.io.PutChar(c);
     return;
   }
 
@@ -295,7 +317,7 @@ process_input(aurora_word_t input_character) {
       system.io.PutString("\nWarning: There're no history answers.\n");
     current_value = last_ans;
     has_digit = 1;
-    system.io.PutChar(c);
+    if(!command_mode) system.io.PutChar(c);
     return;
   }
 
@@ -307,7 +329,7 @@ process_input(aurora_word_t input_character) {
       tokens[token_count * 2 + 1] = current_value;
     }
     input_done = INPUT_COMPLETE;
-    system.io.PutString("\n");
+    if(!command_mode) system.io.PutString("\n");
     return;
   }
 
@@ -322,7 +344,7 @@ process_input(aurora_word_t input_character) {
 
       current_value = 0;
       has_digit = 0;
-      system.io.PutChar(c);
+      if(!command_mode) system.io.PutChar(c);
       return;
     }
     if (!(tokens[token_count * 2] == 0x2 &&
@@ -337,7 +359,7 @@ process_input(aurora_word_t input_character) {
 
     current_value = 0;
     has_digit = 0;
-    system.io.PutChar(c);
+    if(!command_mode) system.io.PutChar(c);
     return;
   }
 
@@ -352,7 +374,7 @@ process_input(aurora_word_t input_character) {
 
       current_value = 0;
       has_digit = 0;
-      system.io.PutChar(c);
+      if(!command_mode) system.io.PutChar(c);
       return;
     } else {
       if (token_count < 0) {
@@ -362,7 +384,7 @@ process_input(aurora_word_t input_character) {
           tokens[token_count * 2 + 1] = UMINUS;
         else
           tokens[token_count * 2 + 1] = UPLUS;
-        system.io.PutChar(c);
+        if(!command_mode) system.io.PutChar(c);
         return;
       }
       if (tokens[token_count * 2 + 1] == ')' &&
@@ -373,7 +395,7 @@ process_input(aurora_word_t input_character) {
 
         current_value = 0;
         has_digit = 0;
-        system.io.PutChar(c);
+        if(!command_mode) system.io.PutChar(c);
         return;
       }
       token_count++;
@@ -383,7 +405,7 @@ process_input(aurora_word_t input_character) {
       else
         tokens[token_count * 2 + 1] = UPLUS;
     }
-    system.io.PutChar(c);
+    if(!command_mode) system.io.PutChar(c);
     return;
   }
 
@@ -394,7 +416,7 @@ process_input(aurora_word_t input_character) {
 
     current_value = 0;
     has_digit = 0;
-    system.io.PutChar(c);
+    if(!command_mode) system.io.PutChar(c);
     return;
   }
 
@@ -411,7 +433,7 @@ process_input(aurora_word_t input_character) {
 
     current_value = 0;
     has_digit = 0;
-    system.io.PutChar(c);
+    if(!command_mode) system.io.PutChar(c);
     return;
   }
 
@@ -419,7 +441,7 @@ process_input(aurora_word_t input_character) {
     int digit = c - '0';
     current_value = current_value * 10 + digit;
     has_digit = 1;
-    system.io.PutChar(c);
+    if(!command_mode) system.io.PutChar(c);
     return;
   }
 }

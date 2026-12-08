@@ -60,20 +60,20 @@ static void new_maze(unsigned int seed) {
 #define WALL 0xa1eeu
 #define MARKER 0xed27u
 
-/* Regular thin font rasterized at 12x16; no runtime scaling; bit0 is top-left. */
-static const aurora_word_t font_bitmap[12][6] = {
-  {0xf0000000u,0xc30c1980u,0x3643c430u,0x0c30c33cu,0x00f01983u,0x00000000u}, /* 0 */
-  {0x60000000u,0x006c0780u,0x06006006u,0x60060060u,0x03fc0600u,0x00000000u}, /* 1 */
-  {0xf8000000u,0x01801880u,0x18018018u,0x300600c0u,0x03fc0180u,0x00000000u}, /* 2 */
-  {0xf8000000u,0x01801800u,0x0f008018u,0x00300180u,0x00fc1803u,0x00000000u}, /* 3 */
-  {0xc0000000u,0x01a01e01u,0x1981981bu,0xfe18418cu,0x01801807u,0x00000000u}, /* 4 */
-  {0xf8000000u,0x80080081u,0x1800f800u,0x00300300u,0x007c1801u,0x00000000u}, /* 5 */
-  {0xe0000000u,0xc0180301u,0x31c1fc00u,0x0c30c30cu,0x00f01983u,0x00000000u}, /* 6 */
-  {0xfc000000u,0x01803003u,0x0c00c018u,0x30060060u,0x00180300u,0x00000000u}, /* 7 */
-  {0xf0000000u,0xc30c1980u,0x0f019810u,0x0c30c198u,0x00f838c3u,0x00000000u}, /* 8 */
-  {0xf0000000u,0xc10c1880u,0x38c30c30u,0x80100378u,0x00780c01u,0x00000000u}, /* 9 */
-  {0xf0000000u,0xc00c1180u,0x0f003800u,0x00300180u,0x00f81843u,0x00000000u}, /* S */
-  {0xfc000000u,0x00600603u,0x06006006u,0x60060060u,0x00600600u,0x00000000u}, /* T */
+/* 24x32 medium master, hardware scale=2 produces 12x16 text; bit0 is top-left. */
+static const aurora_word_t font_bitmap[12][24] = {
+  {0x00000000u,0x00000000u,0x00000000u,0x80007e00u,0xffc001ffu,0x07c3e003u,0xf00700e0u,0x00700700u,0x0fc0700fu,0x700fe070u,0x7c700ef8u,0x0e3e780eu,0xf00e0ff0u,0x01f00e07u,0x0e00f00eu,0xf00f00f0u,0x81e00700u,0x03c3e007u,0x8003ffc0u,0x7e0001ffu,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* 0 */
+  {0x00000000u,0x00000000u,0x00000000u,0x00003c00u,0x3fc0003fu,0x003bf000u,0x600038e0u,0x38000038u,0x00380000u,0x00003800u,0x38000038u,0x00380000u,0x00003800u,0x38000038u,0x00380000u,0x00003800u,0x38000038u,0x00380000u,0xe00fffe0u,0xffe00fffu,0x0000000fu,0x00000000u,0x00000000u,0x00000000u}, /* 1 */
+  {0x00000000u,0x00000000u,0x00000000u,0xc0007f00u,0xffe000ffu,0x03c0e001u,0x00038040u,0x80000380u,0x03800007u,0x00038000u,0xc0000380u,0x01e00003u,0x0000f000u,0x3c000078u,0x001e0000u,0x80000f00u,0x03c00007u,0x0001e000u,0xe00fffe0u,0xffe00fffu,0x0000000fu,0x00000000u,0x00000000u,0x00000000u}, /* 2 */
+  {0x00000000u,0x00000000u,0x00000000u,0xe0003f80u,0xffe000ffu,0x03c04001u,0x0003c000u,0x80000380u,0x03800003u,0x0003c000u,0xff0001e0u,0x007f0000u,0x0001ff00u,0x800003e0u,0x07000007u,0x00070000u,0x80000700u,0x03c00007u,0xe001ffe0u,0x3fe000ffu,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* 3 */
+  {0x00000000u,0x00000000u,0x00000000u,0x0001f000u,0xf80001f0u,0x01fc0001u,0x0001dc00u,0xcf0001ceu,0x01c70001u,0xc001c380u,0xc1c001c3u,0x01c0e001u,0x7001c0f0u,0xc03801c0u,0x1ffff801u,0xf81ffff8u,0xc0001fffu,0x01c00001u,0x0001c000u,0xc00001c0u,0x00000001u,0x00000000u,0x00000000u,0x00000000u}, /* 4 */
+  {0x00000000u,0x00000000u,0x00000000u,0xe003ffe0u,0xffe003ffu,0x0000e003u,0xe00000e0u,0x00e00000u,0x0000e000u,0xe00000e0u,0xffe0007fu,0x03ffc001u,0x0007c000u,0x00000780u,0x07000007u,0x00070000u,0x80000780u,0x03e00003u,0xe001ffe0u,0x1fe000ffu,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* 5 */
+  {0x00000000u,0x00000000u,0x00000000u,0x0003f000u,0xff0003feu,0x000f8003u,0xc00003c0u,0x00e00001u,0x0000e000u,0xf00000e0u,0xfff000feu,0x07fff003u,0x700780f0u,0x00700f00u,0x0e00f00eu,0xe00e00f0u,0x00e00f00u,0x0781e007u,0x8003ffc0u,0x7e0001ffu,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* 6 */
+  {0x00000000u,0x00000000u,0x00000000u,0xf00ffff0u,0xfff00fffu,0x0700000fu,0x00070000u,0x80000380u,0x01c00003u,0x0001c000u,0xe00001e0u,0x00f00000u,0x00007000u,0x38000078u,0x003c0000u,0x00001c00u,0x0e00001eu,0x000f0000u,0x80000700u,0x03800007u,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* 7 */
+  {0x00000000u,0x00000000u,0x00000000u,0x8000fe00u,0xffc001ffu,0x0781e003u,0xe00700e0u,0x00e00700u,0x0780e007u,0xc00381e0u,0xff8003e7u,0x007f0001u,0xc001ff80u,0xc1e003e7u,0x0700f007u,0x700f00f0u,0x00f00f00u,0x0781f00fu,0xc007ffe0u,0x7f0003ffu,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* 8 */
+  {0x00000000u,0x00000000u,0x00000000u,0x80007e00u,0xffc000ffu,0x03c1e001u,0x700780f0u,0x00700700u,0x07007007u,0xf00f0070u,0x00f00f00u,0x0fffe00fu,0x000fffc0u,0x0000077fu,0x07000007u,0x00078000u,0xc0000380u,0x01f00003u,0xe000ffe0u,0x0fe0003fu,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* 9 */
+  {0x00000000u,0x00000000u,0x00000000u,0x8001fe00u,0xffc003ffu,0x0001e003u,0xf00000f0u,0x00f00000u,0x0000f000u,0xe00001e0u,0x3f800007u,0x00ff0000u,0x0003f800u,0x800003e0u,0x07000007u,0x000f0000u,0x00000700u,0x07801007u,0xf003fff0u,0x7fe001ffu,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* S */
+  {0x00000000u,0x00000000u,0x00000000u,0xf80ffff8u,0xfff00fffu,0x003c000fu,0x00003c00u,0x3c00003cu,0x003c0000u,0x00003c00u,0x3c00003cu,0x003c0000u,0x00003c00u,0x3c00003cu,0x003c0000u,0x00003c00u,0x3c00003cu,0x003c0000u,0x00003c00u,0x3c00003cu,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* T */
 };
 /* Single renderer owns this packet; callbacks do not nest. */
 static aurora_graphics_image glyph_packet;
@@ -86,12 +86,13 @@ static void graphics_fail(int error) {
 }
 
 static void wait_graphics(void) {
-  aurora_word_t start = system.TimeMs();
+  aurora_word_t start = 0u, timing = 0u;
   for (;;) {
     aurora_status_t busy = system.graphics.Busy();
     if (busy < 0) graphics_fail(busy);
     if (!busy) return;
-    if (system.TimeMs() - start >= 10000u) {
+    if (!timing) { start=system.TimeMs();timing=1u; }
+    else if (system.TimeMs() - start >= 10000u) {
       system.io.PutString("Graphics timeout (10 s).\n");
       system.Exit(1);
     }
@@ -113,8 +114,8 @@ __attribute__((noinline, optnone)) static void draw_glyph(int x, int glyph) {
   glyph_packet.width=12; glyph_packet.height=16;
   glyph_packet.color = WALL;
   glyph_packet.background = BACKGROUND;
-  glyph_packet.data=font_bitmap[glyph]; glyph_packet.words=6u;
-  aurora_status_t result = system.graphics.Image(&glyph_packet);
+  glyph_packet.data=font_bitmap[glyph]; glyph_packet.words=24u;
+  aurora_status_t result = system.graphics.ImageScaled(&glyph_packet,2u);
   if (result != AURORA_OK) graphics_fail(result);
 }
 
@@ -160,17 +161,20 @@ static void finish_game(int escaped) {
   system.Exit(0);
 }
 
+static void game_help(void) {
+  if (system.io.PutString("Screen Maze: S=steps, T=seconds (last 3 digits)\n"
+                      "Teal=wall, cream=path, coral square=you\n"
+                      "Small teal=start, coral outline=exit\n"
+                      "WASD move  R restart  N new maze  Q quit\n") != AURORA_OK)
+    system.Exit(1);}
+
 static void initialize_screen(void) {
   fill(0, 0, 160, 100, BACKGROUND);
   painted_x = painted_y = -1;
   previous_moves = previous_seconds = -1;
   draw_glyph(20, 10);
   draw_glyph(100, 11);
-  if (system.io.PutString("Screen Maze: S=steps, T=seconds (last 3 digits)\n"
-                      "Teal=wall, cream=path, coral square=you\n"
-                      "Small teal=start, coral outline=exit\n"
-                      "WASD move  R restart  N new maze  Q quit\n") != AURORA_OK)
-    system.Exit(1);
+
 }
 
 /* Keyboard callbacks never nest. Busy/Yield keeps tick running while drawing;
@@ -209,6 +213,7 @@ __attribute__((noinline)) static void draw_maze(void) {
 
 static void maze_key(int c) {
   if (c >= 'a' && c <= 'z') c -= 'a' - 'A';
+  if (c == 'H') { game_help(); return; }
   if (c == 'Q') { finish_game(0); return; }
   if (c == 'R') { reset_player(); draw_maze(); return; }
   if (c == 'N') { new_maze(maze_random() ^ system.TimeMs()); draw_maze(); return; }

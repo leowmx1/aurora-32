@@ -1,0 +1,217 @@
+#ifndef AURORA_SETTINGS_H
+#define AURORA_SETTINGS_H
+#include "password_hash.h"
+#include "registry.h"
+typedef struct kernel_settings {
+  aurora_word_t account[32],login[2],screen,font,fg,bg,salt[4],hash[8];
+} kernel_settings;
+static kernel_settings settings,settings_next;
+static aurora_word_t settings_text[512] __attribute__((section(".noinit")));
+static volatile aurora_word_t settings_pos,settings_invalid;
+static aurora_status_t settings_last_status;
+static aurora_word_t auth_phase[2],auth_name_ok[2],auth_delay[2],auth_delay_start[2];
+static aurora_word_t auth_digest[8],auth_material[120] __attribute__((section(".noinit")));
+static volatile aurora_word_t settings_radix=16u;
+static void settings_copy(kernel_settings *to,const kernel_settings *from) {
+  for(aurora_word_t i=0;i<sizeof(kernel_settings)/sizeof(aurora_word_t);++i)
+    ((aurora_word_t*)to)[i]=((const aurora_word_t*)from)[i];
+}
+static void settings_defaults(kernel_settings *s) {
+  for(aurora_word_t i=0;i<sizeof(kernel_settings)/sizeof(aurora_word_t);++i) ((aurora_word_t*)s)[i]=0u;
+  const char *name="root"; for(aurora_word_t i=0;name[i];++i) s->account[i]=name[i];
+  s->font=2u; s->fg=0xf39au; s->bg=0x8864u;
+}
+static int settings_has_password(const kernel_settings *s) {
+  aurora_word_t v=0u; for(aurora_word_t i=0;i<8u;++i) v|=s->hash[i]; return v!=0u;
+}
+static void settings_hex(aurora_word_t v,aurora_word_t digits) {
+  aurora_word_t divisor=digits==8u?0x10000000u:0x1000u;
+  while(digits--) { aurora_word_t d=v/divisor; settings_text[settings_pos++]=d<10u?'0'+d:'a'+d-10u;
+    v%=divisor; divisor/=settings_radix; }
+}
+static int settings_digit(aurora_word_t c) {
+  if(c>='0' && c<='9') return c-'0';
+  if(c>='a' && c<='f') return c-'a'+10;
+  if(c>='A' && c<='F') return c-'A'+10;
+  return -1;
+}
+static int settings_read_hex(aurora_word_t *v,aurora_word_t n) {
+  *v=0u;
+  while(n--) { int d=settings_digit(settings_text[settings_pos++]); if(d<0) return 0;
+    *v=*v*settings_radix+(aurora_word_t)d; }
+  return 1;
+}
+
+static int settings_color(const aurora_word_t *,aurora_word_t *);
+static int settings_read_hash(const aurora_word_t *text,aurora_word_t *out,aurora_word_t words) {
+  aurora_word_t n=0u;while(text[n]) ++n;if(n!=words*8u) return 0;
+  for(aurora_word_t i=0u;i<=n;++i) settings_text[i]=text[i];
+  settings_pos=0u;
+  for(aurora_word_t i=0u;i<words;++i) if(!settings_read_hex(out+i,8u)) return 0;
+  return 1;
+}
+static int settings_parse_registry(kernel_settings *s,const registry_state *r) {
+  settings_defaults(s);
+  const aurora_word_t *v=registry_get(r,"account/name");aurora_word_t n=0u;
+  while(v[n] && n<31u) { aurora_word_t c=v[n];
+    if(!((c>='a'&&c<='z')||(c>='0'&&c<='9')||c=='_'||c=='-')) return 0;
+    s->account[n]=c;++n;
+  }
+  if(!n || v[n]) return 0;s->account[n]=0u;
+  v=registry_get(r,"security/login/local");
+  if(!shell_equal(v,"on") && !shell_equal(v,"off")) return 0;s->login[0]=shell_equal(v,"on");
+  v=registry_get(r,"security/login/remote");
+  if(!shell_equal(v,"on") && !shell_equal(v,"off")) return 0;s->login[1]=shell_equal(v,"on");
+  v=registry_get(r,"console/local/output");
+  if(!shell_equal(v,"device") && !shell_equal(v,"screen")) return 0;s->screen=shell_equal(v,"screen");
+  v=registry_get(r,"console/local/font");
+  if(shell_equal(v,"small")) s->font=1u;
+  else if(shell_equal(v,"medium")) s->font=2u;
+  else if(shell_equal(v,"large")) s->font=3u;else return 0;
+  if(!settings_color(registry_get(r,"console/local/color"),&s->fg) ||
+     !settings_color(registry_get(r,"console/local/bgcolor"),&s->bg) ||
+     !settings_read_hash(registry_get(r,"security/password/salt"),s->salt,4u) ||
+     !settings_read_hash(registry_get(r,"security/password/sha256"),s->hash,8u)) return 0;
+  return settings_has_password(s) || (!s->login[0] && !s->login[1]);
+}
+static void settings_visual(void) {
+  aurora_word_t height=settings.font==1u?10u:settings.font==2u?12u:14u;
+  aurora.DisableInterrupt(); screen_terminal_release();
+  aurora.EnableInterrupt();
+  term_fg=settings.fg; term_bg=settings.bg;
+  if(term_height!=height) {
+    screen_terminal_geometry(settings.font);
+    screen_buffer_putchar('\f');
+  }
+}
+
+static void settings_load(void) {
+  settings_defaults(&settings);registry.count=0u;
+  settings_invalid=!registry_load() || !settings_parse_registry(&settings_next,&registry);
+  if(!settings_invalid) settings_copy(&settings,&settings_next);
+  else kernel_boot_put_string("Invalid system registry: local recovery only; remote locked.\n");
+  for(aurora_word_t p=0u;p<2u;++p) {
+    auth_phase[p]=settings.login[p]?1u:0u;auth_delay[p]=0u;
+  }
+  term_fg=settings.fg;term_bg=settings.bg;screen_terminal_geometry(settings.font);
+}
+static int settings_save(void) {
+  if(registry.count) registry_copy(&registry_next,&registry);else registry_defaults(&registry_next);
+  #define REG_SET(k,v) do { if(!registry_put(&registry_next,(const aurora_word_t*)(k),(const aurora_word_t*)(v))) return 0; } while(0)
+  REG_SET("account/name",settings_next.account);
+  REG_SET("security/login/local",settings_next.login[0]?"on":"off");
+  REG_SET("security/login/remote",settings_next.login[1]?"on":"off");
+  REG_SET("console/local/output",settings_next.screen?"screen":"device");
+  REG_SET("console/local/font",settings_next.font==1u?"small":settings_next.font==2u?"medium":"large");
+  settings_pos=0u;settings_hex(settings_next.fg,4u);settings_text[settings_pos]=0u;REG_SET("console/local/color",settings_text);
+  settings_pos=0u;settings_hex(settings_next.bg,4u);settings_text[settings_pos]=0u;REG_SET("console/local/bgcolor",settings_text);
+  settings_pos=0u;for(aurora_word_t i=0u;i<4u;++i) settings_hex(settings_next.salt[i],8u);
+  settings_text[settings_pos]=0u;REG_SET("security/password/salt",settings_text);
+  settings_pos=0u;for(aurora_word_t i=0u;i<8u;++i) settings_hex(settings_next.hash[i],8u);
+  settings_text[settings_pos]=0u;REG_SET("security/password/sha256",settings_text);
+  #undef REG_SET
+  if(!registry_flush()) return 0;
+  settings_copy(&settings,&settings_next);settings_invalid=0u;return 1;
+}
+static int setting_key(const aurora_word_t *input,aurora_word_t *key) {
+  aurora_word_t absolute[128];
+  static const aurora_word_t root[2]={'/',0u};
+  if(!fs_resolve(root,input,absolute)) return 0;
+  aurora_word_t i=0u;while(absolute[i+1u] && i<63u) { key[i]=absolute[i+1u];++i; }
+  key[i]=0u;return !absolute[i+1u];
+}
+static int registry_under(const aurora_word_t *key,const aurora_word_t *dir) {
+  aurora_word_t i=0u;while(dir[i] && dir[i]==key[i]) ++i;
+  if(dir[i] || (i && key[i]!='/')) return -1;
+  return (int)(i?i+1u:0u);
+}
+static int settings_color(const aurora_word_t *text,aurora_word_t *out) {
+  aurora_word_t n=0u,v=0u;
+  if(text[0]=='0' && (text[1]=='x'||text[1]=='X')) text+=2u;
+  while(*text) { int d=settings_digit(*text++); if(d<0 || ++n>4u) return 0; v=v*settings_radix+d; }
+  if(!n) return 0; *out=v; return 1;
+}
+
+static const aurora_word_t *setting_alias(const aurora_word_t *key) {
+  if(*key=='/') ++key;
+  if(shell_equal(key,"account")) return (const aurora_word_t*)"/account/name";
+  if(shell_equal(key,"login.local")) return (const aurora_word_t*)"/security/login/local";
+  if(shell_equal(key,"login.remote")) return (const aurora_word_t*)"/security/login/remote";
+  if(shell_equal(key,"console.local")) return (const aurora_word_t*)"/console/local/output";
+  if(shell_equal(key,"fontsize")) return (const aurora_word_t*)"/console/local/font";
+  if(shell_equal(key,"color")) return (const aurora_word_t*)"/console/local/color";
+  if(shell_equal(key,"bgcolor")) return (const aurora_word_t*)"/console/local/bgcolor";
+  return key;
+}
+static int settings_change(const aurora_word_t *input,const aurora_word_t *value) {
+  settings_last_status=AURORA_OK;
+  aurora_word_t key[64];input=setting_alias(input);
+  if(!setting_key(input,key) || !registry_key_valid(key)) return 0;
+  if(registry_under(key,(const aurora_word_t*)"security/password")>=0) {
+    settings_last_status=AURORA_EPERM;kernel_boot_put_string("Use passwd to change credentials.\n");return 1;
+  }
+  if(!registry_load()) { settings_last_status=AURORA_EIO;kernel_boot_put_string("Registry invalid; use setting reset.\n");return 1; }
+  if((shell_equal(key,"security/login/local") || shell_equal(key,"security/login/remote")) &&
+     shell_equal(value,"on") && !settings_has_password(&settings)) {
+    settings_last_status=AURORA_EPERM;kernel_boot_put_string("Set a password with passwd first.\n");return 1;
+  }
+  if(shell_equal(key,"console/local/font")) {
+    if(shell_equal(value,"1")) value=(const aurora_word_t*)"small";
+    if(shell_equal(value,"2")) value=(const aurora_word_t*)"medium";
+    if(shell_equal(value,"3")) value=(const aurora_word_t*)"large";
+  }
+  registry_copy(&registry_next,&registry);
+  if(!registry_put(&registry_next,key,value) || !settings_parse_registry(&settings_next,&registry_next)) return 0;
+  if(!registry_flush()) { settings_last_status=AURORA_EIO;kernel_boot_put_string("Settings save failed; active values unchanged.\n");return 1; }
+  int visual=settings.font!=settings_next.font || settings.fg!=settings_next.fg || settings.bg!=settings_next.bg;
+  settings_copy(&settings,&settings_next);settings_invalid=0u;
+  if(visual) settings_visual();
+  kernel_boot_put_string("Saved.\n");return 1;
+}
+/* Shared schema/persistence operation; interaction lives in user space. */
+static aurora_status_t settings_reset_defaults(void) {
+  registry_defaults(&registry_next);
+  if(!settings_parse_registry(&settings_next,&registry_next) || !registry_flush()) return AURORA_EIO;
+  settings_copy(&settings,&settings_next);settings_invalid=0u;settings_visual();
+  for(aurora_word_t p=0u;p<2u;++p) auth_phase[p]=auth_name_ok[p]=auth_delay[p]=auth_delay_start[p]=0u;
+  console_prompt[1]=console_banner[1]=1u;return AURORA_OK;
+}
+static void auth_hash(const aurora_word_t *password,const aurora_word_t *salt,aurora_word_t *out) {
+  settings_pos=0u;
+  for(aurora_word_t i=0;i<4u;++i) settings_hex(salt[i],8u);
+  aurora_word_t n=0u;
+  for(;n<32u;++n) auth_material[n]=settings_text[n];
+  while(*password && n<95u) auth_material[n++]=*password++;
+  password_sha256(auth_material,n,out);
+  for(aurora_word_t i=0;i<120u;++i) auth_material[i]=0u;
+}
+static int auth_match(const aurora_word_t *password) {
+  auth_hash(password,settings.salt,auth_digest);
+  aurora_word_t diff=0u;
+  for(aurora_word_t i=0;i<8u;++i) { diff|=auth_digest[i]^settings.hash[i]; auth_digest[i]=0u; }
+  return diff==0u;
+}
+__attribute__((noinline,optnone)) static void auth_prompt(void) {
+  kernel_boot_put_string(auth_phase[shell_console]==1u?"Login: ":"Password: ");
+}
+static void auth_fail(void) {
+  kernel_boot_put_string("Authentication failed. Wait 3 seconds.\n");
+  auth_delay[shell_console]=1u; auth_delay_start[shell_console]=aurora.Read(AURORA_TIMER_DEVICE);
+}
+static void auth_clear_line(void) {
+  for(aurora_word_t i=0;i<64u;++i) shell_line[i]=0u;
+  shell_length=shell_overflow=0u;
+}
+__attribute__((noinline,optnone)) static void auth_submit(void) {
+  aurora_word_t p=shell_console,phase=auth_phase[p];
+  if(phase==1u) {
+    aurora_word_t i=0u;while(shell_line[i] && shell_line[i]==settings.account[i]) ++i;
+    auth_name_ok[p]=!shell_overflow && shell_line[i]==settings.account[i];auth_phase[p]=2u;
+  } else if(phase==2u) {
+    int ok=auth_match(shell_line) && !shell_overflow;
+    if(ok && auth_name_ok[p]) { auth_phase[p]=0u;console_banner[p]=1u;kernel_boot_put_string("Login successful.\n"); }
+    else { auth_phase[p]=1u;auth_fail(); }
+  } else { auth_phase[p]=1u;auth_name_ok[p]=0u; }
+  auth_clear_line();shell_needs_prompt=1u;
+}
+#endif

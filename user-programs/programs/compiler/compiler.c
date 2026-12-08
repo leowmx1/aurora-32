@@ -601,10 +601,11 @@ int fs_call(int request, int a, int b, int c) {
     return status;
 }
 int main() {
-    putstr("Aurora-32 self-hosting Tiny C\n");
-    putstr("Functions, recursion, arrays, pointers; native Aurora code.\n");
-    putstr("Source <=65536 characters; code <=131072 words. q cancels.\n");
-    read_line("Source > ", source_path);
+    while (1) {
+        read_line("Source > ", source_path);
+        if (!same(source_path, "help")) break;
+        putstr("Enter a Tiny C source path, then a new executable name.\nFunctions, recursion, arrays, pointers. Source <=65536 characters. q cancels.\n");
+    }
     if (same(source_path, "q")) return 0;
     int id = fs_call(31, (int)source_path, 0, 0);
     if (id < 0) file_error(id);
@@ -612,13 +613,30 @@ int main() {
     if (status < 0) file_error(status);
     if (file_info[1] != 2 || file_info[2] > 65536) { putstr("Expected text, at most 65536 characters.\n"); return 1; }
     source_size = file_info[2]; file_request[0] = id; file_request[1] = 0;
+    int percent = 0; putstr("Loading:   0%");
     while (file_request[1] < source_size) {
         file_request[3] = source_size - file_request[1];
-        if (file_request[3] > 64) file_request[3] = 64;
+        if (file_request[3] > 256) file_request[3] = 256;
         file_request[2] = (int)(source + file_request[1]); status = fs_call(32, (int)file_request, 0, 0);
         if (status != file_request[3]) file_error(status);
         file_request[1] = file_request[1] + status;
+        int next_percent = file_request[1] * 100 / source_size / 10 * 10;
+        if (next_percent != percent) {
+            percent = next_percent;
+            int erase = 0;
+            while (erase < 13) { putchar(8); erase = erase + 1; }
+            putstr("Loading: ");
+            if (percent < 100) putchar(32);
+            if (percent < 10) putchar(32);
+            putint(percent); putstr("%");
+        }
     }
+    if (!source_size) {
+        int erase = 0;
+        while (erase < 13) { putchar(8); erase = erase + 1; }
+        putstr("Loading: 100%");
+    }
+    putchar(10);
     source[source_size] = 0; read_line("Output > ", output_path);
     if (same(output_path, "q")) return 0;
     int background_mode = background_choice();
@@ -629,6 +647,7 @@ int main() {
         else putstr("Background unavailable; continuing in foreground.\n");
     } else putstr("Compiler running in foreground.\n");
     putstr("Compiling...\n");
+    sys(48, 1, 0, 0);
     if (!compile()) {
         putstr("Compile error at line "); putint(problem_line); putstr(": "); putstr(problem);
         putstr("\nNothing saved.\n"); return 1;

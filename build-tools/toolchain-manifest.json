@@ -1,5 +1,5 @@
 {
-  "GeneratedAt": "2026-11-08",
+  "GeneratedAt": "2026-12-07",
   "Platform": "Windows x64",
   "ClangVersion": "clang version 24.0.0git\nTarget: x86_64-pc-windows-msvc\nThread model: posix\nInstalledDir: F:\\aurora-32\\build-tools\\bin",
   "ExecutableSource": "F:\\llvm-project\\llvm\\lib\\Target\\Aurora-32\\_build-tools\\bin",
@@ -8,13 +8,28 @@
   "Files": [
     {
       "Path": "include/aurora_fs.h",
-      "Bytes": 2083,
-      "SHA256": "77045E353E80507A6D5C3C0DED06E6CE566D1CB3D16CB911B55AFAFCBB5B8903"
+      "Bytes": 3363,
+      "SHA256": "5492F29FB53AECD08AF4B90B3A0406DD85C398FDB973D471873C751038C71099"
     },
     {
       "Path": "pack-storage.ps1",
-      "Bytes": 7334,
-      "SHA256": "89128015126162EE6801B473CCF29F6E5CB7A93C6AF6405CE7FE30FA71D3B7B9"
+      "Bytes": 8882,
+      "SHA256": "0B7B40080DD1C4222B91B05B9BC486481B0ADB3280740FE91803D462440F1320"
+    },
+    {
+      "Path": "midi-to-am32.py",
+      "Bytes": 16767,
+      "SHA256": "DE8ECA3B559424D27B171B0F760BB4E2B5FEBBAE2DB382EFB9728FF4D8669B92"
+    },
+    {
+      "Path": "build-music.py",
+      "Bytes": 1745,
+      "SHA256": "F0121E79F74E0E0BA1C6C4CD2B1D58BC9BB45660BB7A84084CC51A0120803170"
+    },
+    {
+      "Path": "import-rickroll.py",
+      "Bytes": 4362,
+      "SHA256": "77A28F048A64F04F94DB35E2B8768EEA3D446F7175EB0392FF96A5C2B45410D0"
     },
     {
       "Path": "bin-to-logisim.ps1",
@@ -23,13 +38,13 @@
     },
     {
       "Path": "bin/clang.exe",
-      "Bytes": 82510848,
-      "SHA256": "81BDEA9A6C358849F76EA36FB954768AABC20AF34C6A7BE20D2443A826C56B89"
+      "Bytes": 82511360,
+      "SHA256": "484B412C44A2DE1D7D6DB366088FC525230C7014A10DBDFD91B5C75278F823F5"
     },
     {
       "Path": "bin/llc.exe",
-      "Bytes": 40826368,
-      "SHA256": "5724EB25636828A7A184CE944E93B584130BC409E102403CC2FA20A1AED61DE6"
+      "Bytes": 40827904,
+      "SHA256": "642EF5FAC616FD6678346EDBC46DB0A37C50BB3A021D6828BFB3F707AB549E88"
     },
     {
       "Path": "bin/llvm-mc.exe",
@@ -83,28 +98,28 @@
     },
     {
       "Path": "build.ps1",
-      "Bytes": 772,
-      "SHA256": "857AAA7073D4817D2EC7B1940E9307647441123776C0E621903D828BD8C46F40"
+      "Bytes": 807,
+      "SHA256": "98C4A299B0AC67505B1FB64B16ED6C4E907858390B2C6AD2779088E20036AEFC"
     },
     {
       "Path": "compile.ps1",
-      "Bytes": 4317,
-      "SHA256": "FC229412314B0C572D38174728B4B81581AEE55A89569759ED5B633A15CE66D1"
+      "Bytes": 5129,
+      "SHA256": "38F6F163C8DC48A91BB91ED7DB49416B4E999C8116E427A389A587520962C37D"
     },
     {
       "Path": "include/aurora_syscall.h",
-      "Bytes": 5757,
-      "SHA256": "61DC9683B237174045046CDF4D5F29123D15491F21285F0F18BD19F629D4B8D5"
+      "Bytes": 7840,
+      "SHA256": "B633B100C6E12D20DC76358292853293FB2C506AE2A2194024B6048D39A6880C"
     },
     {
       "Path": "include/aurora_system.h",
-      "Bytes": 11317,
-      "SHA256": "77ED7FDC7DBEE083DDC2D49852229BD5FE48B1DE107E4A32FE83B0690A57502F"
+      "Bytes": 17660,
+      "SHA256": "B164DFCAF375909BE5F89CEBDD5199E56C461276743A503E4E246E6BFC57AA46"
     },
     {
       "Path": "include/aurora_buffer.h",
-      "Bytes": 5414,
-      "SHA256": "B3501F9DF92318DB08D841B334711267C7B374DED72BD3A22EEB48EAF0B6D15A"
+      "Bytes": 6690,
+      "SHA256": "0E20A6F1F5FF9C701A1F4C21748740756BEDAFC400C2B7D5AE289FEED7F6EDFD"
     },
     {
       "Path": "include/aurora_user.h",
@@ -1620,7 +1635,12 @@
       "Path": "README.md",
       "Bytes": 385,
       "SHA256": "8636577FEBE5FA75704691F1CBE82692AEA0376577D759E4815C85F058A7B622"
+    },
+    {
+      "Path": "import-x-cool.py",
+      "Bytes": 2750,
+      "SHA256": "ECD0AA79EF520B4B6BC441D7E680A3E058C7F31FEE7B8BD4859876C28CC9D633"
     }
   ],
-  "AuroraBackendPatch": "2026-11-07: privileged LUSP/LUFP/OUSP/OUFP (0x62..0x65), aurora.h accessors, 22-bit per-bank user global allocation; complete bundled Aurora toolchain rebuilt. Includes earlier noinit/API-inlining/disjoint-word-offset fixes."
+  "AuroraBackendPatch": "2026-11-21: FRAMEADDR register dependencies; optimized word-zero loop; word-addressed narrow zero/any/sign-extending i1 loads and i8/i16 stores. Includes noinit, API call resolution, privileged LUSP/LUFP/OUSP/OUFP (0x62..0x65) and 22-bit per-bank user allocation. 2026-11-28: optimized SIGN_EXTEND_INREG i1 lowers to 0 - (value & 1), preserving boolean status results. 2026-11-28: FP-relative frame references remain valid during outgoing argument SPAdj; no SP offset is applied."
 }

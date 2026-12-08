@@ -7,7 +7,7 @@ def run():
         assert 'IMAGE CONTRACT PASS' in c.output,c.output
         assert 'exited with code 0.' in c.output
         assert [o[2:4] for o in c.exit_operations]==[(480,240),(65,17),(33,1),(1,1)]
-        assert len(c.exit_writes)==8+(9+35)+(9+2)+(9+1)
+        assert len(c.exit_writes)==9+(10+35)+(10+2)+(10+1)
         expected=[3]*115200
         bits=sum((0x80000001+i)<<(32*i) for i in range(35))
         for y in range(17):

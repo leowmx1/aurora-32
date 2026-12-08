@@ -98,6 +98,10 @@ static void submit_line(void) {
   line[line_length] = 0;
   if (line_length == 1u && (line[0] == 'q' || line[0] == 'Q'))
     quit();
+  if(line_length==4u && line[0]=='h' && line[1]=='e' && line[2]=='l' && line[3]=='p') {
+    system.io.PutString("Set inclusive lower/upper bounds, then guess. Negative numbers are supported.\nEnter submits; Backspace edits; Q + Enter quits.\n");
+    prompt();return;
+  }
   if (!parse_integer(line, &value)) {
     system.io.PutString("Invalid integer. Use -2147483648 to 2147483647.\n");
     prompt();
@@ -196,8 +200,6 @@ __attribute__((noreturn)) void _start(void) {
   skip_lf = 0;
   phase = 0;
   random_state = 0x6d2b79f5u;
-  system.io.PutString("Guess the number!\nSet an inclusive integer range.\n"
-                      "Enter submits; Backspace edits; Q + Enter quits.\n");
   prompt();
   system.ResumeEvents();
   for (;;) system.WaitEvent();

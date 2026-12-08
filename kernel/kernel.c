@@ -23,10 +23,11 @@ __asm__(
 
 enum {
   AURORA_UROM_BEGIN = 0x80000000u,
-  AURORA_UROM_END = 0x80400000u,
+  AURORA_UROM_END = 0x81000000u,
   AURORA_URAM_BEGIN = 0x81000000u,
-  AURORA_URAM_END = 0x81400000u,
+  AURORA_URAM_END = 0x82000000u,
   AURORA_BANK_DEVICE = 0x0d000000u,
+  AURORA_TICKFREQ_DEVICE = 0x0e000000u,
   AURORA_TICK_DEVICE = 0x07000000u,
   AURORA_TELNET_DEVICE = 0x06000000u,
   TELNET_QUEUE_SIZE = 128u,
@@ -37,7 +38,7 @@ enum {
   KEYBOARD_QUEUE_SIZE = 128u,
   EVENT_QUEUE_SIZE = 64u,
   PROCESS_SYSTEM = 0u,
-  PROCESS_COUNT = 5u,
+  PROCESS_COUNT = 33u,
   USER_BANK_WORDS = 0x00400000u,
   PROCESS_KSTACK_STRIDE = 0x00030000u,
 };
@@ -47,6 +48,7 @@ typedef struct aurora_process_context {
   aurora_word_t pc;
   aurora_word_t flags;
   aurora_word_t ksp;
+  aurora_word_t kernel_fp;
   aurora_word_t valid;
   aurora_word_t subscribed_vector;
   aurora_keyboard_callback_t callback;
@@ -63,10 +65,15 @@ typedef struct aurora_process_context {
   aurora_word_t callback_budget, callback_cooldown;
   /* waiting + sleep_ms==0: event wait; waiting + sleep_ms>0: timed wait. */
   aurora_word_t sleep_start_ms, sleep_ms;
-  aurora_word_t bank, bank_base, usp, ufp, callback_usp, callback_ufp;
+  aurora_word_t bank, bank_base, memory_limit, usp, ufp, callback_usp, callback_ufp;
   aurora_word_t console, background, exit_code;
   aurora_word_t name[64];
-  aurora_word_t file_refs[65];
+  aurora_word_t file_refs[AURORA_FS_MAX_FILES+1u];
+  aurora_word_t cwd[128];
+  aurora_word_t launch_file[128];
+  aurora_word_t arguments[128],capabilities,debug_launch;
+  aurora_word_t performance;
+  aurora_word_t enum_parent,enum_ordinal,enum_next,enum_epoch;
 } aurora_process_context;
 
 /* Kernel-resident state.  It is intentionally private to kernel RAM. */
@@ -81,24 +88,41 @@ static volatile aurora_word_t telnet_read, telnet_write, telnet_irq_sequence;
 static volatile aurora_word_t keyboard_event_radix = 256u;
 static volatile aurora_word_t user_fault_vector;
 static volatile aurora_word_t user_exit_code;
-static volatile aurora_process_context process_table[PROCESS_COUNT];
+static volatile aurora_process_context process_table[PROCESS_COUNT] __attribute__((section(".noinit")));
 static volatile aurora_word_t current_process;
+static volatile aurora_word_t perf_ticks,perf_dispatches,perf_keyboard,perf_telnet;
+static void kernel_tick_boost(void);
+static volatile aurora_word_t tick_policy_dirty=1u;
 /* SYSTEM owns shell_console; user_console is fixed for a program's lifetime. */
 static volatile aurora_word_t shell_console;
 static volatile aurora_word_t foreground[2], background[2];
+/* Exclusive high water for live PCBs, not the allocated table capacity. */
+static volatile aurora_word_t process_scan_end, process_report_end;
 static volatile aurora_word_t last_user, user_dispatch_paused;
 static volatile aurora_word_t fresh_dispatch, dispatch_pc;
+static volatile aurora_word_t system_extra_quantum;
 /* 0 = unowned; 1..4 = process; 0xffffffff = SYSTEM renderer. */
-static volatile aurora_word_t graphics_owner, midi_owner;
+static volatile aurora_word_t graphics_owner, midi_owner, opus_owner;
+static void kernel_opus_stop(void);
 static volatile aurora_word_t graphics_logo_needed=1u;
+/* Local output routing is independent of the remote console and GPU owner. */
+static volatile aurora_word_t screen_terminal_enabled;
+static void screen_terminal_putchar(aurora_word_t c);
+static void screen_terminal_release(void);
+static void screen_terminal_user_exit(void);
 /* Exit notifications run with IE clear, independent of the scheduled process. */
 static volatile aurora_word_t notice_active, notice_console;
 static volatile aurora_word_t console_prompt[2], console_banner[2];
 static volatile aurora_word_t input_swallow_lf[2];
 static volatile aurora_word_t shell_fs_busy;
+static volatile aurora_word_t kernel_admin_owner;
+static volatile aurora_word_t settings_internal_write;
 /* No Close syscall yet: file IDs exposed to a user stay pinned until exit. */
 #define user_file_refs (process_table[current_process].file_refs)
 #define user_console (process_table[current_process].console)
+#define USER_MEMORY_WORDS 0x01000000u
+#define USER_ROM_END (AURORA_UROM_BEGIN + process_table[current_process].memory_limit)
+#define USER_RAM_END (AURORA_URAM_BEGIN + process_table[current_process].memory_limit)
 static aurora_word_t user_physical(aurora_word_t logical) {
   return logical + process_table[current_process].bank_base;
 }
@@ -119,11 +143,13 @@ static void kernel_telnet_putchar(aurora_word_t character) {
 /* Select by scheduled process, not a shared temporary redirection flag: a
  * preempted shell print cannot redirect a user's simultaneous output. */
 static __inline__ __attribute__((always_inline)) void console_putchar(aurora_word_t c) {
+  if(current_process && !notice_active && process_table[current_process].background) return;
   aurora_word_t port=notice_active?notice_console:(current_process?user_console:shell_console);
   if(port) {
     if(c=='\n') kernel_telnet_putchar('\r');
     kernel_telnet_putchar(c);
-  } else aurora.io.PutChar(c);
+  } else if(screen_terminal_enabled) screen_terminal_putchar(c);
+  else aurora.io.PutChar(c);
 }
 
 static int is_user_read_address(aurora_word_t address);
@@ -131,6 +157,7 @@ static int is_user_read_address(aurora_word_t address);
 
 extern void aurora_syscall_entry(void);
 void aurora_tick_irq(void);
+aurora_word_t aurora_schedule_from_tick(aurora_word_t,aurora_word_t,aurora_word_t);
 void aurora_keyboard_irq(void);
 void aurora_telnet_irq(void);
 void aurora_user_memory_fault(void);
@@ -142,7 +169,7 @@ __attribute__((noinline, optnone)) static int
 is_user_code_address(aurora_word_t address) {
   if (address < AURORA_UROM_BEGIN)
     return 0;
-  if (address >= AURORA_UROM_END)
+  if (address >= USER_ROM_END)
     return 0;
   return 1;
 }
@@ -150,11 +177,11 @@ is_user_code_address(aurora_word_t address) {
 __attribute__((noinline, optnone)) static int
 is_user_read_address(aurora_word_t address) {
   if (address >= AURORA_UROM_BEGIN) {
-    if (address < AURORA_UROM_END)
+    if (address < USER_ROM_END)
       return 1;
   }
   if (address >= AURORA_URAM_BEGIN) {
-    if (address < AURORA_URAM_END)
+    if (address < USER_RAM_END)
       return 1;
   }
   return 0;
@@ -244,14 +271,18 @@ static void kernel_boot_status(const char *message) {
 }
 
 static void mark_user_not_runnable(aurora_word_t pid) {
+  tick_policy_dirty=1u;
   volatile aurora_process_context *user = &process_table[pid];
 
+  if(opus_owner==pid) kernel_opus_stop();
   if(midi_owner==pid) { kernel_midi_all_notes_off(); midi_owner=0u; }
   /* Cancel outstanding asynchronous drawing before the next program. */
   if(graphics_owner==pid) {
     aurora.Write(0x09900000u, 0u); graphics_owner=0u; graphics_logo_needed=1u;
+    screen_terminal_user_exit();
   }
   user->valid = 0u;
+  while(process_scan_end>1u && !process_table[process_scan_end-1u].valid) --process_scan_end;
   user->waiting = 0u;
   user->sleep_ms = 0u;
   user->event_read = user->event_write;
@@ -261,6 +292,7 @@ static void mark_user_not_runnable(aurora_word_t pid) {
   user->callback_trampoline = 0u;
   user->callback_restore_ksp = 0u;
   user->callback_active = 0u;
+  tick_policy_dirty=1u;
   user->telnet_callback = (aurora_telnet_callback_t)0;
   user->telnet_trampoline = 0u;
   user->event_defer_depth = 0u;
@@ -285,6 +317,10 @@ finish_process_exit(aurora_word_t pid, aurora_word_t exit_code) {
   user_exit_code = exit_code;
   user->exit_code = exit_code;
   mark_user_not_runnable(pid);
+  if(!user->debug_launch) {
+    if(!user->background) console_banner[user->console]=0u;
+    return;
+  }
   notice_console=user->console;
   notice_active=1u;
 
@@ -295,7 +331,8 @@ finish_process_exit(aurora_word_t pid, aurora_word_t exit_code) {
   kernel_boot_put_string(".\n  name=");
   for(aurora_word_t i=0u;user->name[i];++i) console_putchar(user->name[i]);
   kernel_boot_put_string(" slot="); kernel_console_put_uint(pid);
-  kernel_boot_put_string(" bank="); kernel_console_put_uint(user->bank);
+  kernel_boot_put_string(" base="); kernel_console_put_uint(user->bank_base);
+  kernel_boot_put_string(" limit="); kernel_console_put_uint(user->memory_limit);
   kernel_boot_put_string(user->console?" remote ":" local ");
   kernel_boot_put_string(user->background?"background\n\n":"foreground\n\n");
   notice_active=0u;
@@ -313,7 +350,7 @@ static aurora_status_t kernel_console_put_string(aurora_word_t address,
   if (!is_user_read_address(address))
     return AURORA_EFAULT;
 
-  aurora_word_t available = (address<AURORA_UROM_END?AURORA_UROM_END:AURORA_URAM_END) - address;
+  aurora_word_t available = (address<AURORA_UROM_END?USER_ROM_END:USER_RAM_END) - address;
   aurora_word_t limit = available < 4096u ? available : 4096u;
   address=user_physical(address);
   for (aurora_word_t length = 0u; length < limit; ++length, ++address) {
@@ -328,6 +365,7 @@ static aurora_status_t kernel_console_put_string(aurora_word_t address,
 
 #include "console_write.h"
 #include "graphics.h"
+#include "screen_terminal.h"
 #include "shutdown.h"
 
 __attribute__((noinline)) static void
@@ -352,7 +390,7 @@ dequeue_keyboard_word(aurora_word_t *character) {
 }
 
 /* All queue/state operations run in kernel mode with IE clear. */
-__attribute__((noinline, optnone)) static aurora_word_t
+__attribute__((always_inline)) static inline aurora_word_t
 event_next(aurora_word_t index) {
   ++index;
   return index == EVENT_QUEUE_SIZE ? 0u : index;
@@ -374,7 +412,7 @@ discard_events(aurora_word_t tag) {
   user->event_write = kept;
 }
 
-__attribute__((noinline, optnone)) static void
+__attribute__((noinline)) static void
 enqueue_user_event(aurora_word_t pid, aurora_word_t event) {
   volatile aurora_process_context *user = &process_table[pid];
   aurora_word_t next = event_next(user->event_write);
@@ -386,6 +424,7 @@ enqueue_user_event(aurora_word_t pid, aurora_word_t event) {
   user->event_write = next;
   if (user->waiting) {
     user->waiting = 0u;
+    tick_policy_dirty=1u;
     user->sleep_ms = 0u; /* Events cancel timed sleep rather than resume it. */
     user->wake_pending = 0u; /* Fulfils the blocked WaitEvent/Sleep. */
     user->callback_cooldown = 0u;
@@ -402,7 +441,7 @@ enqueue_user_event(aurora_word_t pid, aurora_word_t event) {
  * CALLBACK_RETURN reconstructs from the PCB instead of trusting a retained
  * KSP memory frame across the whole user callback.
  */
-__attribute__((noinline, optnone)) static aurora_word_t
+__attribute__((noinline)) static aurora_word_t
 prepare_user_callback(aurora_word_t source_stack_top,
                       aurora_word_t event_word,
                       aurora_word_t callback, aurora_word_t trampoline) {
@@ -413,13 +452,11 @@ prepare_user_callback(aurora_word_t source_stack_top,
       source_stack_top < AURORA_INTERRUPT_FRAME_WORDS)
     return 0u;
 
+  aurora_word_t usp=aurora.GetUserStackPointer();
+  if(trampoline && (usp<0x82000000u || usp-0x82000000u>=user->memory_limit)) return 0u;
   aurora_word_t source = source_stack_top - AURORA_INTERRUPT_FRAME_WORDS;
   user->flags = *(volatile aurora_word_t *)(unsigned long)(source + 0u);
   user->pc = *(volatile aurora_word_t *)(unsigned long)(source + 1u);
-  for (aurora_word_t i = 0; i < 16u; ++i)
-    user->r[i] =
-        *(volatile aurora_word_t *)(unsigned long)(source + 2u + i);
-
   /* Dedicated alternating banks keep callback syscall/IRQ work separate
    * from the suspended foreground frame. */
   aurora_word_t bank;
@@ -431,10 +468,14 @@ prepare_user_callback(aurora_word_t source_stack_top,
     bank = 0u;
     target = process_kernel_stack(current_process)+0x10000u;
   }
-  for (aurora_word_t i = 0; i < AURORA_INTERRUPT_FRAME_WORDS; ++i) {
+  *(volatile aurora_word_t *)(unsigned long)target = user->flags;
+  /* Snapshot and construct in one pass. Each GPR is loaded exactly once. */
+  #pragma clang loop unroll(full)
+  for (aurora_word_t i = 0; i < 16u; ++i) {
     aurora_word_t value =
-        *(volatile aurora_word_t *)(unsigned long)(source + i);
-    *(volatile aurora_word_t *)(unsigned long)(target + i) = value;
+        *(volatile aurora_word_t *)(unsigned long)(source + 2u + i);
+    user->r[i] = value;
+    *(volatile aurora_word_t *)(unsigned long)(target + 2u + i) = value;
   }
 
   /* Frame layout is FLAGS, PC, r0 ... r15. */
@@ -444,14 +485,14 @@ prepare_user_callback(aurora_word_t source_stack_top,
   *(volatile aurora_word_t *)(unsigned long)(target + 2u) = event_word;
   user->callback_restore_ksp = source_stack_top;
   user->callback_active = 1u;
+  tick_policy_dirty=1u;
   user->callback_stack_bank = bank;
   user->callback_usp=aurora.GetUserStackPointer();
   user->callback_ufp=aurora.GetUserFramePointer();
 
   if (trampoline != 0u) {
-    /* PUSHU selects USP but stays privileged in the current microcode. It
-     * would write bank zero through the kernel's physical-address path.
-     * Explicitly translate the saved logical USP, then advance logical USP. */
+    /* Normal kernel stores use physical addresses. Translate once here;
+     * PUSHU/POPU instead translate in hardware and must not receive a base. */
     aurora.Write(user->callback_usp + user->bank_base, trampoline);
     aurora.SetUserStackPointer(user->callback_usp + 1u);
   }
@@ -460,7 +501,7 @@ prepare_user_callback(aurora_word_t source_stack_top,
 
 /* Pop exactly once, only after the callback frame is successfully prepared.
  * All subscribed devices share this FIFO and cannot nest across devices. */
-__attribute__((noinline, optnone)) static aurora_word_t
+__attribute__((noinline)) static aurora_word_t
 prepare_pending_event(aurora_word_t source) {
   volatile aurora_process_context *user = &process_table[current_process];
   if (!user->valid || user->callback_active || user->event_defer_depth ||
@@ -483,7 +524,7 @@ prepare_pending_event(aurora_word_t source) {
   return top;
 }
 
-__attribute__((noinline, optnone)) static aurora_word_t
+__attribute__((noinline)) static aurora_word_t
 deliver_irq_event(aurora_word_t interrupted_top) {
   /* Never prepare a callback for a suspended recipient: bank/USP belong to
    * the running user. Selection delivers the queued event after restoring both. */
@@ -491,8 +532,10 @@ deliver_irq_event(aurora_word_t interrupted_top) {
   return prepare_pending_event(interrupted_top);
 }
 
-__attribute__((noinline, optnone, used)) static aurora_word_t
-handle_keyboard_interrupt(aurora_word_t character, aurora_word_t interrupted_top) {
+__attribute__((noinline, used)) static aurora_word_t
+handle_keyboard_interrupt(aurora_word_t character, aurora_word_t interrupted_top, aurora_word_t kernel_fp) {
+  ++perf_keyboard;
+  kernel_tick_boost();
   aurora_word_t mask = 0xffu;
   __asm__ volatile("and %0, %1, %0" : "+r"(character) : "r"(mask) : "memory");
   if(input_swallow_lf[0]) { input_swallow_lf[0]=0u; if(character=='\n') return 0u; }
@@ -507,11 +550,15 @@ handle_keyboard_interrupt(aurora_word_t character, aurora_word_t interrupted_top
   if (keyboard_irq_sequence == 0u) keyboard_irq_sequence = 1u;
   enqueue_user_event(pid,0xa5000000u |
                      (keyboard_irq_sequence * keyboard_event_radix) | character);
+  if(!current_process && !user_dispatch_paused)
+    return aurora_schedule_from_tick(interrupted_top,2u,kernel_fp);
   return pid==current_process?deliver_irq_event(interrupted_top):0u;
 }
 
 __attribute__((noinline, optnone, used)) static aurora_word_t
-handle_telnet_interrupt(aurora_word_t character, aurora_word_t interrupted_top) {
+handle_telnet_interrupt(aurora_word_t character, aurora_word_t interrupted_top, aurora_word_t kernel_fp) {
+  ++perf_telnet;
+  kernel_tick_boost();
   ++telnet_rx_bytes;
   telnet_rx_ms = aurora.Read(AURORA_TIMER_DEVICE);
   telnet_rx_seen = 1u;
@@ -532,11 +579,13 @@ handle_telnet_interrupt(aurora_word_t character, aurora_word_t interrupted_top) 
   if (telnet_irq_sequence == 0u) telnet_irq_sequence = 1u;
   enqueue_user_event(pid,0xa5000000u |
                      (telnet_irq_sequence * keyboard_event_radix) | character);
+  if(!current_process && !user_dispatch_paused)
+    return aurora_schedule_from_tick(interrupted_top,2u,kernel_fp);
   return pid==current_process?deliver_irq_event(interrupted_top):0u;
 }
 
 /* Referenced by the naked syscall entry. */
-__attribute__((noinline, optnone, used)) static aurora_word_t
+__attribute__((noinline, used)) static aurora_word_t
 take_callback_restore_stack_top(void) {
   volatile aurora_process_context *user = &process_table[current_process];
   /* Rebuild a fresh complete frame on the user's ordinary kernel-stack bank.
@@ -545,10 +594,12 @@ take_callback_restore_stack_top(void) {
   aurora_word_t target = process_kernel_stack(current_process);
   *(volatile aurora_word_t *)(unsigned long)(target + 0u) = user->flags;
   *(volatile aurora_word_t *)(unsigned long)(target + 1u) = user->pc;
+  #pragma clang loop unroll(full)
   for (aurora_word_t i = 0; i < 16u; ++i)
     *(volatile aurora_word_t *)(unsigned long)(target + 2u + i) = user->r[i];
   aurora_word_t restored_top = target + AURORA_INTERRUPT_FRAME_WORDS;
   user->callback_active = 0u;
+  tick_policy_dirty=1u;
   user->callback_restore_ksp = 0u;
   user->ksp = restored_top;
   /* Do not recursively chain callbacks. Reserve the next scheduled user
@@ -563,9 +614,19 @@ take_callback_restore_stack_top(void) {
 static void initialize_user_process(aurora_word_t pid, aurora_word_t entry,
                                     aurora_word_t port, aurora_word_t bg,
                                     const aurora_word_t *name) {
+  process_table[pid].cwd[0]='/'; process_table[pid].cwd[1]=0u;
+  process_table[pid].launch_file[0]=0u;
+  process_table[pid].kernel_fp=0u;
+  process_table[pid].arguments[0]=0u;
+  process_table[pid].capabilities=process_table[pid].debug_launch=0u;
+  process_table[pid].performance=AURORA_PERFORMANCE_AUTO;
+  #ifdef AURORA_DIRECT_BOOT
+  process_table[pid].debug_launch=1u;
+  #endif
   volatile aurora_process_context *user = &process_table[pid];
-  for(aurora_word_t i=0;i<65u;++i) user->file_refs[i]=0u;
-  user->bank=pid-1u; user->bank_base=(pid-1u)*USER_BANK_WORDS;
+  for(aurora_word_t i=0;i<=AURORA_FS_MAX_FILES;++i) user->file_refs[i]=0u;
+  user->enum_next=0u;
+  user->bank=pid-1u; /* base/limit were reserved by the loader. */
   user->usp=user->ufp=0x82000000u;
   user->console=port; user->background=bg; user->exit_code=0u;
   aurora_word_t len=0u;
@@ -590,6 +651,7 @@ static void initialize_user_process(aurora_word_t pid, aurora_word_t entry,
   user->callback_trampoline = 0u;
   user->callback_restore_ksp = 0u;
   user->callback_active = 0u;
+  tick_policy_dirty=1u;
   user->callback_stack_bank = 0u;
   user->event_read = user->event_write = user->event_drops = 0u;
   user->waiting = user->wake_pending = user->event_defer_depth = 0u;
@@ -606,12 +668,18 @@ static void initialize_user_process(aurora_word_t pid, aurora_word_t entry,
   }
   user_fault_vector = user_exit_code = 0u;
   user->valid = 1u;
+  if(pid>=process_scan_end) process_scan_end=pid+1u;
+  if(pid>=process_report_end) process_report_end=pid+1u;
 }
 
 #include "shell.h"
 #include "file_api.h"
+#include "opus.h"
+#include "midi_stream.h"
+#include "tick_policy.h"
+#include "admin_api.h"
 
-__attribute__((noinline,optnone)) static aurora_word_t
+__attribute__((noinline)) static aurora_word_t
 return_to_system(aurora_word_t stack_top) {
   volatile aurora_process_context *user=&process_table[current_process];
   user->ksp=stack_top;
@@ -622,8 +690,21 @@ return_to_system(aurora_word_t stack_top) {
 }
 static int any_user_runnable(void) {
   if(user_dispatch_paused) return 0;
-  for(aurora_word_t pid=1u;pid<PROCESS_COUNT;++pid)
+  for(aurora_word_t pid=1u;pid<process_scan_end;++pid)
     if(process_table[pid].valid && !process_table[pid].waiting) return 1;
+  return 0;
+}
+
+/* SYSTEM needs a quantum for actual console/render work, not every timer edge.
+ * User graphics ownership parks the screen terminal until the game returns. */
+__attribute__((noinline)) static int system_work_pending(void) {
+  if(shell_servicing || term_servicing) return 1;
+  if((shell_fs_busy && !kernel_admin_owner) || keyboard_read!=keyboard_write || telnet_read!=telnet_write) return 1;
+  if((!foreground[0] && console_prompt[0]) || (!foreground[1] && console_prompt[1])) return 1;
+  if(auth_delay[0] || auth_delay[1]) return 1;
+  if(screen_terminal_enabled && (!graphics_owner || graphics_owner==SCREEN_OWNER) &&
+     (term_read!=term_write || term_count || term_clear || term_bulk ||
+      term_scroll_pending || term_scroll_active || term_row_length)) return 1;
   return 0;
 }
 
@@ -634,35 +715,56 @@ static int any_user_runnable(void) {
  * before PC has been restored.  The complete frame remains on that process's
  * private kernel stack; switching only selects another saved frame top.
  */
-__attribute__((noinline, optnone)) aurora_word_t
-aurora_schedule_from_tick(aurora_word_t stack_top, aurora_word_t tick) {
+__attribute__((noinline)) aurora_word_t
+aurora_schedule_from_tick(aurora_word_t stack_top, aurora_word_t tick,aurora_word_t kernel_fp) {
+  /* 0=Yield, 1=tick, 2=input wake from SYSTEM. Input already programs the
+   * safe short period in kernel_tick_boost. Leave its policy cache dirty
+   * until the next tick: preparing the callback invalidates it again anyway.
+   * SYSTEM selection below reads live PCB state, not the cached solo hint. */
+  aurora_word_t input_wake=tick==2u;
+  if(input_wake) tick=0u;
+  process_table[current_process].kernel_fp=kernel_fp;
   volatile aurora_process_context *system = &process_table[PROCESS_SYSTEM];
 
   /* Only tick checks the deadline. The idle
    * loop does not poll timer or reschedule a blocked user. Unsigned subtraction
    * handles the millisecond timer wrapping through zero. */
   if(tick) {
+    ++perf_ticks;
     kernel_midi_service();
-    aurora_word_t now=aurora.Read(AURORA_TIMER_DEVICE);
-    for(aurora_word_t pid=1u;pid<PROCESS_COUNT;++pid) {
-      volatile aurora_process_context *user=&process_table[pid];
-      if(user->valid && user->waiting && user->sleep_ms &&
-         (aurora_word_t)(now-user->sleep_start_ms)>=user->sleep_ms) {
-        user->waiting=0u; user->sleep_ms=0u;
+    if(tick_has_sleepers_cached) {
+      aurora_word_t now=aurora.Read(AURORA_TIMER_DEVICE);
+      for(aurora_word_t pid=1u;pid<process_scan_end;++pid) {
+        volatile aurora_process_context *user=&process_table[pid];
+        if(user->valid && user->waiting && user->sleep_ms &&
+           (aurora_word_t)(now-user->sleep_start_ms)>=user->sleep_ms) {
+          user->waiting=0u; user->sleep_ms=0u;tick_policy_dirty=1u;
+        }
       }
     }
   }
+  if(!input_wake && (tick_policy_dirty || (tick && (tick_input_quanta || tick_target_cached!=tick_cycles_current)))) kernel_tick_update(tick);
   if (current_process == PROCESS_SYSTEM) {
     system->ksp = stack_top;
     system->valid = 1u;
     if(user_dispatch_paused) return stack_top;
+    /* A loader/renderer already executing in SYSTEM must itself advance.
+     * Grant at most one extra SYSTEM quantum, then resume fair user selection. */
+    if(tick && !system_extra_quantum && system_work_pending()) {
+      system_extra_quantum=1u;return stack_top;
+    }
+    system_extra_quantum=0u;
     aurora_word_t pid=last_user;
-    for(aurora_word_t n=1u;n<PROCESS_COUNT;++n) {
-      ++pid; if(pid==PROCESS_COUNT) pid=1u;
+    if(opus_owner && kernel_opus_needs_extra(last_user)) { pid=opus_owner-1u;opus_extra_quantum=1u; }
+    else opus_extra_quantum=0u;
+    for(aurora_word_t n=1u;n<process_scan_end;++n) {
+      ++pid; if(pid>=process_scan_end) pid=1u;
       volatile aurora_process_context *user=&process_table[pid];
       if(!user->valid || user->waiting) continue;
       last_user=current_process=pid;
-      aurora.Write(AURORA_BANK_DEVICE,user->bank);
+      ++perf_dispatches;
+      aurora.Write(AURORA_BANK_DEVICE,user->bank_base);
+      aurora.Write(AURORA_BANK_DEVICE+1u,user->memory_limit);
       aurora.SetUserStackPointer(user->usp);
       aurora.SetUserFramePointer(user->ufp);
       if(user->callback_cooldown) {
@@ -685,6 +787,25 @@ aurora_schedule_from_tick(aurora_word_t stack_top, aurora_word_t tick) {
     if(aurora.Read(stack_top-AURORA_INTERRUPT_FRAME_WORDS+1u)==dispatch_pc)
       return stack_top; /* At most one grace tick; a JMP-to-self cannot monopolize. */
   }
+  if(tick && tick_only_user_cached==current_process && !system_work_pending()) {
+    if(aurora.Read(stack_top-AURORA_INTERRUPT_FRAME_WORDS)&16u) {
+      /* Admin owns this preemptible kernel continuation; SYSTEM cannot
+       * acquire its lock, and callbacks remain deferred until it completes. */
+      if(kernel_admin_owner==current_process) return stack_top;
+      return return_to_system(stack_top);
+    }
+    volatile aurora_process_context *user=&process_table[current_process];
+    if(user->callback_cooldown) {
+      user->callback_cooldown=0u;user->callback_budget=0u;
+    } else {
+      user->callback_budget=1u;
+      if(user->event_read!=user->event_write) {
+        aurora_word_t top=prepare_pending_event(stack_top);
+        if(top) return top;
+      }
+    }
+    return stack_top;
+  }
   return return_to_system(stack_top);
 }
 
@@ -694,10 +815,11 @@ __attribute__((noreturn)) void _start(void) {
   kernel_boot_status("Kernel stack initialized.");
 
   aurora.DisableInterrupt();
-  kernel_boot_status("Interrupts masked for initialization.");
 
   /* Do not depend on the bank register's reset state. */
   aurora.Write(AURORA_BANK_DEVICE, 0u);
+  aurora.Write(AURORA_BANK_DEVICE+1u, USER_MEMORY_WORDS);
+  kernel_tick_initialize();
 
   keyboard_read = 0;
   keyboard_write = 0;
@@ -707,32 +829,37 @@ __attribute__((noreturn)) void _start(void) {
   user_exit_code = 0;
   keyboard_drops = telnet_drops = 0u;
   kernel_midi_initialize();
-  kernel_boot_status("Kernel services initialized.");
 
   current_process = PROCESS_SYSTEM;
+  process_scan_end=process_report_end=1u;
+  /* Never clear unused register snapshots, event payloads or path tails at
+   * boot. Initialize every observable slot field; spawn initializes the rest. */
+  for(aurora_word_t pid=0u;pid<PROCESS_COUNT;++pid) {
+    volatile aurora_process_context *p=&process_table[pid];
+    p->valid=p->waiting=p->sleep_ms=p->console=p->background=p->exit_code=p->capabilities=p->debug_launch=0u;
+    p->bank_base=p->memory_limit=0u;
+    p->name[0]=0u;p->bank=pid?pid-1u:0u;p->enum_next=0u;
+    p->performance=AURORA_PERFORMANCE_AUTO;
+  }
   process_table[PROCESS_SYSTEM].valid = 0u;
   for(aurora_word_t pid=1u;pid<PROCESS_COUNT;++pid) process_table[pid].valid=0u;
-  last_user=user_dispatch_paused=graphics_owner=midi_owner=notice_active=0u;
+  last_user=user_dispatch_paused=graphics_owner=midi_owner=opus_owner=notice_active=0u;
   foreground[0]=foreground[1]=background[0]=background[1]=0u;
 #ifdef AURORA_DIRECT_BOOT
+  process_table[1].memory_limit=USER_MEMORY_WORDS;
   initialize_user_process(1u,AURORA_UROM_BEGIN,0u,0u,(const aurora_word_t *)"direct-user");
 #endif
-  kernel_boot_status("Process manager initialized.");
 
   /* Hardware IRQs/exceptions go through IVT; software INT does not. */
   aurora.interrupt.Register(AURORA_IVT_USER_MEMORY_FAULT,
                             aurora_user_memory_fault);
   aurora.interrupt.Register(AURORA_IVT_USER_ILLEGAL_INSTRUCTION,
                             aurora_user_illegal_instruction);
-  kernel_boot_status("Exception handlers registered.");
 
   aurora.interrupt.Register(AURORA_IVT_KEYBOARD, aurora_keyboard_irq);
-  kernel_boot_status("Keyboard interrupt registered.");
   aurora.interrupt.Register(AURORA_IVT_TELNET, aurora_telnet_irq);
-  kernel_boot_status("Telnet interrupt registered.");
 
   aurora.interrupt.Register(AURORA_IVT_TICK, aurora_tick_irq);
-  kernel_boot_status("Tick scheduler initialized.");
 
   /* Finish all boot output before enabling preemption so user output cannot
    * be interleaved with the startup banner. */
@@ -748,6 +875,7 @@ __attribute__((noreturn)) void _start(void) {
   aurora.EnableInterrupt();
   for (;;) {
     #ifndef AURORA_DIRECT_BOOT
+    screen_terminal_service();
     shell_service();
     /* shell_service leaves IRQs disabled after publishing a new user, so no
      * switch can capture a SYSTEM frame inside the loader/shell call stack. */
@@ -788,11 +916,16 @@ __attribute__((naked, noinline)) void aurora_keyboard_irq(void) {
     "  osp r1\n"
     "  ldi r0, 0x04000000\n"
     "  ild r0, r0\n"
+    "  ofp r2\n"
     "  call handle_keyboard_interrupt\n"
     "  ldi r1, 0x00000000\n"
     "  cmp r0, r1\n"
     "  jcc z, .Lkeyboard_keep_stack\n"
-    "  lsp r0\n"
+    "  push r0\n"
+    "  call selected_kernel_frame_pointer\n"
+    "  pop r1\n"
+    "  lfp r0\n"
+    "  lsp r1\n"
     ".Lkeyboard_keep_stack:\n"
     "  pop r15\n"
     "  pop r14\n"
@@ -834,11 +967,16 @@ __attribute__((naked, noinline)) void aurora_telnet_irq(void) {
     "  osp r1\n"
     "  ldi r0, 0x06000000\n"
     "  ild r0, r0\n"
+    "  ofp r2\n"
     "  call handle_telnet_interrupt\n"
     "  ldi r1, 0x00000000\n"
     "  cmp r0, r1\n"
     "  jcc z, .Ltelnet_keep_stack\n"
-    "  lsp r0\n"
+    "  push r0\n"
+    "  call selected_kernel_frame_pointer\n"
+    "  pop r1\n"
+    "  lfp r0\n"
+    "  lsp r1\n"
     ".Ltelnet_keep_stack:\n"
     "  pop r15\n"
     "  pop r14\n"
@@ -918,8 +1056,13 @@ __attribute__((naked, noinline)) void aurora_tick_irq(void) {
     "  push r15\n"
     "  osp r0\n"
     "  ldi r1, 1\n"
+    "  ofp r2\n"
     "  call aurora_schedule_from_tick\n"
-    "  lsp r0\n"
+    "  push r0\n"
+    "  call selected_kernel_frame_pointer\n"
+    "  pop r1\n"
+    "  lfp r0\n"
+    "  lsp r1\n"
     "  pop r15\n"
     "  pop r14\n"
     "  pop r13\n"
@@ -939,6 +1082,21 @@ __attribute__((naked, noinline)) void aurora_tick_irq(void) {
     "  iret\n");
 }
 
+/* These queries may service due audio/refill work, but never switch context
+ * or enable IRQs. Keep ownership and argument checks shared by both entries. */
+__attribute__((noinline,used)) static aurora_status_t
+kernel_fast_audio_query(aurora_word_t request, aurora_word_t a, aurora_word_t b, aurora_word_t c) {
+  if(request==AURORA_SYSCALL_MIDI_STREAM_STATUS) {
+    if(a || b || c) return AURORA_EINVAL;
+    if(midi_owner && midi_owner!=current_process) return AURORA_EPERM;
+    if(midi_stream_active) kernel_midi_stream_fill();
+    return midi_stream_error;
+  }
+  if(midi_owner && midi_owner!=current_process) return AURORA_EPERM;
+  kernel_midi_service();
+  return (midi_count[0]!=0u || score_count!=0u)+2u*(midi_count[1]!=0u);
+}
+
 /* Called only by aurora_syscall_entry.  ABI input is r0-r3; return is r0. */
 aurora_status_t kernel_syscall_dispatch(aurora_word_t request,
                                         aurora_word_t arg0,
@@ -946,20 +1104,73 @@ aurora_status_t kernel_syscall_dispatch(aurora_word_t request,
                                         aurora_word_t arg2) {
   volatile aurora_process_context *user = &process_table[current_process];
   /* All resource ownership decisions and syscalls execute with IE clear. */
+  if(request==AURORA_SYSCALL_PERFORMANCE) {
+    if(!current_process || arg0>AURORA_PERFORMANCE_REALTIME || arg1 || arg2) return AURORA_EINVAL;
+    user->performance=arg0;kernel_tick_update(0u);return AURORA_OK;
+  }
+  if(request==AURORA_SYSCALL_TICK_CYCLES) {
+    if(arg0 || arg1 || arg2) return AURORA_EINVAL;
+    return (aurora_status_t)tick_cycles_current;
+  }
   if(request==AURORA_SYSCALL_GRAPHICS_FILL_RECT || request==AURORA_SYSCALL_GRAPHICS_BITMAP ||
      request==AURORA_SYSCALL_GRAPHICS_BUSY || request==AURORA_SYSCALL_GRAPHICS_RECT16 ||
-     request==AURORA_SYSCALL_GRAPHICS_IMAGE) {
+     request==AURORA_SYSCALL_GRAPHICS_IMAGE || request==AURORA_SYSCALL_GRAPHICS_IMAGE_SCALED) {
+    /* The local screen console may lend its framebuffer only to local users.
+     * Enforce this for every graphics entry, including Busy, before ownership
+     * or any device state can change. Program names are not permissions. */
+    if(screen_terminal_enabled && user->console) return AURORA_EPERM;
+    if(graphics_owner==SCREEN_OWNER || (!graphics_owner && screen_terminal_enabled)) {
+      /* Finish CPU staging and the current command before parking buffer 0.
+       * The row/capture state is then safe to resume after the game exits. */
+      if(term_servicing || aurora.Read(AURORA_GRAPHICS_STATUS_DEVICE))
+        return request==AURORA_SYSCALL_GRAPHICS_BUSY?1:AURORA_EBUSY;
+      screen_terminal_handoff(current_process);
+    }
     if(graphics_owner==0xffffffffu) return AURORA_EBUSY;
     if(graphics_owner && graphics_owner!=current_process) return AURORA_EPERM;
   }
-  if(request>=AURORA_SYSCALL_MIDI_NOTE_ON && request<=AURORA_SYSCALL_MIDI_SEQUENCE_BUSY) {
+  if((request>=AURORA_SYSCALL_MIDI_NOTE_ON && request<=AURORA_SYSCALL_MIDI_SEQUENCE_BUSY) || request==AURORA_SYSCALL_MIDI_BATCH || request==AURORA_SYSCALL_MIDI_PLAY) {
     if(midi_owner && midi_owner!=current_process) return AURORA_EPERM;
   }
   if(request>=AURORA_SYSCALL_FS_LIST && request<=AURORA_SYSCALL_FS_INSTALL && shell_fs_busy)
     return AURORA_EBUSY;
+  if((request==AURORA_SYSCALL_FS_CHDIR || request==AURORA_SYSCALL_FS_GETCWD || request==AURORA_SYSCALL_FS_FORMAT) && shell_fs_busy) return AURORA_EBUSY;
   switch (request) {
+  case AURORA_SYSCALL_ADMIN: return kernel_admin(arg0,arg1,arg2);
+  case AURORA_SYSCALL_FS_FORMAT: {
+    kernel_file f;if(arg1 || arg2) return AURORA_EINVAL;
+    return fs_get(arg0,&f)?(aurora_status_t)fs_format(&f):AURORA_ENOENT;
+  }
+  case AURORA_SYSCALL_LAUNCH_FILE:
+  case AURORA_SYSCALL_ARGUMENTS: {
+    if(arg2 || !arg1 || arg1>128u) return AURORA_EINVAL;
+    const volatile aurora_word_t *text=request==AURORA_SYSCALL_ARGUMENTS?user->arguments:user->launch_file;
+    aurora_word_t n=0u;while(text[n]) ++n;
+    if(arg1<=n) return AURORA_ENOSPC;
+    if(!fs_user_span(arg0,arg1,1)) return AURORA_EFAULT;
+    arg0=user_physical(arg0);
+    for(aurora_word_t i=0u;i<=n;++i) aurora.Write(arg0+i,text[i]);
+    return (aurora_status_t)n;
+  }
+  case AURORA_SYSCALL_FS_CHDIR: return arg1 || arg2?AURORA_EINVAL:kernel_fs_chdir(arg0);
+  case AURORA_SYSCALL_FS_GETCWD: return arg2?AURORA_EINVAL:kernel_fs_getcwd(arg0,arg1);
+  case AURORA_SYSCALL_MIDI_STREAM_STATUS:
+    return kernel_fast_audio_query(request,arg0,arg1,arg2);
+  case AURORA_SYSCALL_MIDI_STREAM: return kernel_midi_stream_open(arg0,arg1,arg2);
+  case AURORA_SYSCALL_MIDI_PLAY: {
+    aurora_status_t s=kernel_midi_play(arg0,arg1,arg2);
+    if(s==AURORA_OK) midi_owner=current_process;
+    return s;
+  }
+  case AURORA_SYSCALL_MIDI_BATCH: {
+    if(midi_count[0] || midi_count[1] || score_count) return AURORA_EBUSY;
+    aurora_status_t s=kernel_midi_batch(arg0,arg1,arg2);
+    if(s==AURORA_OK) midi_owner=current_process;
+    return s;
+  }
   case AURORA_SYSCALL_FS_LIST: return kernel_fs_list(arg0,arg1,arg2);
   case AURORA_SYSCALL_FS_OPEN: return kernel_fs_open(arg0);
+  case AURORA_SYSCALL_OPUS: return kernel_opus(arg0,arg1,arg2);
   case AURORA_SYSCALL_FS_READ: return kernel_fs_read(arg0);
   case AURORA_SYSCALL_FS_SAVE: return kernel_fs_save(arg0,arg1,arg2);
   case AURORA_SYSCALL_FS_INFO: return kernel_fs_info(arg0,arg1);
@@ -1006,11 +1217,12 @@ aurora_status_t kernel_syscall_dispatch(aurora_word_t request,
   case AURORA_SYSCALL_BACKGROUND: {
     if (!current_process || arg0 || arg1 || arg2) return AURORA_EINVAL;
     if (user->background) return AURORA_OK;
-    if (user->callback_active || user->event_defer_depth || background[user_console])
+    if (user->callback_active || user->event_defer_depth)
       return AURORA_EBUSY;
     /* No context migration: only terminal ownership changes, with IE clear.
      * Abandon foreground input before allowing SYSTEM to consume new keys. */
     user->background=1u;
+    tick_policy_dirty=1u;
     background[user_console]=current_process;
     foreground[user_console]=0u;
     user->callback=(aurora_keyboard_callback_t)0;
@@ -1058,38 +1270,45 @@ aurora_status_t kernel_syscall_dispatch(aurora_word_t request,
     return (aurora_status_t)aurora.Read(AURORA_TIMER_DEVICE);
   case AURORA_SYSCALL_GRAPHICS_FILL_RECT: {
     aurora_status_t status=kernel_graphics_legacy_rect(arg0,arg1,arg2);
-    if(status==AURORA_OK) graphics_owner=current_process;
+    if(status==AURORA_OK && graphics_owner!=current_process) { graphics_owner=current_process;tick_policy_dirty=1u; }
     return status;
   }
   case AURORA_SYSCALL_GRAPHICS_RECT16: {
     aurora_status_t status=kernel_graphics_fill_rect(arg0,arg1,arg2);
-    if(status==AURORA_OK) graphics_owner=current_process;
+    if(status==AURORA_OK && graphics_owner!=current_process) { graphics_owner=current_process;tick_policy_dirty=1u; }
     return status;
   }
   case AURORA_SYSCALL_GRAPHICS_BUSY:
     return aurora.Read(AURORA_GRAPHICS_STATUS_DEVICE) != 0u;
   case AURORA_SYSCALL_GRAPHICS_BITMAP: {
     aurora_status_t status=kernel_graphics_bitmap(arg0,arg1,arg2,0u);
-    if(status==AURORA_OK) graphics_owner=current_process;
+    if(status==AURORA_OK && graphics_owner!=current_process) { graphics_owner=current_process;tick_policy_dirty=1u; }
     return status;
   }
   case AURORA_SYSCALL_GRAPHICS_IMAGE: {
     aurora_status_t status=kernel_graphics_bitmap(arg0,arg1,arg2,1u);
-    if(status==AURORA_OK) graphics_owner=current_process;
+    if(status==AURORA_OK && graphics_owner!=current_process) { graphics_owner=current_process;tick_policy_dirty=1u; }
+    return status;
+  }
+  case AURORA_SYSCALL_GRAPHICS_IMAGE_SCALED: {
+    aurora_status_t status=kernel_graphics_bitmap(arg0,arg1,arg2,2u);
+    if(status==AURORA_OK && graphics_owner!=current_process) { graphics_owner=current_process;tick_policy_dirty=1u; }
     return status;
   }
   case AURORA_SYSCALL_MIDI_NOTE_ON:
-    if (midi_count[0] || midi_count[1]) return AURORA_EBUSY;
-    if(arg0>127u || arg1>127u) return AURORA_EINVAL;
+    if (midi_count[0] || midi_count[1] || score_count) return AURORA_EBUSY;
+    if(arg0>127u || arg1>127u || arg2>11u) return AURORA_EINVAL;
     midi_owner=current_process;
-    return kernel_midi_note_on(arg0, arg1);
+    return kernel_midi_note_on(arg0|(arg2<<7u), arg1);
   case AURORA_SYSCALL_MIDI_NOTE_OFF:
-    if (midi_count[0] || midi_count[1]) return AURORA_EBUSY;
-    return kernel_midi_note_off(arg0);
+    if (midi_count[0] || midi_count[1] || score_count) return AURORA_EBUSY;
+    if(arg0>127u || arg1>11u || arg2) return AURORA_EINVAL;
+    return kernel_midi_note_off(arg0|(arg1<<7u));
   case AURORA_SYSCALL_MIDI_PROGRAM:
-    if(arg0>127u) return AURORA_EINVAL;
+    if(score_count) return AURORA_EBUSY;
+    if(arg0>127u || arg1>11u || arg2) return AURORA_EINVAL;
     midi_owner=current_process;
-    return kernel_midi_program(arg0);
+    return kernel_midi_program(arg0|(arg1<<7u));
   case AURORA_SYSCALL_MIDI_ALL_NOTES_OFF:
     return kernel_midi_all_notes_off();
   case AURORA_SYSCALL_MIDI_SEQUENCE: {
@@ -1098,8 +1317,7 @@ aurora_status_t kernel_syscall_dispatch(aurora_word_t request,
     return status;
   }
   case AURORA_SYSCALL_MIDI_SEQUENCE_BUSY:
-    kernel_midi_service();
-    return (midi_count[0] != 0u) + 2u * (midi_count[1] != 0u);
+    return kernel_fast_audio_query(request,arg0,arg1,arg2);
   case AURORA_SYSCALL_TELNET_PUTCHAR:
   case AURORA_SYSCALL_TELNET_NEXT:
   case AURORA_SYSCALL_TELNET_SUBSCRIBE:
@@ -1119,10 +1337,34 @@ aurora_status_t kernel_syscall_dispatch(aurora_word_t request,
   }
 }
 
+__attribute__((noinline,used)) static aurora_status_t kernel_fast_event_drops(void) {
+  return process_table[current_process].event_drops;
+}
+__attribute__((noinline,used)) static aurora_status_t kernel_fast_putchar(aurora_word_t unused,aurora_word_t character) {
+  if(!process_table[current_process].background) console_putchar(character&0xffu);
+  return AURORA_OK;
+}
+
+/* Nonblocking calls do not change the scheduled context. Keep the full
+ * hardware/GPR frame, but avoid general dispatch and scheduler completion.
+ * Every C callee restores KFP under the normal ABI; IRQs remain masked. */
+__attribute__((noinline,used)) static aurora_status_t
+kernel_fast_syscall(aurora_word_t request, aurora_word_t a, aurora_word_t b, aurora_word_t c) {
+  if(request==AURORA_SYSCALL_CONSOLE_WRITE)
+    return kernel_console_write(a,b,process_table[current_process].background);
+  /* First acquisition/handoff and denied accesses use the original checks.
+   * Once owned, retain all descriptor/span/device bounds in the same helpers. */
+  if(!current_process || graphics_owner!=current_process ||
+     (screen_terminal_enabled && user_console)) return kernel_syscall_dispatch(request,a,b,c);
+  if(request==AURORA_SYSCALL_GRAPHICS_BUSY) return aurora.Read(AURORA_GRAPHICS_STATUS_DEVICE)!=0u;
+  if(request==AURORA_SYSCALL_GRAPHICS_RECT16) return kernel_graphics_fill_rect(a,b,c);
+  return kernel_graphics_bitmap(a,b,c,request==AURORA_SYSCALL_GRAPHICS_IMAGE?1u:2u);
+}
+
 /* Every syscall now saves the same 18-word frame as a hardware IRQ.
  * Select by the saved REQUEST, never by a magic return value (TimeMs is u32).
  * The C helper finishes on its current stack before the naked stub switches. */
-__attribute__((noinline, optnone, used)) static aurora_word_t
+__attribute__((noinline, used)) static aurora_word_t
 finish_user_syscall(aurora_status_t result, aurora_word_t stack_top) {
   volatile aurora_process_context *user = &process_table[current_process];
   volatile aurora_process_context *system = &process_table[PROCESS_SYSTEM];
@@ -1133,8 +1375,12 @@ finish_user_syscall(aurora_status_t result, aurora_word_t stack_top) {
   *(volatile aurora_word_t *)(unsigned long)(frame + 2u) = (aurora_word_t)result;
   if (result == AURORA_OK && current_process == PROCESS_SYSTEM &&
       request == AURORA_SYSCALL_YIELD)
-    return aurora_schedule_from_tick(stack_top,0u);
+    return aurora_schedule_from_tick(stack_top,0u,process_table[current_process].kernel_fp);
   if (result != AURORA_OK || !current_process) return stack_top;
+  if(request==AURORA_SYSCALL_MIDI_SEQUENCE || request==AURORA_SYSCALL_MIDI_PLAY ||
+     request==AURORA_SYSCALL_MIDI_STREAM ||
+     request==AURORA_SYSCALL_MIDI_ALL_NOTES_OFF || request==AURORA_SYSCALL_BACKGROUND)
+    kernel_tick_update(0u);
   if (request == AURORA_SYSCALL_PROCESS_EXIT) {
     current_process = PROCESS_SYSTEM;
     return system->ksp;
@@ -1160,18 +1406,26 @@ finish_user_syscall(aurora_status_t result, aurora_word_t stack_top) {
     user->sleep_ms = sleep_ms;
     if (sleep_ms != 0u) user->sleep_start_ms = aurora.Read(AURORA_TIMER_DEVICE);
     user->waiting = 1u;
+    kernel_tick_update(0u);
   } else if (request != AURORA_SYSCALL_YIELD && request != AURORA_SYSCALL_SLEEP &&
              request != AURORA_SYSCALL_BACKGROUND) {
     return stack_top;
   }
   if (!system->valid) {
     user->waiting = 0u;
+    tick_policy_dirty=1u;
     user->sleep_ms = 0u;
     return stack_top;
   }
   return return_to_system(stack_top);
 }
 
+__attribute__((noinline,used)) static void remember_kernel_frame_pointer(aurora_word_t value) {
+  process_table[current_process].kernel_fp=value;
+}
+__attribute__((noinline,used)) static aurora_word_t selected_kernel_frame_pointer(void) {
+  return process_table[current_process].kernel_fp;
+}
 __attribute__((naked, noinline)) void aurora_syscall_entry(void) {
   __asm__ volatile(
     "  di\n"
@@ -1191,12 +1445,59 @@ __attribute__((naked, noinline)) void aurora_syscall_entry(void) {
     "  push r13\n"
     "  push r14\n"
     "  push r15\n"
+    "  ldi r4, 10\n"
+    "  cmp r0, r4\n"
+    "  jcc z, .Lsyscall_time\n"
+    "  ldi r4, 1\n"
+    "  cmp r0, r4\n"
+    "  jcc z, .Lsyscall_putchar\n"
+    "  ldi r4, 16\n"
+    "  cmp r0, r4\n"
+    "  jcc z, .Lsyscall_drops\n"
+    "  ldi r4, 9\n"
+    "  cmp r0, r4\n"
+    "  jcc z, .Lsyscall_fast\n"
+    "  ldi r4, 20\n"
+    "  cmp r0, r4\n"
+    "  jcc z, .Lsyscall_fast\n"
+    "  ldi r4, 37\n"
+    "  cmp r0, r4\n"
+    "  jcc z, .Lsyscall_fast\n"
+    "  ldi r4, 38\n"
+    "  cmp r0, r4\n"
+    "  jcc z, .Lsyscall_fast\n"
+    "  ldi r4, 39\n"
+    "  cmp r0, r4\n"
+    "  jcc z, .Lsyscall_fast\n"
+    "  ldi r4, 27\n"
+    "  cmp r0, r4\n"
+    "  jcc z, .Lsyscall_audio\n"
+    "  ldi r4, 52\n"
+    "  cmp r0, r4\n"
+    "  jcc z, .Lsyscall_audio\n"
+    "  ofp r0\n"
+    "  call remember_kernel_frame_pointer\n"
+    "  osp r4\n"
+    "  ldi r5, 16\n"
+    "  sub r4, r5, r4\n"
+    "  ild r0, r4\n"
+    "  inc r4, r4\n"
+    "  ild r1, r4\n"
+    "  inc r4, r4\n"
+    "  ild r2, r4\n"
+    "  inc r4, r4\n"
+    "  ild r3, r4\n"
     "  call kernel_syscall_dispatch\n"
     "  osp r1\n"
     "  call finish_user_syscall\n"
     ".globl aurora_restore_frame\n"
     "aurora_restore_frame:\n"
-    "  lsp r0\n"
+    "  push r0\n"
+    "  call selected_kernel_frame_pointer\n"
+    "  pop r1\n"
+    "  lfp r0\n"
+    "  lsp r1\n"
+    ".Lsyscall_pop:\n"
     "  pop r15\n"
     "  pop r14\n"
     "  pop r13\n"
@@ -1213,5 +1514,26 @@ __attribute__((naked, noinline)) void aurora_syscall_entry(void) {
     "  pop r2\n"
     "  pop r1\n"
     "  pop r0\n"
-    "  iret\n");
+    "  iret\n"
+    ".Lsyscall_fast:\n"
+    "  call kernel_fast_syscall\n"
+    ".Lsyscall_fast_result:\n"
+    "  osp r1\n"
+    "  ldi r2, 16\n"
+    "  sub r1, r2, r1\n"
+    "  ist r0, r1\n"
+    "  jmp .Lsyscall_pop\n"
+    ".Lsyscall_time:\n"
+    "  ldi r0, 0x08000000\n"
+    "  ild r0, r0\n"
+    "  jmp .Lsyscall_fast_result\n"
+    ".Lsyscall_drops:\n"
+    "  call kernel_fast_event_drops\n"
+    "  jmp .Lsyscall_fast_result\n"
+    ".Lsyscall_putchar:\n"
+    "  call kernel_fast_putchar\n"
+    "  jmp .Lsyscall_fast_result\n"
+    ".Lsyscall_audio:\n"
+    "  call kernel_fast_audio_query\n"
+    "  jmp .Lsyscall_fast_result\n");
 }
