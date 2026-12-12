@@ -1,0 +1,5 @@
+[main] INFO de.neemann.digital.hdl.verilog2.VerilogCreator - export opus_device
+Exported verilog: F:\aurora-32\build\.work\portability\°áÇ¨ ²âÊÔ\Aurora portable\build\.work\opus\hdl/opus_device.v
+OPUS HDL PASS: streamed 29411 bytes, status=2
+opus_tb.v:52: $finish called at 274050 (1ns)
+PCM EXACT MATCH: HDL writes -> JNI -> FIFO -> FFmpeg -> captured audio.

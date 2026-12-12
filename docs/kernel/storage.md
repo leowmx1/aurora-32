@@ -7,8 +7,8 @@
 ## 硬件接线与加载
 
 - EEPROM 接 `0x0B000000` 段，地址低位选择存储字；数据宽度 32 位。所有偏移、长度都以字计，不乘 4。
-- ROM 加载 `kernel/build/kernel.hex`，复位 PC=0。
-- 存储 EEPROM 加载 `storage/build/storage.hex`，从器件本地地址 0 开始。
+- ROM 加载 `build/kernel/kernel.hex`，复位 PC=0。
+- 存储 EEPROM 加载 `build/storage/storage.hex`，从器件本地地址 0 开始。
 - UROM 仍映射 `0x80000000`，物理设备现为断电归零的 RAM。WE 允许**内核态**写，用户态禁止写。
 - LDMA 位于 `0x0C000000..0x0C000004`，依次为 origin、target、len、stat、sum；只允许内核访问。
   源/目标均写器件内部低 24 位字地址，len 为字数。写 stat=1 启动，完成自动变 0。
@@ -20,7 +20,7 @@
 
 已确认存储器实际容量为 **2^24 = 16,777,216 个 32 位字（64 MiB）**，
 CPU 字地址范围为 `0x0B000000`–`0x0BFFFFFF`。内核按硬件约定使用该容量，不是运行时探测。
-默认镜像实际长度以每次 `storage/build/storage.json` 的 Words 为准，不补满整个设备。
+默认镜像实际长度以每次 `build/storage/storage.json` 的 Words 为准，不补满整个设备。
 `df` 分别显示设备容量、镜像长度和镜像以外的字数；镜像长度包含目录、预留区和文件。
 ASFS2 可以在线创建文本和目录，删除留下的内部空洞也会参与分配；EXE 仍由外部打包加入。
 无有效挂载镜像时只报告设备容量，不推断占用。HEX 无需补零到设备全容量。
@@ -69,7 +69,7 @@ SUM 保持到下次显式写入清零；普通 CPU Storage/UROM 读取不应改�
 # 程序已构建时，只重新打包
 .\build-tools\pack-storage.ps1
 # 自定义清单/输出；HEX 路径相对清单所在目录
-.\build-tools\pack-storage.ps1 -Manifest .\storage\programs.json -OutputFile .\storage\build\storage.hex
+.\build-tools\pack-storage.ps1 -Manifest .\storage\programs.json -OutputFile .\build\storage\storage.hex
 ```
 
 清单 `storage/programs.json` 使用 Version=2、DataOffsetWords、Files；EXE 项为 Name/Hex，TXT 项为 Name/Type/Source/ReserveWords。

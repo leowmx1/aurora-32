@@ -1,12 +1,19 @@
 """Convert a complete supplied recording to a size-bounded Aurora Opus file.
 
-Requires ffmpeg and ffprobe on PATH. Sources are never changed. Output is mono,
+Uses bundled ffmpeg and ffprobe. Sources are never changed. Output is mono,
 48 kHz, Ogg Opus, aligned to a 32-bit Storage word using an ordinary metadata tag.
 """
-import argparse,json,math,subprocess
+import argparse,json,math,os,subprocess
 from pathlib import Path
 
 def run(*args):
+    if args[0] in ('ffmpeg','ffprobe'):
+        tools=Path(__file__).resolve().parent
+        executable=tools/'host/ffmpeg'/(args[0]+'.exe')
+        if not executable.is_file():
+            powershell=Path(os.environ['SystemRoot'])/'System32/WindowsPowerShell/v1.0/powershell.exe'
+            subprocess.run([str(powershell),'-NoProfile','-ExecutionPolicy','Bypass','-File',str(tools/'ensure-host-tools.ps1')],check=True)
+        args=(str(executable),*args[1:])
     return subprocess.run(args,check=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE).stdout
 
 def convert(source,output,budget,start=0.0,duration=None,bitrate=None,fade=0.0,max_bitrate=32000):

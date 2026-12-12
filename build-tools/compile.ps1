@@ -7,6 +7,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $source = [IO.Path]::GetFullPath($SourceFile)
 $hex = [IO.Path]::GetFullPath($HexFile)
+$buildRoot=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../build'))+[IO.Path]::DirectorySeparatorChar
+if(-not $hex.StartsWith($buildRoot,[StringComparison]::OrdinalIgnoreCase)){throw 'Build outputs must be under the project build directory'}
 if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "Source not found: $source" }
 if ([IO.Path]::GetExtension($hex) -ine '.hex') { throw 'Output must end in .hex' }
 $bin = Join-Path $PSScriptRoot 'bin'

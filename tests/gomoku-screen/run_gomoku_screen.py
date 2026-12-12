@@ -13,7 +13,7 @@ from run_events import CheckedCPU
 
 class BoardCPU(GraphicsCPU):
     def __init__(self, duration=120, stuck=False):
-        folder = ROOT / 'user-programs/programs/gomoku-screen/build'
+        folder = ROOT / 'build/user/gomoku-screen'
         super().__init__(folder / 'gomoku-screen.bin', duration=duration, stuck=stuck)
         symbols = subprocess.check_output([str(ROOT/'build-tools/bin/llvm-nm.exe'),
             '-n', str(folder/'gomoku-screen.o')], text=True)

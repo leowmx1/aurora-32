@@ -1,4 +1,4 @@
-param([switch]$SkipBuild, [string]$Python='python', [switch]$SelfHost, [switch]$HistoricalConsoleChecks)
+param([switch]$SkipBuild, [string]$Python=(Join-Path $PSScriptRoot '../build-tools/host/python/python.exe'), [switch]$SelfHost, [switch]$HistoricalConsoleChecks)
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 $priorKernel=$env:AURORA_TEST_KERNEL_DIR
@@ -10,11 +10,11 @@ try {
       'kernel-events/event_contract','kernel-events/sleep_contract',
       'graphics-syscall/contract','graphics-syscall/bitmap_contract','graphics-syscall/image_contract','graphics-syscall/scale_contract','graphics-syscall/render_fixture')) {
     $folder=Split-Path $source; $name=Split-Path $source -Leaf
-    & ./build-tools/compile.ps1 "tests/$source.c" "tests/$folder/build/$name.hex" -Mode user `
+    & ./build-tools/compile.ps1 "tests/$source.c" "build/.work/tests/$folder/$name.hex" -Mode user `
       -ExtraArguments '-DAURORA_SYSCALL_ENTRY_ADDRESS=2'
   }
   Remove-Item Env:AURORA_TEST_KERNEL_DIR -ErrorAction SilentlyContinue
-  & ./build-tools/compile.ps1 tests/graphics-copy/copy_test.c tests/graphics-copy/build/copy_test.hex -Mode kernel
+  & ./build-tools/compile.ps1 tests/graphics-copy/copy_test.c build/.work/tests/graphics-copy/copy_test.hex -Mode kernel
   & $Python tests/graphics-copy/run_copy.py
   if($LASTEXITCODE -ne 0) { throw 'Graphics copy/log regression failed' }
   $scripts=@('storage/run_storage','storage/run_ldma','storage/run_files','storage/run_file_contract',
@@ -40,8 +40,8 @@ try {
     & $Python tests/compiler/run_selfhost.py
     if($LASTEXITCODE -ne 0) { throw 'Self-host regression failed' }
   }
-  & ./kernel/build.ps1 -DirectBoot -OutputDirectory tests/storage/build/direct-kernel
-  $env:AURORA_TEST_KERNEL_DIR=Join-Path $root 'tests/storage/build/direct-kernel'
+  & ./kernel/build.ps1 -DirectBoot -OutputDirectory build/.work/tests/storage/direct-kernel
+  $env:AURORA_TEST_KERNEL_DIR=Join-Path $root 'build/.work/tests/storage/direct-kernel'
   foreach($script in @('kernel-events/run_core_examples','kernel-events/run_events','kernel-events/run_sleep',
       'graphics-syscall/run_graphics','graphics-syscall/run_bitmap_syscall','graphics-syscall/run_image_syscall','graphics-syscall/run_scale_syscall',
       'gomoku-screen/run_gomoku_screen','maze-screen/run_maze_screen','snake-screen/run_snake_screen')) {

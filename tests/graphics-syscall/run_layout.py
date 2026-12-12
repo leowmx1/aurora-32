@@ -18,7 +18,7 @@ class LayoutCPU(StorageCPU):
         super().syscall()
 
 def preview(name,pixels):
-    target=ROOT/'tests/graphics-syscall/build'
+    target=ROOT/'build/.work/tests/graphics-syscall'
     target.mkdir(exist_ok=True,parents=True)
     palette=[(255,255,255),(0,0,0),(255,0,0),(0,255,0),
              (0,0,255),(255,255,0),(0,255,255),(255,0,255)]

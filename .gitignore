@@ -4,3 +4,14 @@ __pycache__/
 /digital-opus/build/
 /tests/**/build/
 /storage/backups/
+/storage/state/
+/hdl-export-data/
+# Only disposable caches are excluded; formal build artifacts remain versioned.
+/build/.work/
+/build/hdl/pending-native/
+/build/hdl/screen.png
+# Restored offline by build-tools/ensure-host-tools.ps1 (GitHub size limit).
+/build-tools/host/ffmpeg/ffmpeg.exe
+/build-tools/host/ffmpeg/ffprobe.exe
+/build-tools/host/jdk/lib/modules
+/build-tools/host/llvm/bin/clang-cl.exe

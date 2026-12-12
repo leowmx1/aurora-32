@@ -7,7 +7,7 @@ sys.path.insert(0, str(ROOT / 'tests/kernel-events'))
 from run_examples import DemoCPU
 
 BASE, STAT = 0x09000000, 0x09000009
-BIN = ROOT / 'tests/graphics-bitmap/build/bitmap_test.bin'
+BIN = ROOT / 'build/.work/tests/graphics-bitmap/bitmap_test.bin'
 EXPECTED = [
     (0,0,160,100,0,2,0,0,0),
     (16,12,24,24,4,2,0,0,0), (48,12,24,24,3,2,0,0,0),

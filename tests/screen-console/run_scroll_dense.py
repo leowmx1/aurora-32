@@ -7,7 +7,7 @@ from run_settings import entry
 class ProfileCPU(ScrollCPU):
     def __init__(self):
         super().__init__(); self.prepare_steps=0
-        listing=subprocess.check_output([str(ROOT/'build-tools/bin/llvm-nm.exe'),'-S',str(ROOT/'kernel/build/kernel.o')],text=True)
+        listing=subprocess.check_output([str(ROOT/'build-tools/bin/llvm-nm.exe'),'-S',str(ROOT/'build/kernel/kernel.o')],text=True)
         line=next(line.split() for line in listing.splitlines() if line.endswith(' screen_prepare_row'))
         self.begin=int(line[0],16)//4; self.end=self.begin+int(line[1],16)//4
     def step(self):

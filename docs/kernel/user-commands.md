@@ -92,9 +92,9 @@ SYSTEM，ROLE 中 sys/fg/bg 分别表示系统、前台和后台，系统行的 
 ./tests/run-regression.ps1 -SkipBuild
 ```
 
-加载 `kernel/build/kernel.hex` 和 `storage/build/storage.hex`，使用配套构建工具及头文件。重载镜像前备份 EEPROM 内运行时修改。测试运行实际 BIN 的理想 ISA/设备模型，不能代替 Digital 的电路时序或真实耗时验证。
+加载 `build/kernel/kernel.hex` 和 `build/storage/storage.hex`，使用配套构建工具及头文件。重载镜像前备份 EEPROM 内运行时修改。测试运行实际 BIN 的理想 ISA/设备模型，不能代替 Digital 的电路时序或真实耗时验证。
 
-测试脚本会重新生成 `tests/*/build` 中需要的临时产物，仓库不保留这些产物。
+测试脚本会重新生成 `build/.work/tests/*` 中需要的临时产物，仓库不保留这些产物。
 `-HistoricalConsoleChecks` 仅用于对照旧的内置命令/扁平设置界面；当前接口使用默认回归集合。
 
 ## 动态 tick 与性能状态

@@ -32,7 +32,7 @@ for quick, duration in ((False, 50000), (True, 0)):
 
 # Multiple code segments, nonzero target; data/BSS use the CPU, not LDMA.
 image = image_words()
-raw = (ROOT/'user-programs/programs/calculator/build/calculator.bin').read_bytes()
+raw = (ROOT/'build/user/calculator/calculator.bin').read_bytes()
 code = list(struct.unpack('<'+'I'*(len(raw)//4), raw))
 data = [0x12345678, 0xffffffff, 0, 0xa5a55a5a]
 size = 34 + len(code) + len(data)

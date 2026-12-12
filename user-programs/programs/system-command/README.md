@@ -11,3 +11,10 @@ Other commands accept arguments and return quietly. run -d enables load/exit det
 perf shows adaptive tick clocks/IRQ, IRQ/dispatch counts, processes and devices.
 perf bench measures a fixed Integer + URAM v1 workload for about one second and
 reports blocks/s. There is no standalone tickfreq command.
+
+`stat PATH` reports the name, semantic format, content size, allocated capacity,
+unused reserved space, Storage word offset and stored 32-bit additive checksum
+(`Sum`, hexadecimal). Each storage word is four bytes. Capacity includes the
+content; Reserved is Capacity minus Size. Directory entries have no content
+allocation. `stat` only reads metadata; `verify PATH` reads the file and checks
+its sum. It does not silently perform a full-file scan during `stat`.

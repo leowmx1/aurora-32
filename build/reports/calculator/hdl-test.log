@@ -1,0 +1,219 @@
+HDL Telnet: /127.0.0.1:8095
+
+[0 ms] Initializing RAM.
+[309 ms] Kernel stack initialized.
+[478 ms] Kernel initialization complete.
+
+CPU 1 PC=00000000 IR=00 STATE=1 KSP=00000000
+CPU 2 PC=00000001 IR=00 STATE=2 KSP=00000000
+CPU 3 PC=00000001 IR=30 STATE=3 KSP=00000000
+CPU 4 PC=00000001 IR=30 STATE=4 KSP=00000000
+CPU 5 PC=00000002 IR=30 STATE=5 KSP=00000000
+CPU 6 PC=00000004 IR=30 STATE=0 KSP=00000000
+CPU 7 PC=00000004 IR=30 STATE=1 KSP=00000000
+CPU 8 PC=00000005 IR=30 STATE=2 KSP=00000000
+CPU 9 PC=00000005 IR=15 STATE=3 KSP=00000000
+CPU 10 PC=00000006 IR=15 STATE=4 KSP=00000000
+CPU 11 PC=00000006 IR=15 STATE=5 KSP=00000000
+CPU 12 PC=00000006 IR=15 STATE=0 KSP=00000000
+CPU 13 PC=00000006 IR=15 STATE=1 KSP=00000000
+CPU 14 PC=00000007 IR=15 STATE=2 KSP=00000000
+CPU 15 PC=00000007 IR=42 STATE=3 KSP=00000000
+CPU 16 PC=00000007 IR=42 STATE=0 KSP=02000000
+CPU 17 PC=00000007 IR=42 STATE=1 KSP=02000000
+CPU 18 PC=00000008 IR=42 STATE=2 KSP=02000000
+CPU 19 PC=00000008 IR=48 STATE=3 KSP=02000000
+CPU 20 PC=00000008 IR=48 STATE=0 KSP=02000000
+CPU 21 PC=00000008 IR=48 STATE=1 KSP=02000000
+CPU 22 PC=00000009 IR=48 STATE=2 KSP=02000000
+CPU 23 PC=00000009 IR=3b STATE=3 KSP=02000000
+CPU 24 PC=00000009 IR=3b STATE=0 KSP=02000000
+[1073 ms] System self-test passed.
+Aurora-32 System Console
+BIOS startup: 1560 ms since reset.
+root@aurora:~ > 
+calculator
+calc> 
+8*(3+2)
+Result: 40
+calc> 
+-8*(2+3-(-3-1+5))
+Result: -32
+calc> 
+1/3
+Result: 1/3
+calc> 
+1/3*3
+Result: 1
+calc> 
+sqrt(12)
+Result: 2*sqrt(3)
+calc> 
+2*pi+pi
+Result: 3*pi
+calc> 
+format decimal
+Result: ~9.424779
+calc> 
+0.1+0.2
+Result: 0.3
+calc> 
+2147483647+1
+Result: ~2147483648
+calc> 
+999999.123456/7
+Result: ~142857.017637
+calc> 
+sqrt(2)
+Result: ~1.414214
+calc> 
+rad
+calc> 
+sin(pi/6)
+Result: 0.5
+calc> 
+red
+Error at column 1: Unknown name or function
+red
+^
+calc> 
+sin(pi/6)
+Result: 0.5
+calc> 
+g
+calc> 
+sin(100)
+Result: 1
+calc> 
+deg
+calc> 
+cos(60)
+Result: 0.5
+calc> 
+tanh(1)
+Result: ~0.761594
+calc> 
+1/0
+Error at column 2: Division by zero
+1/0
+ ^
+calc> 
+1*(2
+Error at column 5: Expected ')' to close parentheses
+1*(2
+    ^
+calc> 
+sin(1,2)
+Error at column 6: Wrong argument count or missing ')'
+sin(1,2)
+     ^
+calc> 
+1+
+Error at column 3: Missing operand
+1+
+  ^
+calc> 
+123+4
+Result: 5
+calc> 
+887+1
+Result: 8
+calc> 
+base 0xffffffff
+signed   -1
+unsigned 4294967295
+hex      0xFFFFFFFF
+binary   0b1111 1111 1111 1111 1111 1111 1111 1111
+octal    0o37777777777
+base> 
+base 4294967295
+signed   -1
+unsigned 4294967295
+hex      0xFFFFFFFF
+binary   0b1111 1111 1111 1111 1111 1111 1111 1111
+octal    0o37777777777
+base> 
+1 << 31
+signed   -2147483648
+unsigned 2147483648
+hex      0x80000000
+binary   0b1000 0000 0000 0000 0000 0000 0000 0000
+octal    0o20000000000
+base> 
+1 << 32
+Error at column 3: Shift count must be 0..31
+1 << 32
+  ^
+base> 
+stats 1,2,3,4
+Samples: 4
+Count: 4
+Sum: 10
+Min: 1
+Max: 4
+Mean: 2.5
+Median: 2.5
+stats> 
+add 5,1/0
+Error at column 8: Division by zero
+add 5,1/0
+       ^
+stats> 
+summary
+Count: 4
+Sum: 10
+Min: 1
+Max: 4
+Mean: 2.5
+stats> 
+units 32 F C
+Result: 0 C
+units> 
+units 1 in cm
+Result: 2.54 cm
+units> 
+calc
+calc> 
+format math
+Result: 8
+calc> 
+1/3
+Result: 1/3
+calc> 
+1+1
+Result: 2
+calc> 
+2+2
+Result: 4
+calc> 
+3+3
+Result: 6
+calc> 
+123*456
+Result: 56088
+calc> 
+sqrt(2)*sqrt(2)
+Result: 2
+calc> 
+q
+Quit.
+root@aurora:~ > 
+calculator base 0xff & 0x3f
+signed   63
+unsigned 63
+hex      0x0000003F
+binary   0b0000 0000 0000 0000 0000 0000 0011 1111
+octal    0o00000000077
+root@aurora:~ > 
+calculator units 2.5 km m
+Result: 2500 m
+root@aurora:~ > 
+calculator 8*(3+2)
+Result: 40
+root@aurora:~ > 
+calculator base
+base> 
+q
+Quit.
+root@aurora:~ > 
+NATIVE CALCULATOR PASS

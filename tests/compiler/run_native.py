@@ -76,8 +76,8 @@ def compile_binary(binary,source):
 
 if __name__=='__main__':
     source=(ROOT/'user-programs/programs/compiler/compiler.c').read_text()
-    build=ROOT/'tests/compiler/build'; build.mkdir(exist_ok=True)
-    binary=ROOT/'user-programs/programs/compiler/build/compiler.bin'
+    build=ROOT/'build/.work/tests/compiler'; build.mkdir(exist_ok=True)
+    binary=ROOT/'build/user/compiler/compiler.bin'
     previous=None
     for stage in (2,3):
         code,c=compile_binary(binary,source)

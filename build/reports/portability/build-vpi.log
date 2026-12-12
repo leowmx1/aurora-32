@@ -1,0 +1,809 @@
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp(3,10): warning: non-portable path to file '<Windows.h>'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+    3 | #include <windows.h>
+      |          ^~~~~~~~~~~
+      |          <Windows.h>
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:175:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\windef.h:24:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\minwindef.h:182:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnt.h:101:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\kernelspecs.h(36,10): warning: non-portable path to file '"driverspecs.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+   36 | #include "DriverSpecs.h"
+      |          ^~~~~~~~~~~~~~~
+      |          "driverspecs.h"
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:175:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\windef.h:24:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\minwindef.h:182:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnt.h(3735,19): warning: '__getcallerseflags' is not a recognized builtin; consider including <intrin.h> to access non-builtin intrinsics [-Wignored-pragma-intrinsic]
+ 3735 | #pragma intrinsic(__getcallerseflags)
+      |                   ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnt.h(3748,19): warning: '__segmentlimit' is not a recognized builtin; consider including <intrin.h> to access non-builtin intrinsics [-Wignored-pragma-intrinsic]
+ 3748 | #pragma intrinsic(__segmentlimit)
+      |                   ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnt.h(3761,19): warning: '__readpmc' is not a recognized builtin; consider including <intrin.h> to access non-builtin intrinsics [-Wignored-pragma-intrinsic]
+ 3761 | #pragma intrinsic(__readpmc)
+      |                   ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnt.h(3808,19): warning: '__movsb' is not a recognized builtin; consider including <intrin.h> to access non-builtin intrinsics [-Wignored-pragma-intrinsic]
+ 3808 | #pragma intrinsic(__movsb)
+      |                   ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnt.h(3809,19): warning: '__movsw' is not a recognized builtin; consider including <intrin.h> to access non-builtin intrinsics [-Wignored-pragma-intrinsic]
+ 3809 | #pragma intrinsic(__movsw)
+      |                   ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnt.h(3810,19): warning: '__movsd' is not a recognized builtin; consider including <intrin.h> to access non-builtin intrinsics [-Wignored-pragma-intrinsic]
+ 3810 | #pragma intrinsic(__movsd)
+      |                   ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnt.h(3811,19): warning: '__movsq' is not a recognized builtin; consider including <intrin.h> to access non-builtin intrinsics [-Wignored-pragma-intrinsic]
+ 3811 | #pragma intrinsic(__movsq)
+      |                   ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnt.h(3846,19): warning: '__stosw' is not a recognized builtin; consider including <intrin.h> to access non-builtin intrinsics [-Wignored-pragma-intrinsic]
+ 3846 | #pragma intrinsic(__stosw)
+      |                   ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnt.h(3847,19): warning: '__stosd' is not a recognized builtin; consider including <intrin.h> to access non-builtin intrinsics [-Wignored-pragma-intrinsic]
+ 3847 | #pragma intrinsic(__stosd)
+      |                   ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnt.h(3848,19): warning: '__stosq' is not a recognized builtin; consider including <intrin.h> to access non-builtin intrinsics [-Wignored-pragma-intrinsic]
+ 3848 | #pragma intrinsic(__stosq)
+      |                   ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnt.h(4120,19): warning: '__writegsbyte' is not a recognized builtin; consider including <intrin.h> to access non-builtin intrinsics [-Wignored-pragma-intrinsic]
+ 4120 | #pragma intrinsic(__writegsbyte)
+      |                   ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnt.h(4121,19): warning: '__writegsword' is not a recognized builtin; consider including <intrin.h> to access non-builtin intrinsics [-Wignored-pragma-intrinsic]
+ 4121 | #pragma intrinsic(__writegsword)
+      |                   ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnt.h(4122,19): warning: '__writegsdword' is not a recognized builtin; consider including <intrin.h> to access non-builtin intrinsics [-Wignored-pragma-intrinsic]
+ 4122 | #pragma intrinsic(__writegsdword)
+      |                   ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnt.h(4123,19): warning: '__writegsqword' is not a recognized builtin; consider including <intrin.h> to access non-builtin intrinsics [-Wignored-pragma-intrinsic]
+ 4123 | #pragma intrinsic(__writegsqword)
+      |                   ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnt.h(9942,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 9942 | #include "pshpack4.h"
+      |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack4.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,4)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:175:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\windef.h:24:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\minwindef.h:182:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnt.h(10042,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 10042 | #include "poppack.h"
+       |          ^
+note: previous '#pragma pack' directive that modifies alignment is here
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnt.h(10281,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 10281 | #include <pshpack4.h>
+       |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack4.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,4)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:175:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\windef.h:24:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\minwindef.h:182:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnt.h(10290,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 10290 | #include <poppack.h>
+       |          ^
+note: previous '#pragma pack' directive that modifies alignment is here
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnt.h(19639,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 19639 | #include "pshpack4.h"                   // 4 byte packing is the default
+       |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack4.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,4)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:175:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\windef.h:24:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\minwindef.h:182:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnt.h(19647,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 19647 | #include "pshpack2.h"                   // 16 bit headers are 2 byte packed
+       |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack2.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,2)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:175:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\windef.h:24:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\minwindef.h:182:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnt.h(19769,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 19769 | #include "poppack.h"                    // Back to 4 byte packing
+       |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack4.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,4)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:175:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\windef.h:24:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\minwindef.h:182:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnt.h(20179,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 20179 | #include "pshpack2.h"                       // Symbols, relocs, and linenumbers are 2 byte packed
+       |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack2.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,2)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:175:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\windef.h:24:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\minwindef.h:182:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnt.h(20881,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 20881 | #include "poppack.h"                        // Back to 4 byte packing
+       |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack4.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,4)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:175:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\windef.h:24:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\minwindef.h:182:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnt.h(20983,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 20983 | #include "pshpack8.h"                       // Use align 8 for the 64-bit IAT.
+       |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack8.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,8)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:175:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\windef.h:24:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\minwindef.h:182:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnt.h(20996,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 20996 | #include "poppack.h"                        // Back to 4 byte packing
+       |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack4.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,4)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:175:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\windef.h:24:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\minwindef.h:182:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnt.h(21267,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 21267 | #include "pshpack1.h"
+       |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack1.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,1)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:175:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\windef.h:24:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\minwindef.h:182:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnt.h(21301,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 21301 | #include "poppack.h"                    // Back to 4 byte packing
+       |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack4.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,4)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:175:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\windef.h:24:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\minwindef.h:182:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnt.h(21327,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 21327 | #include "pshpack1.h"
+       |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack1.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,1)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:175:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\windef.h:24:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\minwindef.h:182:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnt.h(21451,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 21451 | #include "poppack.h"                    // Back to 4 byte packing
+       |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack4.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,4)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:175:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\windef.h:24:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\minwindef.h:182:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnt.h(22093,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 22093 | #include "poppack.h"                // Back to the initial value
+       |          ^
+note: previous '#pragma pack' directive that modifies alignment is here
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h(176,10): warning: non-portable path to file '<WinBase.h>'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+  176 | #include <winbase.h>
+      |          ^~~~~~~~~~~
+      |          <WinBase.h>
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:177:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\wingdi.h(618,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+  618 | #include <pshpack1.h>
+      |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack1.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,1)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:177:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\wingdi.h(632,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+  632 | #include <poppack.h>
+      |          ^
+note: previous '#pragma pack' directive that modifies alignment is here
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\wingdi.h(935,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+  935 | #include <pshpack2.h>
+      |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack2.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,2)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:177:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\wingdi.h(951,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+  951 | #include <poppack.h>
+      |          ^
+note: previous '#pragma pack' directive that modifies alignment is here
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\wingdi.h(1052,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 1052 | #include <pshpack2.h>
+      |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack2.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,2)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:177:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\wingdi.h(1073,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 1073 | #include <poppack.h>
+      |          ^
+note: previous '#pragma pack' directive that modifies alignment is here
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\wingdi.h(1151,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 1151 | #include <pshpack4.h>
+      |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack4.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,4)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:177:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\wingdi.h(1217,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 1217 | #include <poppack.h>
+      |          ^
+note: previous '#pragma pack' directive that modifies alignment is here
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\wingdi.h(1234,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 1234 | #include <pshpack4.h>
+      |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack4.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,4)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:177:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\wingdi.h(1308,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 1308 | #include <poppack.h>
+      |          ^
+note: previous '#pragma pack' directive that modifies alignment is here
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\wingdi.h(5390,9): warning: unknown pragma ignored [-Wunknown-pragmas]
+ 5390 | #pragma deprecated (UpdateICMRegKeyW)
+      |         ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\wingdi.h(5391,9): warning: unknown pragma ignored [-Wunknown-pragmas]
+ 5391 | #pragma deprecated (UpdateICMRegKeyA)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h(178,10): warning: non-portable path to file '<WinUser.h>'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+  178 | #include <winuser.h>
+      |          ^~~~~~~~~~~
+      |          <WinUser.h>
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:178:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winuser.h(4918,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 4918 | #include <pshpack2.h>
+      |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack2.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,2)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:178:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winuser.h(5002,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 5002 | #include <poppack.h> /* Resume normal packing */
+      |          ^
+note: previous '#pragma pack' directive that modifies alignment is here
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h(180,10): warning: non-portable path to file '<WinNls.h>'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+  180 | #include <winnls.h>
+      |          ^~~~~~~~~~
+      |          <WinNls.h>
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:180:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnls.h:1534:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\stringapiset.h(19,10): warning: non-portable path to file '<WinNls.h>'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+   19 | #include <winnls.h>
+      |          ^~~~~~~~~~
+      |          <WinNls.h>
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:184:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winver.h(18,10): warning: non-portable path to file '<specstrings.h>'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+   18 | #include <SpecStrings.h>
+      |          ^~~~~~~~~~~~~~~
+      |          <specstrings.h>
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:200:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\mmsystem.h:34:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\mmsyscom.h(21,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+   21 | #include <pshpack1.h>
+      |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack1.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,1)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:200:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\mmsystem.h:34:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\mmsyscom.h(312,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+  312 | #include <poppack.h>
+      |          ^
+note: previous '#pragma pack' directive that modifies alignment is here
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:200:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\mmsystem.h(37,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+   37 | #include <pshpack1.h>
+      |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack1.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,1)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:200:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\mmsystem.h(154,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+  154 | #include <poppack.h>
+      |          ^
+note: previous '#pragma pack' directive that modifies alignment is here
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:202:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\rpc.h(65,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+   65 | #include <pshpack8.h>
+      |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack8.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,8)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:202:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\rpc.h(223,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+  223 | #include <poppack.h>
+      |          ^
+note: previous '#pragma pack' directive that modifies alignment is here
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:204:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\shellapi.h(22,10): warning: non-portable path to file '<specstrings.h>'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+   22 | #include <SpecStrings.h>
+      |          ^~~~~~~~~~~~~~~
+      |          <specstrings.h>
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:206:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winperf.h(50,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+   50 | #include <pshpack8.h>
+      |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack8.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,8)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:206:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winperf.h(768,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+  768 | #include <poppack.h>
+      |          ^
+note: previous '#pragma pack' directive that modifies alignment is here
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:210:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\wincrypt.h(22152,9): warning: 'dllimport' attribute only applies to functions, variables, classes, and Objective-C interfaces [-Wignored-attributes]
+ 22152 | typedef WINCRYPT32API BOOL (WINAPI *PFN_CERT_IS_WEAK_HASH)(
+       |         ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\wincrypt.h(120,23): note: expanded from macro 'WINCRYPT32API'
+  120 | #define WINCRYPT32API DECLSPEC_IMPORT
+      |                       ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winnt.h(199,36): note: expanded from macro 'DECLSPEC_IMPORT'
+  199 | #define DECLSPEC_IMPORT __declspec(dllimport)
+      |                                    ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:212:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winscard.h:30:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\wtypes.h:22:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\rpcndr.h(47,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+   47 | #include <pshpack8.h>
+      |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack8.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,8)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:212:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winscard.h:30:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\wtypes.h:22:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\rpcndr.h(3347,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 3347 | #include <poppack.h>
+      |          ^
+note: previous '#pragma pack' directive that modifies alignment is here
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:212:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winscard.h:30:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\wtypes.h(47,10): warning: non-portable path to file '"WTypesbase.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+   47 | #include "wtypesbase.h"
+      |          ^~~~~~~~~~~~~~
+      |          "WTypesbase.h"
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:212:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winscard.h:31:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winioctl.h(6374,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 6374 | #include <pshpack1.h>   // Structures are packed on a byte boundary , because parsers may run on separate machines and different OS flavors
+      |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack1.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,1)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:212:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winscard.h:31:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winioctl.h(6657,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 6657 | #include <poppack.h>
+      |          ^
+note: previous '#pragma pack' directive that modifies alignment is here
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winioctl.h(9448,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 9448 | #include <pshpack1.h>
+      |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack1.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,1)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:212:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winscard.h:31:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winioctl.h(9454,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 9454 | #include <poppack.h>
+      |          ^
+note: previous '#pragma pack' directive that modifies alignment is here
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winioctl.h(10129,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 10129 | #include <pshpack1.h>
+       |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack1.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,1)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:212:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winscard.h:31:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winioctl.h(10138,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 10138 | #include <poppack.h>
+       |          ^
+note: previous '#pragma pack' directive that modifies alignment is here
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winioctl.h(10152,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 10152 | #include <pshpack1.h>
+       |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack1.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,1)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:212:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winscard.h:31:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winioctl.h(10163,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 10163 | #include <poppack.h>
+       |          ^
+note: previous '#pragma pack' directive that modifies alignment is here
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winioctl.h(10188,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 10188 | #include <pshpack1.h>
+       |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack1.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,1)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:212:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winscard.h:31:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winioctl.h(10198,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 10198 | #include <poppack.h>
+       |          ^
+note: previous '#pragma pack' directive that modifies alignment is here
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winioctl.h(10204,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 10204 | #include <pshpack1.h>
+       |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack1.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,1)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:212:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winscard.h:31:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winioctl.h(10214,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 10214 | #include <poppack.h>
+       |          ^
+note: previous '#pragma pack' directive that modifies alignment is here
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winioctl.h(10243,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 10243 | #include <pshpack1.h>
+       |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack1.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,1)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:212:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winscard.h:31:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winioctl.h(10249,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+ 10249 | #include <poppack.h>
+       |          ^
+note: previous '#pragma pack' directive that modifies alignment is here
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winioctl.h(13776,9): warning: unknown pragma ignored [-Wunknown-pragmas]
+ 13776 | #pragma deprecated(TXFS_ROLLFORWARD_REDO_INFORMATION)
+       |         ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winioctl.h(13777,9): warning: unknown pragma ignored [-Wunknown-pragmas]
+ 13777 | #pragma deprecated(PTXFS_ROLLFORWARD_REDO_INFORMATION)
+       |         ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winioctl.h(13920,9): warning: unknown pragma ignored [-Wunknown-pragmas]
+ 13920 | #pragma deprecated(TXFS_START_RM_INFORMATION)
+       |         ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winioctl.h(13921,9): warning: unknown pragma ignored [-Wunknown-pragmas]
+ 13921 | #pragma deprecated(PTXFS_START_RM_INFORMATION)
+       |         ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winioctl.h(14256,9): warning: unknown pragma ignored [-Wunknown-pragmas]
+ 14256 | #pragma deprecated(TXFS_SAVEPOINT_INFORMATION)
+       |         ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winioctl.h(14257,9): warning: unknown pragma ignored [-Wunknown-pragmas]
+ 14257 | #pragma deprecated(PTXFS_SAVEPOINT_INFORMATION)
+       |         ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winioctl.h(14291,9): warning: unknown pragma ignored [-Wunknown-pragmas]
+ 14291 | #pragma deprecated(TXFS_CREATE_MINIVERSION_INFO)
+       |         ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winioctl.h(14292,9): warning: unknown pragma ignored [-Wunknown-pragmas]
+ 14292 | #pragma deprecated(PTXFS_CREATE_MINIVERSION_INFO)
+       |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:217:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winspool.h:24:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\prsht.h(56,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+   56 | #include <pshpack8.h>
+      |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack8.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,8)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:217:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\winspool.h:24:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\prsht.h(902,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+  902 | #include <poppack.h>
+      |          ^
+note: previous '#pragma pack' directive that modifies alignment is here
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:221:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\ole2.h(27,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+   27 | #include <pshpack8.h>
+      |          ^
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/shared\pshpack8.h(26,9): note: previous '#pragma pack' directive that modifies alignment is here
+   26 | #pragma pack(push,8)
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:221:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\ole2.h:37:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\objbase.h:27:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\combaseapi.h(341,10): warning: non-portable path to file '<WTypesbase.h>'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+  341 | #include <wtypesbase.h>
+      |          ^~~~~~~~~~~~~~
+      |          <WTypesbase.h>
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\combaseapi.h(342,10): warning: non-portable path to file '<Unknwnbase.h>'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+  342 | #include <unknwnbase.h>
+      |          ^~~~~~~~~~~~~~
+      |          <Unknwnbase.h>
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:221:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\ole2.h:37:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\objbase.h:27:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\combaseapi.h:342:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\unknwnbase.h(29,10): warning: non-portable path to file '"Windows.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+   29 | #include "windows.h"
+      |          ^~~~~~~~~~~
+      |          "Windows.h"
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\unknwnbase.h(72,10): warning: non-portable path to file '"WTypesbase.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+   72 | #include "wtypesbase.h"
+      |          ^~~~~~~~~~~~~~
+      |          "WTypesbase.h"
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:221:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\ole2.h:37:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\objbase.h:27:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\combaseapi.h(356,9): warning: unknown pragma ignored [-Wunknown-pragmas]
+  356 | #pragma prefast(suppress: 6269, "Tool issue with unused static_cast")
+      |         ^
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:221:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\ole2.h:37:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\objbase.h:27:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\combaseapi.h:364:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\objidlbase.h(29,10): warning: non-portable path to file '"Windows.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+   29 | #include "windows.h"
+      |          ^~~~~~~~~~~
+      |          "Windows.h"
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\objidlbase.h(520,10): warning: non-portable path to file '"Unknwnbase.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+  520 | #include "unknwnbase.h"
+      |          ^~~~~~~~~~~~~~
+      |          "Unknwnbase.h"
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:221:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\ole2.h:37:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\objbase.h:28:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\coml2api.h:23:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\objidl.h(29,10): warning: non-portable path to file '"Windows.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+   29 | #include "windows.h"
+      |          ^~~~~~~~~~~
+      |          "Windows.h"
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\objidl.h(800,10): warning: non-portable path to file '"Unknwn.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+  800 | #include "unknwn.h"
+      |          ^~~~~~~~~~
+      |          "Unknwn.h"
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:221:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\ole2.h:37:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\objbase.h:28:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\coml2api.h:23:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\objidl.h:800:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\unknwn.h(29,10): warning: non-portable path to file '"Windows.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+   29 | #include "windows.h"
+      |          ^~~~~~~~~~~
+      |          "Windows.h"
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:221:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\ole2.h:37:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\objbase.h:28:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\coml2api.h(24,10): warning: non-portable path to file '<PropIdlBase.h>'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+   24 | #include <propidlbase.h>
+      |          ^~~~~~~~~~~~~~~
+      |          <PropIdlBase.h>
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:221:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\ole2.h:37:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\objbase.h:28:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\coml2api.h:24:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\propidlbase.h(29,10): warning: non-portable path to file '"Windows.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+   29 | #include "windows.h"
+      |          ^~~~~~~~~~~
+      |          "Windows.h"
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:221:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\ole2.h:37:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\objbase.h:28:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\coml2api.h:24:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\propidlbase.h:80:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\oaidl.h(29,10): warning: non-portable path to file '"Windows.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+   29 | #include "windows.h"
+      |          ^~~~~~~~~~~
+      |          "Windows.h"
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:221:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\ole2.h:37:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\objbase.h:259:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\urlmon.h(29,10): warning: non-portable path to file '"Windows.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+   29 | #include "windows.h"
+      |          ^~~~~~~~~~~
+      |          "Windows.h"
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:221:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\ole2.h:37:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\objbase.h:259:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\urlmon.h:437:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\oleidl.h(29,10): warning: non-portable path to file '"Windows.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+   29 | #include "windows.h"
+      |          ^~~~~~~~~~~
+      |          "Windows.h"
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:221:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\ole2.h:37:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\objbase.h:259:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\urlmon.h:438:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\servprov.h(29,10): warning: non-portable path to file '"Windows.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+   29 | #include "windows.h"
+      |          ^~~~~~~~~~~
+      |          "Windows.h"
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:221:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\ole2.h:37:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\objbase.h:259:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\urlmon.h:439:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\msxml.h(310,10): warning: non-portable path to file '"Unknwn.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+  310 | #include "unknwn.h"
+      |          ^~~~~~~~~~
+      |          "Unknwn.h"
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:221:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\ole2.h:37:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\objbase.h(260,10): warning: non-portable path to file '<PropIdl.h>'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+  260 | #include <propidl.h>
+      |          ^~~~~~~~~~~
+      |          <PropIdl.h>
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:221:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\ole2.h:37:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\objbase.h:260:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\propidl.h(29,10): warning: non-portable path to file '"Windows.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+   29 | #include "windows.h"
+      |          ^~~~~~~~~~~
+      |          "Windows.h"
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:3:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\windows.h:221:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/um\ole2.h(380,10): warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+  380 | #include <poppack.h>
+      |          ^
+note: previous '#pragma pack' directive that modifies alignment is here
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:8:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\string:10:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\xstring:11:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\__msvc_string_view.hpp:12:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\iosfwd:13:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\cwchar:12:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/ucrt\wchar.h:29:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\intrin.h:35:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\immintrin.h:30:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\wmmintrin.h:31:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\nmmintrin.h:32:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\smmintrin.h:32:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\tmmintrin.h:25:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\pmmintrin.h:34:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\emmintrin.h:38:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\xmmintrin.h:46:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\mmintrin.h(34,26): warning: __declspec attribute 'intrin_type' is not supported [-Wignored-attributes]
+   34 | typedef union __declspec(intrin_type) __declspec(align(8)) __m64
+      |                          ^~~~~~~~~~~
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:8:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\string:10:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\xstring:11:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\__msvc_string_view.hpp:12:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\iosfwd:13:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\cwchar:12:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/ucrt\wchar.h:29:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\intrin.h:35:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\immintrin.h:30:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\wmmintrin.h:31:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\nmmintrin.h:32:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\smmintrin.h:32:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\tmmintrin.h:25:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\pmmintrin.h:34:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\emmintrin.h:38:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\xmmintrin.h(65,26): warning: __declspec attribute 'intrin_type' is not supported [-Wignored-attributes]
+   65 | typedef union __declspec(intrin_type) __declspec(align(16)) __m128 {
+      |                          ^~~~~~~~~~~
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:8:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\string:10:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\xstring:11:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\__msvc_string_view.hpp:12:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\iosfwd:13:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\cwchar:12:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/ucrt\wchar.h:29:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\intrin.h:35:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\immintrin.h:30:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\wmmintrin.h:31:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\nmmintrin.h:32:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\smmintrin.h:32:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\tmmintrin.h:25:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\pmmintrin.h:34:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\emmintrin.h(40,26): warning: __declspec attribute 'intrin_type' is not supported [-Wignored-attributes]
+   40 | typedef union __declspec(intrin_type) __declspec(align(16)) __m128i {
+      |                          ^~~~~~~~~~~
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\emmintrin.h(51,27): warning: __declspec attribute 'intrin_type' is not supported [-Wignored-attributes]
+   51 | typedef struct __declspec(intrin_type) __declspec(align(16)) __m128d {
+      |                           ^~~~~~~~~~~
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:8:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\string:10:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\xstring:11:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\__msvc_string_view.hpp:12:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\iosfwd:13:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\cwchar:12:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/ucrt\wchar.h:29:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\intrin.h:35:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\immintrin.h(39,26): warning: __declspec attribute 'intrin_type' is not supported [-Wignored-attributes]
+   39 | typedef union __declspec(intrin_type) __declspec(align(32)) __m256 {
+      |                          ^~~~~~~~~~~
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\immintrin.h(43,27): warning: __declspec attribute 'intrin_type' is not supported [-Wignored-attributes]
+   43 | typedef struct __declspec(intrin_type) __declspec(align(32)) __m256d {
+      |                           ^~~~~~~~~~~
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\immintrin.h(47,27): warning: __declspec attribute 'intrin_type' is not supported [-Wignored-attributes]
+   47 | typedef union  __declspec(intrin_type) __declspec(align(32)) __m256i {
+      |                           ^~~~~~~~~~~
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:8:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\string:10:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\xstring:11:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\__msvc_string_view.hpp:12:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\iosfwd:13:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\cwchar:12:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/windows-sdk/Include/10.0.26100.0/ucrt\wchar.h:29:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\intrin.h:35:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\immintrin.h:2529:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\zmmintrin.h(47,26): warning: __declspec attribute 'intrin_type' is not supported [-Wignored-attributes]
+   47 | typedef union __declspec(intrin_type) __declspec(align(64)) __m512 {
+      |                          ^~~~~~~~~~~
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\zmmintrin.h(51,27): warning: __declspec attribute 'intrin_type' is not supported [-Wignored-attributes]
+   51 | typedef struct __declspec(intrin_type) __declspec(align(64)) __m512d {
+      |                           ^~~~~~~~~~~
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build-tools\host/msvc/include\zmmintrin.h(55,27): warning: __declspec attribute 'intrin_type' is not supported [-Wignored-attributes]
+   55 | typedef union  __declspec(intrin_type) __declspec(align(64)) __m512i {
+      |                           ^~~~~~~~~~~
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:14:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus\../storage_backing.h(4,10): warning: non-portable path to file '<Windows.h>'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+    4 | #include <windows.h>
+      |          ^~~~~~~~~~~
+      |          <Windows.h>
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus/aurora_opus_vpi.cpp:15:
+In file included from F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus\../java_host.h:3:
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\hdl\opus\..\host_paths.h(3,10): warning: non-portable path to file '<Windows.h>'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+    3 | #include <windows.h>
+      |          ^~~~~~~~~~~
+      |          <Windows.h>
+121 warnings generated.
+F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build\hdl/aurora_opus.vpi

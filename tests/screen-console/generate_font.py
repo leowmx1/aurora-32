@@ -1,11 +1,13 @@
 """Native terminal glyphs; no decimation or boot-time rasterization."""
+import os
+from pathlib import Path
 import sys
 from PIL import Image, ImageDraw, ImageFont
 SIZES = ((8, 10), (8, 12), (10, 14))
 
 def glyphs(width, height):
     for size in range(height + 3, 4, -1):
-        font = ImageFont.truetype('C:/Windows/Fonts/consola.ttf', size)
+        font = ImageFont.truetype(str(Path(os.environ['WINDIR'])/'Fonts'/'consola.ttf'), size)
         bounds = [font.getbbox(chr(c)) for c in range(32, 127)]
         top = min(b[1] for b in bounds)
         bottom = max(b[3] for b in bounds)

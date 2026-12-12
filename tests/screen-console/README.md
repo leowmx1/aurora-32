@@ -55,5 +55,5 @@ keyboard, Telnet, storage and framebuffer models. They do not simulate Digital e
 The renderer-idle check requires both a quiet GPU and repeated completed SYSTEM service
 turns. A long CPU-side bitmap preparation must not be mistaken for rendering completion.
 
-Framebuffer previews are written under `tests/graphics-syscall/build/`.
+Framebuffer previews are written under `build/.work/tests/graphics-syscall/`.
 Temporary test passwords are test-only values, never actual credentials.

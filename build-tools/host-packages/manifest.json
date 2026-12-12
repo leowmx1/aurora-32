@@ -1,0 +1,34 @@
+[
+  {
+    "Path": "host/ffmpeg/ffmpeg.exe",
+    "Archive": "host-packages/ffmpeg.exe.zip",
+    "Entry": "ffmpeg.exe",
+    "Bytes": 211091968,
+    "SHA256": "74db6c184a03dba2bdfe23e1a1f41cf5a8385bc1de6a7a1b26db1dc541abef93",
+    "ArchiveSHA256": "6fe0e6348abe5351e8c26ef39345326930d9395820f07be3f0076b012595a6f5"
+  },
+  {
+    "Path": "host/ffmpeg/ffprobe.exe",
+    "Archive": "host-packages/ffprobe.exe.zip",
+    "Entry": "ffprobe.exe",
+    "Bytes": 210895360,
+    "SHA256": "55bb6c6289367ae2383efa86b26bf2596f8adb72ac747360eb13df162354161c",
+    "ArchiveSHA256": "b291bed68fa5b7a4a2af6e97d9d5a0115d66e85196a0c2a3e818927b8743934c"
+  },
+  {
+    "Path": "host/jdk/lib/modules",
+    "Archive": "host-packages/jdk-modules.zip",
+    "Entry": "modules",
+    "Bytes": 138252462,
+    "SHA256": "3f407b6247e6025c69b1668f7358f163ad2c29c282d80bde2199527fb5b0bb6d",
+    "ArchiveSHA256": "7e465f74ca798cb960f2c050cc0033856bc70f513359eb19f0998f93b669eb28"
+  },
+  {
+    "Path": "host/llvm/bin/clang-cl.exe",
+    "Archive": "host-packages/clang-cl.exe.zip",
+    "Entry": "clang-cl.exe",
+    "Bytes": 104745472,
+    "SHA256": "986af49c2d1eefeac324f724ff54597753d1053927fa5d58a37a457f578e1cf8",
+    "ArchiveSHA256": "48322193115cab45bd41d68169c873bd9f9cf07b703d71386173b6b7ab71864f"
+  }
+]

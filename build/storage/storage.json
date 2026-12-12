@@ -1,0 +1,759 @@
+{
+  "Format": "ASFS",
+  "Version": 2,
+  "BaseAddress": "0x0B000000",
+  "Words": 1889039,
+  "SHA256": "1992A9BD8F99B64F98E2C0AC2299D838D78006625154CD314A1D5AC696B8B634",
+  "Files": [
+    {
+      "Name": "usr",
+      "Type": "Directory",
+      "ID": 1,
+      "Parent": 0,
+      "OffsetWords": 0,
+      "Words": 0,
+      "CapacityWords": 0,
+      "Checksum": "00000000"
+    },
+    {
+      "Name": "usr/calculator",
+      "Type": "Executable",
+      "ID": 2,
+      "Parent": 1,
+      "OffsetWords": 8192,
+      "Words": 42801,
+      "CapacityWords": 42801,
+      "Checksum": "44A82922"
+    },
+    {
+      "Name": "usr/guess-number",
+      "Type": "Executable",
+      "ID": 3,
+      "Parent": 1,
+      "OffsetWords": 50993,
+      "Words": 3097,
+      "CapacityWords": 3097,
+      "Checksum": "A306AE46"
+    },
+    {
+      "Name": "usr/snake",
+      "Type": "Executable",
+      "ID": 4,
+      "Parent": 1,
+      "OffsetWords": 54090,
+      "Words": 8780,
+      "CapacityWords": 8780,
+      "Checksum": "CEB365BD"
+    },
+    {
+      "Name": "usr/maze",
+      "Type": "Executable",
+      "ID": 5,
+      "Parent": 1,
+      "OffsetWords": 62870,
+      "Words": 6604,
+      "CapacityWords": 6604,
+      "Checksum": "B4442314"
+    },
+    {
+      "Name": "usr/gomoku",
+      "Type": "Executable",
+      "ID": 6,
+      "Parent": 1,
+      "OffsetWords": 69474,
+      "Words": 10042,
+      "CapacityWords": 10042,
+      "Checksum": "6254695C"
+    },
+    {
+      "Name": "usr/tetris",
+      "Type": "Executable",
+      "ID": 7,
+      "Parent": 1,
+      "OffsetWords": 79516,
+      "Words": 10188,
+      "CapacityWords": 10188,
+      "Checksum": "B6F394E9"
+    },
+    {
+      "Name": "usr/editor",
+      "Type": "Executable",
+      "ID": 8,
+      "Parent": 1,
+      "OffsetWords": 89704,
+      "Words": 7837,
+      "CapacityWords": 7837,
+      "Checksum": "F93FAFF5"
+    },
+    {
+      "Name": "usr/compiler",
+      "Type": "Executable",
+      "ID": 9,
+      "Parent": 1,
+      "OffsetWords": 97541,
+      "Words": 18599,
+      "CapacityWords": 18599,
+      "Checksum": "77054FDC"
+    },
+    {
+      "Name": "usr/process-demo",
+      "Type": "Executable",
+      "ID": 10,
+      "Parent": 1,
+      "OffsetWords": 116140,
+      "Words": 845,
+      "CapacityWords": 845,
+      "Checksum": "51B975F8"
+    },
+    {
+      "Name": "home",
+      "Type": "Directory",
+      "ID": 11,
+      "Parent": 0,
+      "OffsetWords": 0,
+      "Words": 0,
+      "CapacityWords": 0,
+      "Checksum": "00000000"
+    },
+    {
+      "Name": "home/root",
+      "Type": "Directory",
+      "ID": 12,
+      "Parent": 11,
+      "OffsetWords": 0,
+      "Words": 0,
+      "CapacityWords": 0,
+      "Checksum": "00000000"
+    },
+    {
+      "Name": "home/root/docs",
+      "Type": "Directory",
+      "ID": 13,
+      "Parent": 12,
+      "OffsetWords": 0,
+      "Words": 0,
+      "CapacityWords": 0,
+      "Checksum": "00000000"
+    },
+    {
+      "Name": "home/root/docs/welcome.txt",
+      "Type": "Text",
+      "ID": 14,
+      "Parent": 13,
+      "OffsetWords": 116985,
+      "Words": 395,
+      "CapacityWords": 2048,
+      "Checksum": "00008B5A"
+    },
+    {
+      "Name": "home/root/docs/notes.txt",
+      "Type": "Text",
+      "ID": 15,
+      "Parent": 13,
+      "OffsetWords": 119033,
+      "Words": 140,
+      "CapacityWords": 2048,
+      "Checksum": "000030D4"
+    },
+    {
+      "Name": "home/root/src",
+      "Type": "Directory",
+      "ID": 16,
+      "Parent": 12,
+      "OffsetWords": 0,
+      "Words": 0,
+      "CapacityWords": 0,
+      "Checksum": "00000000"
+    },
+    {
+      "Name": "home/root/src/hello.c",
+      "Type": "Text",
+      "ID": 17,
+      "Parent": 16,
+      "OffsetWords": 121081,
+      "Words": 148,
+      "CapacityWords": 2048,
+      "Checksum": "0000246F"
+    },
+    {
+      "Name": "home/root/src/keys.c",
+      "Type": "Text",
+      "ID": 18,
+      "Parent": 16,
+      "OffsetWords": 123129,
+      "Words": 243,
+      "CapacityWords": 2048,
+      "Checksum": "00003EC6"
+    },
+    {
+      "Name": "home/root/src/recursion.c",
+      "Type": "Text",
+      "ID": 19,
+      "Parent": 16,
+      "OffsetWords": 125177,
+      "Words": 373,
+      "CapacityWords": 2048,
+      "Checksum": "00007142"
+    },
+    {
+      "Name": "home/root/src/arrays.c",
+      "Type": "Text",
+      "ID": 20,
+      "Parent": 16,
+      "OffsetWords": 127225,
+      "Words": 702,
+      "CapacityWords": 2048,
+      "Checksum": "0000B288"
+    },
+    {
+      "Name": "home/root/src/pointers.c",
+      "Type": "Text",
+      "ID": 21,
+      "Parent": 16,
+      "OffsetWords": 129273,
+      "Words": 492,
+      "CapacityWords": 2048,
+      "Checksum": "0000868B"
+    },
+    {
+      "Name": "home/root/src/readme.txt",
+      "Type": "Text",
+      "ID": 22,
+      "Parent": 16,
+      "OffsetWords": 131321,
+      "Words": 1765,
+      "CapacityWords": 2048,
+      "Checksum": "000265A4"
+    },
+    {
+      "Name": "home/root/src/compiler.c",
+      "Type": "Text",
+      "ID": 23,
+      "Parent": 16,
+      "OffsetWords": 133369,
+      "Words": 30813,
+      "CapacityWords": 65536,
+      "Checksum": "0022F34B"
+    },
+    {
+      "Name": "sys",
+      "Type": "Directory",
+      "ID": 24,
+      "Parent": 0,
+      "OffsetWords": 0,
+      "Words": 0,
+      "CapacityWords": 0,
+      "Checksum": "00000000"
+    },
+    {
+      "Name": "sys/registry",
+      "Type": "Registry",
+      "ID": 25,
+      "Parent": 24,
+      "OffsetWords": 198905,
+      "Words": 723,
+      "CapacityWords": 8192,
+      "Checksum": "0000FFB8"
+    },
+    {
+      "Name": "home/root/music",
+      "Type": "Directory",
+      "ID": 26,
+      "Parent": 12,
+      "OffsetWords": 0,
+      "Words": 0,
+      "CapacityWords": 0,
+      "Checksum": "00000000"
+    },
+    {
+      "Name": "home/root/music/night-crusing.opus",
+      "Type": "Binary",
+      "ID": 27,
+      "Parent": 26,
+      "OffsetWords": 207097,
+      "Words": 97671,
+      "CapacityWords": 97671,
+      "Checksum": "56439A58"
+    },
+    {
+      "Name": "home/root/music/kamin.opus",
+      "Type": "Binary",
+      "ID": 28,
+      "Parent": 26,
+      "OffsetWords": 304768,
+      "Words": 173838,
+      "CapacityWords": 173838,
+      "Checksum": "6591E1AE"
+    },
+    {
+      "Name": "home/root/music/unchanged-mind.opus",
+      "Type": "Binary",
+      "ID": 29,
+      "Parent": 26,
+      "OffsetWords": 478606,
+      "Words": 292269,
+      "CapacityWords": 292269,
+      "Checksum": "6A8E5A1E"
+    },
+    {
+      "Name": "home/root/music/pod-lunoy.opus",
+      "Type": "Binary",
+      "ID": 30,
+      "Parent": 26,
+      "OffsetWords": 770875,
+      "Words": 118003,
+      "CapacityWords": 118003,
+      "Checksum": "3307B7D5"
+    },
+    {
+      "Name": "home/root/music/x-cool.opus",
+      "Type": "Binary",
+      "ID": 31,
+      "Parent": 26,
+      "OffsetWords": 888878,
+      "Words": 98360,
+      "CapacityWords": 98360,
+      "Checksum": "CFF70813"
+    },
+    {
+      "Name": "home/root/music/once-upon-a-time.opus",
+      "Type": "Binary",
+      "ID": 32,
+      "Parent": 26,
+      "OffsetWords": 987238,
+      "Words": 346072,
+      "CapacityWords": 346072,
+      "Checksum": "762D8320"
+    },
+    {
+      "Name": "home/root/music/the-best-of-me.opus",
+      "Type": "Binary",
+      "ID": 33,
+      "Parent": 26,
+      "OffsetWords": 1333310,
+      "Words": 245961,
+      "CapacityWords": 245961,
+      "Checksum": "21481610"
+    },
+    {
+      "Name": "home/root/music/dongnan-kuxingshan.opus",
+      "Type": "Binary",
+      "ID": 34,
+      "Parent": 26,
+      "OffsetWords": 1579271,
+      "Words": 212312,
+      "CapacityWords": 212312,
+      "Checksum": "2EC73F4E"
+    },
+    {
+      "Name": "usr/music-player",
+      "Type": "Executable",
+      "ID": 35,
+      "Parent": 1,
+      "OffsetWords": 1791583,
+      "Words": 8557,
+      "CapacityWords": 8557,
+      "Checksum": "246D3BA1"
+    },
+    {
+      "Name": "home/root/music/readme.txt",
+      "Type": "Text",
+      "ID": 36,
+      "Parent": 26,
+      "OffsetWords": 1800140,
+      "Words": 2958,
+      "CapacityWords": 4096,
+      "Checksum": "0003FD32"
+    },
+    {
+      "Name": "home/root/music/dongnan-kuxingshan.mid",
+      "Type": "Music",
+      "ID": 37,
+      "Parent": 26,
+      "OffsetWords": 1804236,
+      "Words": 2036,
+      "CapacityWords": 2036,
+      "Checksum": "760478DC"
+    },
+    {
+      "Name": "home/root/music/tori-no-uta.mid",
+      "Type": "Music",
+      "ID": 38,
+      "Parent": 26,
+      "OffsetWords": 1806272,
+      "Words": 1942,
+      "CapacityWords": 1942,
+      "Checksum": "9ECBCF6A"
+    },
+    {
+      "Name": "home/root/music/never-gonna-give-you-up.mid",
+      "Type": "Music",
+      "ID": 39,
+      "Parent": 26,
+      "OffsetWords": 1808214,
+      "Words": 5660,
+      "CapacityWords": 5660,
+      "Checksum": "DA341E5D"
+    },
+    {
+      "Name": "home/root/music/that-girl.mid",
+      "Type": "Music",
+      "ID": 40,
+      "Parent": 26,
+      "OffsetWords": 1813874,
+      "Words": 2176,
+      "CapacityWords": 2176,
+      "Checksum": "8A567274"
+    },
+    {
+      "Name": "home/root/music/x-cool.mid",
+      "Type": "Music",
+      "ID": 41,
+      "Parent": 26,
+      "OffsetWords": 1816050,
+      "Words": 5032,
+      "CapacityWords": 5032,
+      "Checksum": "1F4A7C5D"
+    },
+    {
+      "Name": "sys/path",
+      "Type": "Config",
+      "ID": 42,
+      "Parent": 24,
+      "OffsetWords": 1821082,
+      "Words": 14,
+      "CapacityWords": 512,
+      "Checksum": "000004C3"
+    },
+    {
+      "Name": "sys/bin",
+      "Type": "Directory",
+      "ID": 43,
+      "Parent": 24,
+      "OffsetWords": 0,
+      "Words": 0,
+      "CapacityWords": 0,
+      "Checksum": "00000000"
+    },
+    {
+      "Name": "sys/bin/ls",
+      "Type": "Executable",
+      "ID": 44,
+      "Parent": 43,
+      "OffsetWords": 1821594,
+      "Words": 2434,
+      "CapacityWords": 2434,
+      "Checksum": "0707E8A6"
+    },
+    {
+      "Name": "sys/bin/programs",
+      "Type": "Executable",
+      "ID": 45,
+      "Parent": 43,
+      "OffsetWords": 1824028,
+      "Words": 2465,
+      "CapacityWords": 2465,
+      "Checksum": "0A6F6481"
+    },
+    {
+      "Name": "sys/bin/tree",
+      "Type": "Executable",
+      "ID": 46,
+      "Parent": 43,
+      "OffsetWords": 1826493,
+      "Words": 1532,
+      "CapacityWords": 1532,
+      "Checksum": "3A7130EE"
+    },
+    {
+      "Name": "sys/bin/cat",
+      "Type": "Executable",
+      "ID": 47,
+      "Parent": 43,
+      "OffsetWords": 1828025,
+      "Words": 1621,
+      "CapacityWords": 1621,
+      "Checksum": "437B1F24"
+    },
+    {
+      "Name": "sys/bin/mkdir",
+      "Type": "Executable",
+      "ID": 48,
+      "Parent": 43,
+      "OffsetWords": 1829646,
+      "Words": 1324,
+      "CapacityWords": 1324,
+      "Checksum": "994912D9"
+    },
+    {
+      "Name": "sys/bin/touch",
+      "Type": "Executable",
+      "ID": 49,
+      "Parent": 43,
+      "OffsetWords": 1830970,
+      "Words": 1324,
+      "CapacityWords": 1324,
+      "Checksum": "994912DB"
+    },
+    {
+      "Name": "sys/bin/rm",
+      "Type": "Executable",
+      "ID": 50,
+      "Parent": 43,
+      "OffsetWords": 1832294,
+      "Words": 1324,
+      "CapacityWords": 1324,
+      "Checksum": "994912DD"
+    },
+    {
+      "Name": "sys/bin/rename",
+      "Type": "Executable",
+      "ID": 51,
+      "Parent": 43,
+      "OffsetWords": 1833618,
+      "Words": 1313,
+      "CapacityWords": 1313,
+      "Checksum": "9922DBB5"
+    },
+    {
+      "Name": "sys/bin/mv",
+      "Type": "Executable",
+      "ID": 52,
+      "Parent": 43,
+      "OffsetWords": 1834931,
+      "Words": 1324,
+      "CapacityWords": 1324,
+      "Checksum": "994912E1"
+    },
+    {
+      "Name": "sys/bin/stat",
+      "Type": "Executable",
+      "ID": 53,
+      "Parent": 43,
+      "OffsetWords": 1836255,
+      "Words": 2740,
+      "CapacityWords": 2740,
+      "Checksum": "054B5EFF"
+    },
+    {
+      "Name": "sys/bin/verify",
+      "Type": "Executable",
+      "ID": 54,
+      "Parent": 43,
+      "OffsetWords": 1838995,
+      "Words": 2067,
+      "CapacityWords": 2067,
+      "Checksum": "6F945F79"
+    },
+    {
+      "Name": "sys/bin/df",
+      "Type": "Executable",
+      "ID": 55,
+      "Parent": 43,
+      "OffsetWords": 1841062,
+      "Words": 2579,
+      "CapacityWords": 2579,
+      "Checksum": "A0DF10DF"
+    },
+    {
+      "Name": "sys/bin/mount",
+      "Type": "Executable",
+      "ID": 56,
+      "Parent": 43,
+      "OffsetWords": 1843641,
+      "Words": 1322,
+      "CapacityWords": 1322,
+      "Checksum": "24E1D3B3"
+    },
+    {
+      "Name": "sys/bin/ps",
+      "Type": "Executable",
+      "ID": 57,
+      "Parent": 43,
+      "OffsetWords": 1844963,
+      "Words": 2439,
+      "CapacityWords": 2439,
+      "Checksum": "D79E9E41"
+    },
+    {
+      "Name": "sys/bin/kill",
+      "Type": "Executable",
+      "ID": 58,
+      "Parent": 43,
+      "OffsetWords": 1847402,
+      "Words": 1317,
+      "CapacityWords": 1317,
+      "Checksum": "A862D5C3"
+    },
+    {
+      "Name": "sys/bin/uptime",
+      "Type": "Executable",
+      "ID": 59,
+      "Parent": 43,
+      "OffsetWords": 1848719,
+      "Words": 956,
+      "CapacityWords": 956,
+      "Checksum": "7D0EB556"
+    },
+    {
+      "Name": "sys/bin/echo",
+      "Type": "Executable",
+      "ID": 60,
+      "Parent": 43,
+      "OffsetWords": 1849675,
+      "Words": 662,
+      "CapacityWords": 662,
+      "Checksum": "ED6D08C6"
+    },
+    {
+      "Name": "sys/bin/about",
+      "Type": "Executable",
+      "ID": 61,
+      "Parent": 43,
+      "OffsetWords": 1850337,
+      "Words": 4450,
+      "CapacityWords": 4450,
+      "Checksum": "2F08794D"
+    },
+    {
+      "Name": "sys/bin/version",
+      "Type": "Executable",
+      "ID": 62,
+      "Parent": 43,
+      "OffsetWords": 1854787,
+      "Words": 4239,
+      "CapacityWords": 4239,
+      "Checksum": "0446CF89"
+    },
+    {
+      "Name": "sys/bin/netstat",
+      "Type": "Executable",
+      "ID": 63,
+      "Parent": 43,
+      "OffsetWords": 1859026,
+      "Words": 1461,
+      "CapacityWords": 1461,
+      "Checksum": "D3E3D385"
+    },
+    {
+      "Name": "sys/bin/mem",
+      "Type": "Executable",
+      "ID": 64,
+      "Parent": 43,
+      "OffsetWords": 1860487,
+      "Words": 1246,
+      "CapacityWords": 1246,
+      "Checksum": "8AF03DBD"
+    },
+    {
+      "Name": "sys/bin/devices",
+      "Type": "Executable",
+      "ID": 65,
+      "Parent": 43,
+      "OffsetWords": 1861733,
+      "Words": 2121,
+      "CapacityWords": 2121,
+      "Checksum": "3A63BDA7"
+    },
+    {
+      "Name": "sys/bin/selftest",
+      "Type": "Executable",
+      "ID": 66,
+      "Parent": 43,
+      "OffsetWords": 1863854,
+      "Words": 1227,
+      "CapacityWords": 1227,
+      "Checksum": "1678F02A"
+    },
+    {
+      "Name": "sys/bin/clear",
+      "Type": "Executable",
+      "ID": 67,
+      "Parent": 43,
+      "OffsetWords": 1865081,
+      "Words": 1227,
+      "CapacityWords": 1227,
+      "Checksum": "1678F030"
+    },
+    {
+      "Name": "sys/bin/halt",
+      "Type": "Executable",
+      "ID": 68,
+      "Parent": 43,
+      "OffsetWords": 1866308,
+      "Words": 1227,
+      "CapacityWords": 1227,
+      "Checksum": "1678F03B"
+    },
+    {
+      "Name": "sys/bin/setting",
+      "Type": "Executable",
+      "ID": 69,
+      "Parent": 43,
+      "OffsetWords": 1867535,
+      "Words": 4644,
+      "CapacityWords": 4644,
+      "Checksum": "4031B11C"
+    },
+    {
+      "Name": "sys/bin/help",
+      "Type": "Executable",
+      "ID": 70,
+      "Parent": 43,
+      "OffsetWords": 1872179,
+      "Words": 3245,
+      "CapacityWords": 3245,
+      "Checksum": "3B3426BD"
+    },
+    {
+      "Name": "sys/bin/passwd",
+      "Type": "Executable",
+      "ID": 71,
+      "Parent": 43,
+      "OffsetWords": 1875424,
+      "Words": 3201,
+      "CapacityWords": 3201,
+      "Checksum": "5150BDBB"
+    },
+    {
+      "Name": "sys/bin/color",
+      "Type": "Executable",
+      "ID": 72,
+      "Parent": 43,
+      "OffsetWords": 1878625,
+      "Words": 1380,
+      "CapacityWords": 1380,
+      "Checksum": "42E53957"
+    },
+    {
+      "Name": "sys/bin/bgcolor",
+      "Type": "Executable",
+      "ID": 73,
+      "Parent": 43,
+      "OffsetWords": 1880005,
+      "Words": 1390,
+      "CapacityWords": 1390,
+      "Checksum": "44F054B1"
+    },
+    {
+      "Name": "sys/bin/fontsize",
+      "Type": "Executable",
+      "ID": 74,
+      "Parent": 43,
+      "OffsetWords": 1881395,
+      "Words": 1377,
+      "CapacityWords": 1377,
+      "Checksum": "C1C5BDCD"
+    },
+    {
+      "Name": "sys/bin/perf",
+      "Type": "Executable",
+      "ID": 75,
+      "Parent": 43,
+      "OffsetWords": 1882772,
+      "Words": 6267,
+      "CapacityWords": 6267,
+      "Checksum": "8EF4D7CB"
+    }
+  ]
+}

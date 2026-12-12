@@ -2,7 +2,7 @@
 from run_graphics import GraphicsCPU, ROOT
 def run():
     for duration in (0,80000):
-        c=GraphicsCPU(ROOT/'tests/graphics-syscall/build/image_contract.bin',duration=duration)
+        c=GraphicsCPU(ROOT/'build/.work/tests/graphics-syscall/image_contract.bin',duration=duration)
         c.until(lambda:c.halted)
         assert 'IMAGE CONTRACT PASS' in c.output,c.output
         assert 'exited with code 0.' in c.output

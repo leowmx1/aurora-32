@@ -1,10 +1,10 @@
 {
-  "GeneratedAt": "2026-12-07",
+  "GeneratedAt": "2026-12-12",
   "Platform": "Windows x64",
-  "ClangVersion": "clang version 24.0.0git\nTarget: x86_64-pc-windows-msvc\nThread model: posix\nInstalledDir: F:\\aurora-32\\build-tools\\bin",
-  "ExecutableSource": "F:\\llvm-project\\llvm\\lib\\Target\\Aurora-32\\_build-tools\\bin",
-  "HeaderSource": "F:\\llvm-project\\llvm\\lib\\Target\\Aurora-32\\_build-tools\\lib\\clang\\24\\include",
-  "RuntimeSource": "E:\\VisualStudio\\VC\\Redist\\MSVC\\14.51.36231\\x64\\Microsoft.VC145.CRT",
+  "ClangVersion": "clang version 24.0.0git\nTarget: x86_64-pc-windows-msvc\nThread model: posix",
+  "ExecutableSource": "Aurora-32 LLVM build; bundled in build-tools/bin",
+  "HeaderSource": "Bundled in build-tools/lib/clang/24/include",
+  "RuntimeSource": "Microsoft VC145 CRT; bundled alongside tools in build-tools/bin",
   "Files": [
     {
       "Path": "include/aurora_fs.h",
@@ -13,8 +13,8 @@
     },
     {
       "Path": "pack-storage.ps1",
-      "Bytes": 8882,
-      "SHA256": "0B7B40080DD1C4222B91B05B9BC486481B0ADB3280740FE91803D462440F1320"
+      "Bytes": 8901,
+      "SHA256": "4C1ED2FE51075A91953AB9940BBE5BD6EA9890C5EACBA2699B1B34DC632F6860"
     },
     {
       "Path": "midi-to-am32.py",
@@ -93,18 +93,18 @@
     },
     {
       "Path": "build-user.ps1",
-      "Bytes": 3171,
-      "SHA256": "F5B7545077F936B89E40C7A8ABC3EE9DBA93047B08C6F8957FA96380F0E7BDB0"
+      "Bytes": 3225,
+      "SHA256": "EAB2FA2DA355A38CB28BDF6C9811C93C8EB3479EBD58DBF019F52C93742F7457"
     },
     {
       "Path": "build.ps1",
       "Bytes": 807,
-      "SHA256": "98C4A299B0AC67505B1FB64B16ED6C4E907858390B2C6AD2779088E20036AEFC"
+      "SHA256": "891BC0B691D90C474B78B7CF133B9BB62E5A00BE9083FEEC02FF0BD23644E566"
     },
     {
       "Path": "compile.ps1",
-      "Bytes": 5129,
-      "SHA256": "38F6F163C8DC48A91BB91ED7DB49416B4E999C8116E427A389A587520962C37D"
+      "Bytes": 5377,
+      "SHA256": "FB7F15C0DF97F4FBC1DAE14F4EF8127AA2CAE6F25B242B2CDB71D4329DD94C6F"
     },
     {
       "Path": "include/aurora_syscall.h",

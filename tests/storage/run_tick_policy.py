@@ -12,7 +12,7 @@ class TickCPU(StorageCPU):
         self.clock_cost=cost
         self.tick_counter_epoch=0
         image=image_words()
-        raw=(ROOT/'tests/storage/build/tick_contract.bin').read_bytes()
+        raw=(ROOT/'build/.work/tests/storage/tick_contract.bin').read_bytes()
         code=list(struct.unpack('<'+'I'*(len(raw)//4),raw))
         exe=[0x41455845,1,16,22+len(code),0x80000000,3,2,1,16,6,1,0,0,0,0,0,
              0x80000000,22,len(code),len(code),1,0]+code

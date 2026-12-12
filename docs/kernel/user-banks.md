@@ -44,7 +44,7 @@ LLVM 用户全局变量从 `0x81000000` 向上紧凑分配，包含 `.noinit` �
 复现本轮测试（PowerShell，仓库根目录）：
 
 ```powershell
-./build-tools/compile.ps1 tests/storage/multiprocess_contract.c tests/storage/build/multiprocess_contract.hex -Mode user -ExtraArguments '-DAURORA_SYSCALL_ENTRY_ADDRESS=2'
+./build-tools/compile.ps1 tests/storage/multiprocess_contract.c build/.work/tests/storage/multiprocess_contract.hex -Mode user -ExtraArguments '-DAURORA_SYSCALL_ENTRY_ADDRESS=2'
 python tests/storage/run_ubb.py
 ```
 

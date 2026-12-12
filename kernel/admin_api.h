@@ -1,6 +1,7 @@
 #ifndef AURORA_ADMIN_API_H
 #define AURORA_ADMIN_API_H
 static aurora_word_t storage_usage_snapshot[8];
+static aurora_word_t file_metadata_snapshot[4];
 /* Capabilities come from a validated, kernel-writable-only AEXE header.
  * Install creates capability-zero executables; names never grant privileges. */
 static aurora_status_t admin_string(aurora_word_t address,aurora_word_t *out,aurora_word_t cap) {
@@ -56,8 +57,13 @@ static aurora_status_t kernel_admin_inner(aurora_word_t op,aurora_word_t a,auror
   }
   if(op==6u) {
     kernel_file f;if(!fs_get(a,&f)) return AURORA_ENOENT;
-    aurora_word_t data[4]={f.checksum,f.offset,f.capacity,fs_format(&f)};
-    return admin_words(b,data,4u);
+    /* Explicit RAM stores avoid stack aggregate initialization's byte/word
+     * offset mismatch in the backend. The admin lock protects this snapshot. */
+    file_metadata_snapshot[0]=f.checksum;
+    file_metadata_snapshot[1]=f.offset;
+    file_metadata_snapshot[2]=f.capacity;
+    file_metadata_snapshot[3]=fs_format(&f);
+    return admin_words(b,file_metadata_snapshot,4u);
   }
   if(op==7u) {
     if(a>=PROCESS_COUNT) return AURORA_EINVAL;

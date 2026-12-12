@@ -4,39 +4,39 @@
   "Files": [
     {
       "Name": "usr/calculator",
-      "Hex": "../user-programs/programs/calculator/build/calculator.hex"
+      "Hex": "../build/user/calculator/calculator.hex"
     },
     {
       "Name": "usr/guess-number",
-      "Hex": "../user-programs/programs/guess-number/build/guess-number.hex"
+      "Hex": "../build/user/guess-number/guess-number.hex"
     },
     {
       "Name": "usr/snake",
-      "Hex": "../user-programs/programs/snake-screen/build/snake-screen.hex"
+      "Hex": "../build/user/snake-screen/snake-screen.hex"
     },
     {
       "Name": "usr/maze",
-      "Hex": "../user-programs/programs/maze-screen/build/maze-screen.hex"
+      "Hex": "../build/user/maze-screen/maze-screen.hex"
     },
     {
       "Name": "usr/gomoku",
-      "Hex": "../user-programs/programs/gomoku-screen/build/gomoku-screen.hex"
+      "Hex": "../build/user/gomoku-screen/gomoku-screen.hex"
     },
     {
       "Name": "usr/tetris",
-      "Hex": "../user-programs/programs/tetris/build/tetris.hex"
+      "Hex": "../build/user/tetris/tetris.hex"
     },
     {
       "Name": "usr/editor",
-      "Hex": "../user-programs/programs/editor/build/editor.hex"
+      "Hex": "../build/user/editor/editor.hex"
     },
     {
       "Name": "usr/compiler",
-      "Hex": "../user-programs/programs/compiler/build/compiler.hex"
+      "Hex": "../build/user/compiler/compiler.hex"
     },
     {
       "Name": "usr/process-demo",
-      "Hex": "../user-programs/programs/process-demo/build/process-demo.hex"
+      "Hex": "../build/user/process-demo/process-demo.hex"
     },
     {
       "Name": "home/root/docs/welcome.txt",
@@ -140,7 +140,7 @@
     },
     {
       "Name": "usr/music-player",
-      "Hex": "../user-programs/programs/music-player/build/music-player.hex"
+      "Hex": "../build/user/music-player/music-player.hex"
     },
     {
       "Name": "home/root/music/readme.txt",
@@ -181,191 +181,191 @@
     },
     {
       "Name": "sys/bin/ls",
-      "Hex": "../user-programs/programs/system-command/build/system-ls.hex"
+      "Hex": "../build/user/system-command/system-ls.hex"
     },
     {
       "Name": "sys/bin/programs",
-      "Hex": "../user-programs/programs/system-command/build/system-programs.hex"
+      "Hex": "../build/user/system-command/system-programs.hex"
     },
     {
       "Name": "sys/bin/tree",
-      "Hex": "../user-programs/programs/system-command/build/system-tree.hex"
+      "Hex": "../build/user/system-command/system-tree.hex"
     },
     {
       "Name": "sys/bin/cat",
-      "Hex": "../user-programs/programs/system-command/build/system-cat.hex"
+      "Hex": "../build/user/system-command/system-cat.hex"
     },
     {
       "Name": "sys/bin/mkdir",
-      "Hex": "../user-programs/programs/system-command/build/system-mkdir.hex",
+      "Hex": "../build/user/system-command/system-mkdir.hex",
       "Capabilities": [
         "files"
       ]
     },
     {
       "Name": "sys/bin/touch",
-      "Hex": "../user-programs/programs/system-command/build/system-touch.hex",
+      "Hex": "../build/user/system-command/system-touch.hex",
       "Capabilities": [
         "files"
       ]
     },
     {
       "Name": "sys/bin/rm",
-      "Hex": "../user-programs/programs/system-command/build/system-rm.hex",
+      "Hex": "../build/user/system-command/system-rm.hex",
       "Capabilities": [
         "files"
       ]
     },
     {
       "Name": "sys/bin/rename",
-      "Hex": "../user-programs/programs/system-command/build/system-rename.hex",
+      "Hex": "../build/user/system-command/system-rename.hex",
       "Capabilities": [
         "files"
       ]
     },
     {
       "Name": "sys/bin/mv",
-      "Hex": "../user-programs/programs/system-command/build/system-mv.hex",
+      "Hex": "../build/user/system-command/system-mv.hex",
       "Capabilities": [
         "files"
       ]
     },
     {
       "Name": "sys/bin/stat",
-      "Hex": "../user-programs/programs/system-command/build/system-stat.hex",
+      "Hex": "../build/user/system-command/system-stat.hex",
       "Capabilities": [
         "info"
       ]
     },
     {
       "Name": "sys/bin/verify",
-      "Hex": "../user-programs/programs/system-command/build/system-verify.hex",
+      "Hex": "../build/user/system-command/system-verify.hex",
       "Capabilities": [
         "info"
       ]
     },
     {
       "Name": "sys/bin/df",
-      "Hex": "../user-programs/programs/system-command/build/system-df.hex",
+      "Hex": "../build/user/system-command/system-df.hex",
       "Capabilities": [
         "info"
       ]
     },
     {
       "Name": "sys/bin/mount",
-      "Hex": "../user-programs/programs/system-command/build/system-mount.hex",
+      "Hex": "../build/user/system-command/system-mount.hex",
       "Capabilities": [
         "files"
       ]
     },
     {
       "Name": "sys/bin/ps",
-      "Hex": "../user-programs/programs/system-command/build/system-ps.hex",
+      "Hex": "../build/user/system-command/system-ps.hex",
       "Capabilities": [
         "info"
       ]
     },
     {
       "Name": "sys/bin/kill",
-      "Hex": "../user-programs/programs/system-command/build/system-kill.hex",
+      "Hex": "../build/user/system-command/system-kill.hex",
       "Capabilities": [
         "process"
       ]
     },
     {
       "Name": "sys/bin/uptime",
-      "Hex": "../user-programs/programs/system-command/build/system-uptime.hex"
+      "Hex": "../build/user/system-command/system-uptime.hex"
     },
     {
       "Name": "sys/bin/echo",
-      "Hex": "../user-programs/programs/system-command/build/system-echo.hex"
+      "Hex": "../build/user/system-command/system-echo.hex"
     },
     {
       "Name": "sys/bin/about",
-      "Hex": "../user-programs/programs/system-command/build/system-about.hex"
+      "Hex": "../build/user/system-command/system-about.hex"
     },
     {
       "Name": "sys/bin/version",
-      "Hex": "../user-programs/programs/system-command/build/system-version.hex"
+      "Hex": "../build/user/system-command/system-version.hex"
     },
     {
       "Name": "sys/bin/netstat",
-      "Hex": "../user-programs/programs/system-command/build/system-netstat.hex",
+      "Hex": "../build/user/system-command/system-netstat.hex",
       "Capabilities": [
         "info"
       ]
     },
     {
       "Name": "sys/bin/mem",
-      "Hex": "../user-programs/programs/system-command/build/system-mem.hex"
+      "Hex": "../build/user/system-command/system-mem.hex"
     },
     {
       "Name": "sys/bin/devices",
-      "Hex": "../user-programs/programs/system-command/build/system-devices.hex"
+      "Hex": "../build/user/system-command/system-devices.hex"
     },
     {
       "Name": "sys/bin/selftest",
-      "Hex": "../user-programs/programs/system-command/build/system-selftest.hex",
+      "Hex": "../build/user/system-command/system-selftest.hex",
       "Capabilities": [
         "info"
       ]
     },
     {
       "Name": "sys/bin/clear",
-      "Hex": "../user-programs/programs/system-command/build/system-clear.hex",
+      "Hex": "../build/user/system-command/system-clear.hex",
       "Capabilities": [
         "info"
       ]
     },
     {
       "Name": "sys/bin/halt",
-      "Hex": "../user-programs/programs/system-command/build/system-halt.hex",
+      "Hex": "../build/user/system-command/system-halt.hex",
       "Capabilities": [
         "power"
       ]
     },
     {
       "Name": "sys/bin/setting",
-      "Hex": "../user-programs/programs/system-command/build/system-setting.hex",
+      "Hex": "../build/user/system-command/system-setting.hex",
       "Capabilities": [
         "registry"
       ]
     },
     {
       "Name": "sys/bin/help",
-      "Hex": "../user-programs/programs/system-command/build/system-help.hex"
+      "Hex": "../build/user/system-command/system-help.hex"
     },
     {
       "Name": "sys/bin/passwd",
-      "Hex": "../user-programs/programs/system-command/build/system-passwd.hex",
+      "Hex": "../build/user/system-command/system-passwd.hex",
       "Capabilities": [
         "registry"
       ]
     },
     {
       "Name": "sys/bin/color",
-      "Hex": "../user-programs/programs/system-command/build/system-color.hex",
+      "Hex": "../build/user/system-command/system-color.hex",
       "Capabilities": [
         "registry"
       ]
     },
     {
       "Name": "sys/bin/bgcolor",
-      "Hex": "../user-programs/programs/system-command/build/system-bgcolor.hex",
+      "Hex": "../build/user/system-command/system-bgcolor.hex",
       "Capabilities": [
         "registry"
       ]
     },
     {
       "Name": "sys/bin/fontsize",
-      "Hex": "../user-programs/programs/system-command/build/system-fontsize.hex",
+      "Hex": "../build/user/system-command/system-fontsize.hex",
       "Capabilities": [
         "registry"
       ]
     },
     {
       "Name": "sys/bin/perf",
-      "Hex": "../user-programs/programs/system-command/build/system-perf.hex",
+      "Hex": "../build/user/system-command/system-perf.hex",
       "Capabilities": [
         "info"
       ]

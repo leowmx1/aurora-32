@@ -7,7 +7,7 @@ sys.path.insert(0,str(ROOT/'tests/kernel-events'))
 from run_examples import DemoCPU
 from text_patterns import FONT, TEXT_CASES, FRAME_JOBS, text_jobs, header
 
-BIN=ROOT/'tests/graphics-data-ram/build/data_ram_test.bin'
+BIN=ROOT/'build/.work/tests/graphics-data-ram/data_ram_test.bin'
 BASE,DATA,STAT=0x09000000,0x09600000,0x09900000
 JOBS=[
     (0,0,480,240,0,0,0), (16,88,35,42,2,4,1),

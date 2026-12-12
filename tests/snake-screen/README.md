@@ -3,7 +3,7 @@
 ```powershell
 .\build-tools\build.ps1 -Program snake-screen
 python .\tests\snake-screen\run_snake_screen.py
-.\build-tools\build-user.ps1 .\tests\snake-screen\audio_contract.c -KernelObject .\kernel\build\kernel.o
+.\build-tools\build-user.ps1 .\tests\snake-screen\audio_contract.c -KernelObject .\build\kernel\kernel.o
 python .\tests\snake-screen\run_audio.py
 ```
 
@@ -26,7 +26,7 @@ Gameplay models a roughly 10 ms tick and checks one startup help message followe
 by no terminal output during normal play.
 The independent MIDI sequence regression checks frozen background resume and playback during slow drawing.
 
-Default speed is checked as 20 ms/step (range still 10..150). M/m toggles are tested
+Default speed is checked as 60 ms/step (range still 10..150). M/m toggles are tested
 before start, while running/paused, on resume and during the loss jingle. Muted
 gameplay still eats food/scores/exits with no note messages. The background fixture
 checks two cycles of the short Snake Battle motif, including silent rests, rather

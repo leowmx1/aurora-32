@@ -77,7 +77,7 @@ A/F 每个大字母 1470 位，需要 46 个字，远大于原来的两个字。
 从 `F:\aurora-32` 执行：
 
 ```powershell
-.\build-tools\compile.ps1 tests/graphics-data-ram/data_ram_test.c tests/graphics-data-ram/build/data_ram_test.hex -Mode kernel
+.\build-tools\compile.ps1 tests/graphics-data-ram/data_ram_test.c build/.work/tests/graphics-data-ram/data_ram_test.hex -Mode kernel
 python tests/graphics-data-ram/run_data_ram.py --preview
 ```
 

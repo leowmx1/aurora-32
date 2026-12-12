@@ -1,7 +1,7 @@
 # 猜数字
 
 源文件：[guess_number.c](../../../user-programs/programs/guess-number/guess_number.c)。
-产物：`user-programs/programs/guess-number/build/guess-number.hex`。
+产物：`build/user/guess-number/guess-number.hex`。
 通过键盘中断回调接收输入，通过 `system.io` 输出，无需增加内核系统调用。
 
 ## 操作流程

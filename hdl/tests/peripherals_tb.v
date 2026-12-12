@@ -1,0 +1,50 @@
+`timescale 1ns/1ps
+module checks;
+  reg [31:0] a=0,b=1,din=0;
+  wire [31:0] uq,ur,sq,sr,shifted;
+  reg [6:0] shift=0;
+  reg [23:0] address=0;
+  reg cs=0,we=0,oe=0;
+  wire [31:0] data;
+  reg [23:0] eaddress=24'hf00000;
+  reg ecs=0,ewe=0,eoe=0;
+  reg [31:0] edrive=0;
+  wire [31:0] ebus;
+  assign ebus=(ecs&&ewe)?edrive:32'bz;
+  DIG_EEPROM_32_24_ROM eeprom(eaddress,ecs,ewe,eoe,ebus,ebus);
+  integer mem;
+  reg [63:0] value;
+  DIG_Div_32_0_1 unsigned_div(a,b,uq,ur);
+  DIG_Div_32_1_0 signed_div(a,b,sq,sr);
+  DIG_Shift_32_1_left_arithmetic shifter(a,shift,shifted);
+  DIG_RAMSinglePortSel_32_24 ram(address,cs,we,oe,din,data);
+  initial begin
+    #2; a=32'hfffffff9; b=3; shift=7'h7f; #2;
+    if(sq!==32'hfffffffe || sr!==32'hffffffff) $fatal(1,"signed divide/remainder");
+    if(uq!==1431655763 || ur!==0) $fatal(1,"unsigned divide");
+    if(shifted!==32'hfffffffc) $fatal(1,"arithmetic right shift");
+    b=0; #2; if(sq!==a || sr!==0) $fatal(1,"Digital divide-by-zero convention");
+    a=32'h80000000; b=32'hffffffff; #2;
+    if(sq!==32'h80000000 || sr!==0) $fatal(1,"signed division overflow truncation");
+    if(data!==32'bz) $fatal(1,"RAM bus not released");
+    cs=1; oe=1; address=24'hffffff; #2;
+    if(data!==0) $fatal(1,"unwritten RAM not zero");
+    we=1; din=32'hdeadbeef; #2;
+    if(data!==32'bz) $fatal(1,"RAM drives during write");
+    we=0; #2; if(data!==32'hdeadbeef) $fatal(1,"RAM write/read mismatch");
+    address=1024; #2; if(data!==0) $fatal(1,"sparse pages alias");
+    mem=$aurora_mem_new(24,64,"");
+    $aurora_mem_write(mem,16777215,64'hfedcba9876543210);
+    value=$aurora_mem_read(mem,16777215);
+    if(value!==64'hfedcba9876543210) $fatal(1,"64-bit memory truncated");
+    $aurora_mem_write(mem,1,64'hzzzzxxxx00001111);
+    value=$aurora_mem_read(mem,1);
+    if(value!==64'hzzzzxxxx00001111) $fatal(1,"X/Z data lost");
+    ecs=1;ewe=1;edrive=32'h12345678;#2;
+    edrive=32'h89abcdef;#2;
+    ewe=0;eoe=1;#2;
+    if(ebus!==32'h89abcdef) $fatal(1,"EEPROM lost data when write driver released");
+    $display("PERIPHERALS PASS: arithmetic, shifts, RAM/EEPROM buses, sparse storage, 64-bit and X/Z");
+    $finish;
+  end
+endmodule

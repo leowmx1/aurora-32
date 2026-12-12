@@ -23,9 +23,9 @@ class SnakeCPU(MidiDevice, GraphicsCPU):
         self.timer_divisor = 1000
         self.stop_calls = 0
         self.sleep_calls = []
-        super().__init__(ROOT / 'user-programs/programs/snake-screen/build/snake-screen.bin', duration=120)
+        super().__init__(ROOT / 'build/user/snake-screen/snake-screen.bin', duration=120)
         out = subprocess.check_output([str(ROOT / 'build-tools/bin/llvm-nm.exe'), '-n',
-            str(ROOT / 'user-programs/programs/snake-screen/build/snake-screen.o')], text=True)
+            str(ROOT / 'build/user/snake-screen/snake-screen.o')], text=True)
         self.draw_entry = 0x80000000 + next(int(line.split()[0], 16)//4
             for line in out.splitlines() if line.split()[-1] == 'draw_screen')
         self.draw_return = None
@@ -119,12 +119,12 @@ def controls():
     initial = board(screen)
     assert initial[6,4] == 'head' and initial[4,4] == initial[5,4] == 'body'
     assert list(initial.values()).count('food') == 1
-    number(screen, 28, 0); number(screen, 108, 20)
+    number(screen, 28, 0); number(screen, 108, 60)
     silent_output = cpu.output
     assert silent_output.count('Screen Snake\n') == 1
     assert 'SPACE start / pause   WASD move\n' in silent_output
     assert 'P pause / resume     M music + sound on/off\n' in silent_output
-    assert '+/- speed (10..150 ms, default 20)\n' in silent_output
+    assert '+/- speed (10..150 ms, default 60)\n' in silent_output
     assert 'Q quit   S=score   T=ms/step\n' in silent_output
     cpu.key_return('m')
     assert not cpu.midi_active
@@ -143,7 +143,7 @@ def controls():
     assert not cpu.midi_active, 'pause must immediately release music'
     music_count = len(cpu.midi_writes)
     frozen = board(screen)
-    for expected in range(10, 0, -10):
+    for expected in range(50, 0, -10):
         cpu.press('+'); screen, _ = cpu.next_frame(); number(screen,108,expected)
     before = len(cpu.frames)
     cpu.press('+')

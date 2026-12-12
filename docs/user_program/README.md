@@ -34,13 +34,13 @@
 ```
 
 产物始终在各程序自己的 `build/`，包括 `.s`、`.o`、`.bin`、`.hex`、`.program.json`。
-默认总构建还会打包 `storage/build/storage.hex`。内核加载到 ROM，存储镜像加载到 EEPROM B；
+默认总构建还会打包 `build/storage/storage.hex`。内核加载到 ROM，存储镜像加载到 EEPROM B；
 UROM 允许内核写入，程序由开机 `root@aurora:~ > ` 终端装载，不再手动更换 UROM。
 `ls` 查看程序，`run calculator` 或 `snake` 等启动，退出后返回终端。
 存储中的游戏名称为 `snake`、`maze`、`gomoku`、`tetris`；前三个构建目标名称仍带 `-screen`。
 本地/远程归属由启动端决定，统一使用 system.io；原始 system.telnet 接口已保留为 EBUSY。
 
-用户构建从 `kernel/build/kernel.o` 检查 `aurora_syscall_gateway`，ELF 字节地址除以
+用户构建从 `build/kernel/kernel.o` 检查 `aurora_syscall_gateway`，ELF 字节地址除以
 4 后固定为 `AURORA_SYSCALL_ENTRY_ADDRESS=2`。内部函数移动不再改变调用地址。
 `-KernelObject` 可以指定另一个内核对象，但运行时必须使用它对应的 ROM 镜像。
 

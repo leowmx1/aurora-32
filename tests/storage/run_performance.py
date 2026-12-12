@@ -35,7 +35,7 @@ editor(c,'show','Open a text file first.')
 print(f'PASS performance: first log {first} instructions (baseline 30026); boot prompt {boot}; viewer startup {startup} (baseline 103780)',flush=True)
 print('PASS viewer: poisoned unused RAM, batched help/filenames/body, restart does not expose old draft',flush=True)
 
-words=image_words(); raw=(ROOT/'tests/storage/build/console_contract.bin').read_bytes()
+words=image_words(); raw=(ROOT/'build/.work/tests/storage/console_contract.bin').read_bytes()
 code=list(struct.unpack('<'+'I'*(len(raw)//4),raw))
 exe=[0x41455845,1,16,22+len(code),0x80000000,3,2,1,16,6,1,0,0,0,0,0,
      0x80000000,22,len(code),len(code),1,0]+code

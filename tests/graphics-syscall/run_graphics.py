@@ -172,7 +172,7 @@ class GraphicsCPU(CheckedCPU):
 
 
 def run():
-    demo = ROOT / 'tests/graphics-syscall/build/render_fixture.bin'
+    demo = ROOT / 'build/.work/tests/graphics-syscall/render_fixture.bin'
     for duration in (0, 80000):
         cpu = GraphicsCPU(demo, duration=duration)
         cpu.until(lambda: cpu.halted)
@@ -193,7 +193,7 @@ def run():
         if duration: assert cpu.busy_ticks > 0 and cpu.user_yields > 0
         print(f'PASS demo: duration={duration}, preserved pixels, busy ticks={cpu.busy_ticks}')
 
-    cpu = GraphicsCPU(ROOT / 'tests/graphics-syscall/build/contract.bin', inject=True)
+    cpu = GraphicsCPU(ROOT / 'build/.work/tests/graphics-syscall/contract.bin', inject=True)
     cpu.until(lambda: cpu.halted)
     assert 'GRAPHICS CONTRACT PASS' in cpu.output, cpu.output
     assert 'exited with code 0.' in cpu.output
@@ -204,7 +204,7 @@ def run():
     assert cpu.exit_screen.count(3) == 450 and cpu.exit_screen.count(0) == 110374
     print(f'PASS contract: wrapper/raw validation, no busy writes, 5 keyboard callbacks, {cpu.busy_ticks} busy ticks')
 
-    cpu = GraphicsCPU(ROOT / 'tests/graphics-syscall/build/contract.bin', inject=True, stuck=True)
+    cpu = GraphicsCPU(ROOT / 'build/.work/tests/graphics-syscall/contract.bin', inject=True, stuck=True)
     cpu.until(lambda: cpu.halted)
     assert 'Graphics timeout (10 s).' in cpu.output and 'exited with code 1.' in cpu.output
     assert len(cpu.exit_commands) == 1 and len(cpu.exit_writes) == 9

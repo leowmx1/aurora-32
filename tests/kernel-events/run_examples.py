@@ -7,7 +7,7 @@ import sys
 from collections import deque, defaultdict
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-KERNEL_DIR = pathlib.Path(os.environ.get('AURORA_TEST_KERNEL_DIR', ROOT / 'kernel/build'))
+KERNEL_DIR = pathlib.Path(os.environ.get('AURORA_TEST_KERNEL_DIR', ROOT / 'build/kernel'))
 from run_system import SystemCPU
 from run_target import signed, MASK
 

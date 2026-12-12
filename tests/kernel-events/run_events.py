@@ -75,7 +75,7 @@ class CheckedCPU(DemoCPU):
 
 
 def contract(period):
-    cpu = CheckedCPU(ROOT / 'tests/kernel-events/build/event_contract.bin')
+    cpu = CheckedCPU(ROOT / 'build/.work/tests/kernel-events/event_contract.bin')
     cpu.tick_period = cpu.next_tick = period
     cpu.until(lambda: 'P0 ready\n' in cpu.output)
     # A keyboard burst while delivery is deferred: 63 admitted, 7 lost.

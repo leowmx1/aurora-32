@@ -22,7 +22,7 @@ SUM 必须来自 UROM 实际读回，流水线最后一字累加完成后才允�
 
 ## 装载与保护范围
 
-- Storage B 段可以保留现有 `storage/build/storage.hex`，本测试**没有任何 Storage 写入**。
+- Storage B 段可以保留现有 `build/storage/storage.hex`，本测试**没有任何 Storage 写入**。
   已有程序/文本文件不需要改动。建议保留有非零和不同内容的镜像，增加数据总线覆盖。
 - UROM 至少需要 16,384 字 RAM。本测试改写的最高内部地址为 12,287（含哨兵）；
   不执行其中的数据，测试后重新加载正式 kernel.hex 并复位才能恢复系统。
@@ -54,7 +54,7 @@ busy 持续 30 秒或累计一百万次轮询则报超时并停止提交任务�
 编译：
 
 ```powershell
-.\build-tools\compile.ps1 tests/dma/dma_test.c tests/dma/build/dma_test.hex -Mode kernel
+.\build-tools\compile.ps1 tests/dma/dma_test.c build/.work/tests/dma/dma_test.hex -Mode kernel
 python tests/dma/run_dma.py
 ```
 

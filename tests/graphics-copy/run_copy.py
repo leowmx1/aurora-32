@@ -6,7 +6,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tests/kernel-events'))
 from run_examples import DemoCPU
 
-BIN = ROOT / 'tests/graphics-copy/build/copy_test.bin'
+BIN = ROOT / 'build/.work/tests/graphics-copy/copy_test.bin'
 BASE, SCALE, MODE, STAT = 0x09000000, 0x09700000, 0x09800000, 0x09900000
 W, H = 480, 240
 HEADER = ('Graphics COPY test: ROM only, 480x240, scale=1.\n'

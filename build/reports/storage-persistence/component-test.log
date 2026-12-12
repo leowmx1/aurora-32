@@ -1,0 +1,26 @@
+VPI STORAGE PASS phase=1
+hdl/tests/storage_backing_tb.v:27: $finish called at 0 (1ps)
+HDL Storage: created saved disk from seed image.
+
+HDL Storage: restored saved disk.
+HDL Storage: seed image differs; keeping saved files. Use -VolatileStorage to try the rebuilt image.
+SHARED STORAGE PASS
+
+HDL Storage: restored saved disk.
+HDL Storage: seed image differs; keeping saved files. Use -VolatileStorage to try the rebuilt image.
+SHARED STORAGE PASS
+
+VPI STORAGE PASS phase=2
+hdl/tests/storage_backing_tb.v:27: $finish called at 0 (1ps)
+HDL Storage: restored saved disk.
+
+Aurora Opus VPI ERROR: HDL Storage: refusing to persist an X/Z write
+HDL Storage: restored saved disk.
+
+VPI STORAGE PASS phase=2
+hdl/tests/storage_backing_tb.v:27: $finish called at 0 (1ps)
+HDL Storage: restored saved disk.
+
+HDL Storage: invalid or incomplete saved disk header; original file retained
+
+STORAGE BACKING PASS: cross-host format, explicit zero, last address, volatile RAM, seed unchanged, invalid-header and X/Z refusal.

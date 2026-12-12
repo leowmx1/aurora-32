@@ -61,7 +61,7 @@ command(d,'run -d echo diagnostic','exited with code 0.',quiet=False)
 assert 'context check failed' not in c.output+d.output
 print('PASS user-mode commands: arguments, quiet/debug launch, preempted file management, protected registry, interactive callbacks and persistence.',flush=True)
 
-raw=(ROOT/'tests/storage/build/capability_contract.bin').read_bytes()
+raw=(ROOT/'build/.work/tests/storage/capability_contract.bin').read_bytes()
 code=list(struct.unpack('<'+'I'*(len(raw)//4),raw))
 exe=[0x41455845,1,16,22+len(code),0x80000000,3,2,1,16,6,1,0,0,0,0,0,
      0x80000000,22,len(code),len(code),1,0]+code

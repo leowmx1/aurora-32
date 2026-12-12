@@ -15,9 +15,9 @@ def symbols(path,base=0):
     return sorted(rows)
 class Detailed(ProfileCPU):
     def __init__(self,hz):
-        self.hz=hz;self.capture=False;self.armed=False;self.trace=[];self.functions=collections.Counter();self.opcodes=collections.Counter();self.calls=collections.Counter();self.irq_counts=collections.Counter();self.markers=[];self.t0=0;self.echo_at=None;self.user_symbols=[];self.user_maps={};self.k_symbols=symbols(ROOT/'kernel/build/kernel.o');super().__init__()
+        self.hz=hz;self.capture=False;self.armed=False;self.trace=[];self.functions=collections.Counter();self.opcodes=collections.Counter();self.calls=collections.Counter();self.irq_counts=collections.Counter();self.markers=[];self.t0=0;self.echo_at=None;self.user_symbols=[];self.user_maps={};self.k_symbols=symbols(ROOT/'build/kernel/kernel.o');super().__init__()
     def use(self,folder,name):
-        self.user_symbols=symbols(ROOT/f'user-programs/programs/{folder}/build/{name}.o',0x80000000)
+        self.user_symbols=symbols(ROOT/f'build/user/{folder}/{name}.o',0x80000000)
     def pc_name(self,pc):
         rows=self.k_symbols if pc<0x80000000 else self.user_maps.get(self.memory_bank,self.user_symbols)
         i=bisect.bisect_right(rows,(pc,'\uffff'))-1
@@ -59,12 +59,12 @@ def main():
         c=Detailed(90000);c.until(lambda:c.prompt_count==1)
         c.command_done('music-player /home/root/music/never-gonna-give-you-up.mid &')
         c.until(lambda:bool(c.midi_active),limit=2000000)
-        c.user_maps[0]=symbols(ROOT/'user-programs/programs/music-player/build/music-player.o',0x80000000)
-        c.user_maps[65536]=symbols(ROOT/'user-programs/programs/maze-screen/build/maze-screen.o',0x80000000)
+        c.user_maps[0]=symbols(ROOT/'build/user/music-player/music-player.o',0x80000000)
+        c.user_maps[65536]=symbols(ROOT/'build/user/maze-screen/maze-screen.o',0x80000000)
         c.pending.extend('maze');c.until(lambda:c.output.endswith('maze'));c.start();c.pending.append('\r')
         c.until(lambda:c.calls['15']>0,limit=3000000)
         result=c.result();Path(a.output).write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8');print(result['instructions']);return
-    report={'model':'real BIN; 8 clocks/instruction assumption; ideal graphics 120 instructions/job','kernel_sha256':hashlib.sha256((ROOT/'kernel/build/kernel.bin').read_bytes()).hexdigest(),'echo':{}}
+    report={'model':'real BIN; 8 clocks/instruction assumption; ideal graphics 120 instructions/job','kernel_sha256':hashlib.sha256((ROOT/'build/kernel/kernel.bin').read_bytes()).hexdigest(),'echo':{}}
     for hz in (60000,90000,120000):
         c=Detailed(hz);c.until(lambda:c.prompt_count==1);c.use('calculator','calculator');c.run_program('calculator','>> ')
         records=[]

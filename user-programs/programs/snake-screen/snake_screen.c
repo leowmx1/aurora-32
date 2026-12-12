@@ -118,7 +118,7 @@ AURORA_USER_PROGRAM;
 
 #define STEP_MIN_MS 10u
 #define STEP_MAX_MS 150u
-#define STEP_DEFAULT_MS 20u
+#define STEP_DEFAULT_MS 60u
 #define STEP_CHANGE_MS 10u
 static snake_game game;
 static aurora_io_buffer screen;
@@ -449,7 +449,7 @@ __attribute__((noreturn)) void _start(void) {
   if (system.io.PutString("Screen Snake\n"
                           "SPACE start / pause   WASD move\n"
                           "P pause / resume     M music + sound on/off\n"
-                          "+/- speed (10..150 ms, default 20)\n"
+                          "+/- speed (10..150 ms, default 60)\n"
                           "Q quit   S=score   T=ms/step\n") != AURORA_OK)
     system.Exit(1);
   initialize_screen();

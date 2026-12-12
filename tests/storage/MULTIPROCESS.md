@@ -19,7 +19,7 @@ compiler compiles itself in the background and checks byte-identical stages.
 Build the production kernel and storage first, then:
 
 ```powershell
-./build-tools/compile.ps1 tests/storage/multiprocess_contract.c tests/storage/build/multiprocess_contract.hex -Mode user -ExtraArguments '-DAURORA_SYSCALL_ENTRY_ADDRESS=2'
+./build-tools/compile.ps1 tests/storage/multiprocess_contract.c build/.work/tests/storage/multiprocess_contract.hex -Mode user -ExtraArguments '-DAURORA_SYSCALL_ENTRY_ADDRESS=2'
 pypy3 tests/storage/run_multiprocess.py
 pypy3 tests/storage/run_remote.py
 ```

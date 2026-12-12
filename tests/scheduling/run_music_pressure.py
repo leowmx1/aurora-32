@@ -1,7 +1,7 @@
 """AM32 solo precision vs competing foreground CPU; real BINs, not Digital."""
 import struct
 from run_tick_profile import ProfileCPU,ROOT,file_record,image_words
-image=image_words();raw=(ROOT/'tests/storage/build/tick_contract.bin').read_bytes()
+image=image_words();raw=(ROOT/'build/.work/tests/storage/tick_contract.bin').read_bytes()
 code=list(struct.unpack('<'+'I'*(len(raw)//4),raw))
 exe=[0x41455845,1,16,22+len(code),0x80000000,3,2,1,16,6,1,0,0,0,0,0,0x80000000,22,len(code),len(code),1,0]+code
 a=file_record(image,'guess-number');image[a+1]=len(image);image[a+2]=image[a+37]=len(exe);image[a+3]=sum(exe)&0xffffffff

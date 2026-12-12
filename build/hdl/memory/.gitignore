@@ -1,0 +1,4 @@
+# Only images referenced by the current model are distributed.
+*.hex
+!snapshot-55c65a5b8b7835cb2774d7c0223d7305c2cc1b6c6a13db0ec58ae0822e879ba9.hex
+!snapshot-544427b06ae86d8a745a168073c6d3a47a62196a4a912b4a852e6f2602713ba3.hex

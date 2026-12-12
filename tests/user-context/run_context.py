@@ -10,7 +10,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 HERE = pathlib.Path(__file__).resolve().parent
-BUILD = HERE / 'build'
+BUILD = ROOT / 'build/.work/tests/user-context'
 BIN = BUILD / 'contract.bin'
 sys.path.insert(0, str(ROOT / 'tests/kernel-events'))
 from run_system import SystemCPU
@@ -114,7 +114,7 @@ def smoke():
 def pushu_contract():
     # Lock the model to the saved microcode, not the historical temporary-mode
     # interpretation. Selecting USP does not select banked user addressing.
-    project=json.loads((ROOT/'micro-code/kernel/micro_code.mcproj').read_text(encoding='utf-8-sig'))
+    project=json.loads((ROOT/'circuit/micro-code/kernel/micro_code.mcproj').read_text(encoding='utf-8-sig'))
     raw=zlib.decompress(base64.b64decode(project['microcode']['data']))
     rules={r['name']:r['lsb'] for r in project['preferences']['rules']}
     for opcode in (0x60,0x61):

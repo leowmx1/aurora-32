@@ -1,0 +1,39 @@
+{
+  "files": 9010,
+  "oversize_files": [],
+  "excluded_paths_present": [],
+  "largest_files": [
+    [
+      "build-tools/bin/clang.exe",
+      82511360
+    ],
+    [
+      "build-tools/host-packages/ffmpeg.exe.zip",
+      82082027
+    ],
+    [
+      "build-tools/host-packages/ffprobe.exe.zip",
+      81977176
+    ],
+    [
+      "build-tools/host/llvm/bin/lld-link.exe",
+      71456768
+    ],
+    [
+      "build-tools/host-packages/jdk-modules.zip",
+      46931208
+    ],
+    [
+      "build-tools/host/jdk/lib/src.zip",
+      44951203
+    ],
+    [
+      "build-tools/host/windows-sdk/Lib/ucrt/x64/libucrtd.lib",
+      44189856
+    ],
+    [
+      "build-tools/host/windows-sdk/Lib/ucrt/x64/libucrt.lib",
+      43342854
+    ]
+  ]
+}

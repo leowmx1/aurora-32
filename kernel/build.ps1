@@ -1,4 +1,4 @@
-param([string]$OutputDirectory = (Join-Path $PSScriptRoot 'build'), [switch]$DirectBoot)
+param([string]$OutputDirectory = (Join-Path $PSScriptRoot '../build/kernel'), [switch]$DirectBoot)
 $ErrorActionPreference = 'Stop'
 & (Join-Path $PSScriptRoot '..\build-tools\compile.ps1') `
   -SourceFile (Join-Path $PSScriptRoot 'kernel.c') `

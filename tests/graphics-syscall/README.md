@@ -3,16 +3,16 @@
 Run from repository root:
 
 ```powershell
-.\kernel\build.ps1 -DirectBoot -OutputDirectory .\tests\storage\build\direct-kernel
-$env:AURORA_TEST_KERNEL_DIR=(Resolve-Path .\tests\storage\build\direct-kernel).Path
-.\build-tools\compile.ps1 tests/graphics-syscall/render_fixture.c tests/graphics-syscall/build/render_fixture.hex -Mode user -ExtraArguments '-DAURORA_SYSCALL_ENTRY_ADDRESS=2'
-.\build-tools\compile.ps1 tests/graphics-syscall/contract.c tests/graphics-syscall/build/contract.hex -Mode user -ExtraArguments '-DAURORA_SYSCALL_ENTRY_ADDRESS=2'
+.\kernel\build.ps1 -DirectBoot -OutputDirectory .\tests\build\storage\direct-kernel
+$env:AURORA_TEST_KERNEL_DIR=(Resolve-Path .\tests\build\storage\direct-kernel).Path
+.\build-tools\compile.ps1 tests/graphics-syscall/render_fixture.c build/.work/tests/graphics-syscall/render_fixture.hex -Mode user -ExtraArguments '-DAURORA_SYSCALL_ENTRY_ADDRESS=2'
+.\build-tools\compile.ps1 tests/graphics-syscall/contract.c build/.work/tests/graphics-syscall/contract.hex -Mode user -ExtraArguments '-DAURORA_SYSCALL_ENTRY_ADDRESS=2'
 python .\tests\graphics-syscall\run_graphics.py
-.\build-tools\compile.ps1 tests/graphics-syscall/bitmap_contract.c tests/graphics-syscall/build/bitmap_contract.hex -Mode user -ExtraArguments '-DAURORA_SYSCALL_ENTRY_ADDRESS=2'
+.\build-tools\compile.ps1 tests/graphics-syscall/bitmap_contract.c build/.work/tests/graphics-syscall/bitmap_contract.hex -Mode user -ExtraArguments '-DAURORA_SYSCALL_ENTRY_ADDRESS=2'
 python .\tests\graphics-syscall\run_bitmap_syscall.py
-.\build-tools\compile.ps1 tests/graphics-syscall/image_contract.c tests/graphics-syscall/build/image_contract.hex -Mode user -ExtraArguments '-DAURORA_SYSCALL_ENTRY_ADDRESS=2'
+.\build-tools\compile.ps1 tests/graphics-syscall/image_contract.c build/.work/tests/graphics-syscall/image_contract.hex -Mode user -ExtraArguments '-DAURORA_SYSCALL_ENTRY_ADDRESS=2'
 python .\tests\graphics-syscall\run_image_syscall.py
-.\build-tools\compile.ps1 tests/graphics-syscall/scale_contract.c tests/graphics-syscall/build/scale_contract.hex -Mode user -ExtraArguments '-DAURORA_SYSCALL_ENTRY_ADDRESS=2'
+.\build-tools\compile.ps1 tests/graphics-syscall/scale_contract.c build/.work/tests/graphics-syscall/scale_contract.hex -Mode user -ExtraArguments '-DAURORA_SYSCALL_ENTRY_ADDRESS=2'
 python .\tests\graphics-syscall\run_scale_syscall.py
 ```
 

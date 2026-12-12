@@ -9,7 +9,7 @@
 .\build-tools\build.ps1
 ```
 
-ROM 加载 `kernel/build/kernel.hex`，B 段加载 `storage/build/storage.hex`，
+ROM 加载 `build/kernel/kernel.hex`，B 段加载 `build/storage/storage.hex`，
 启动后执行 `run editor`，或对可信镜像执行 `quickrun editor`。
 单独重建可用 `.\user-programs\build.ps1 -Program editor`，之后重新打包存储。
 

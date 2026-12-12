@@ -1,0 +1,15 @@
+{
+  "platform": "Windows x64",
+  "CPU": "x86-64 baseline (no march=native)",
+  "files": {
+    "aurora-sim.exe": "3edb1c9d2b31a9eb9f309d3c77c55825728b209aa6f9ce9b6418df64cce700b3",
+    "aurora-native.sv": "bf708b994a295e334285c7d591615f1c76d6ffc6b7f9e366710faac40cbf3220",
+    "aurora.v": "c86a7dc53d6f41e2f0772ff6762c916f0d73cd8c03810b628e0a99794d254a7b",
+    "aurora.vvp": "1bc8faebf04a510d685414a35642b9d94c85b2957dc688cafd5d6e4a45595ca7",
+    "aurora_opus.vpi": "542ee7fbff197c46eafdf0e001fb5f29e48b9e70ed075c19e9169062dcf50cc2",
+    "aurora-opus-hdl.jar": "495070098532e2edfeed7b38e8a16c354e756270d49a82db6d112f2ad837bc6f",
+    "Digital-tristate.jar": "cae22885f7beda1d1642d861f7f3dac87e52af00a992685e8b944b01d17b4810",
+    "memory/snapshot-55c65a5b8b7835cb2774d7c0223d7305c2cc1b6c6a13db0ec58ae0822e879ba9.hex": "55c65a5b8b7835cb2774d7c0223d7305c2cc1b6c6a13db0ec58ae0822e879ba9",
+    "memory/snapshot-544427b06ae86d8a745a168073c6d3a47a62196a4a912b4a852e6f2602713ba3.hex": "544427b06ae86d8a745a168073c6d3a47a62196a4a912b4a852e6f2602713ba3"
+  }
+}

@@ -1,0 +1,115 @@
+HDL Telnet: /127.0.0.1:8084
+[0 ms] Initializing RAM.
+[618 ms] Kernel stack initialized.
+[956 ms] Kernel initialization complete.
+
+CPU 1 PC=00000000 IR=00 STATE=1 KSP=00000000
+CPU 2 PC=00000001 IR=00 STATE=2 KSP=00000000
+CPU 3 PC=00000001 IR=30 STATE=3 KSP=00000000
+CPU 4 PC=00000001 IR=30 STATE=4 KSP=00000000
+CPU 5 PC=00000002 IR=30 STATE=5 KSP=00000000
+CPU 6 PC=00000004 IR=30 STATE=0 KSP=00000000
+CPU 7 PC=00000004 IR=30 STATE=1 KSP=00000000
+CPU 8 PC=00000005 IR=30 STATE=2 KSP=00000000
+CPU 9 PC=00000005 IR=15 STATE=3 KSP=00000000
+CPU 10 PC=00000006 IR=15 STATE=4 KSP=00000000
+CPU 11 PC=00000006 IR=15 STATE=5 KSP=00000000
+CPU 12 PC=00000006 IR=15 STATE=0 KSP=00000000
+CPU 13 PC=00000006 IR=15 STATE=1 KSP=00000000
+CPU 14 PC=00000007 IR=15 STATE=2 KSP=00000000
+CPU 15 PC=00000007 IR=42 STATE=3 KSP=00000000
+CPU 16 PC=00000007 IR=42 STATE=0 KSP=02000000
+CPU 17 PC=00000007 IR=42 STATE=1 KSP=02000000
+CPU 18 PC=00000008 IR=42 STATE=2 KSP=02000000
+CPU 19 PC=00000008 IR=48 STATE=3 KSP=02000000
+CPU 20 PC=00000008 IR=48 STATE=0 KSP=02000000
+CPU 21 PC=00000008 IR=48 STATE=1 KSP=02000000
+CPU 22 PC=00000009 IR=48 STATE=2 KSP=02000000
+CPU 23 PC=00000009 IR=3b STATE=3 KSP=02000000
+CPU 24 PC=00000009 IR=3b STATE=0 KSP=02000000
+[2145 ms] System self-test passed.
+Aurora-32 System Console
+BIOS startup: 3119 ms since reset.
+root@aurora:~ > 
+music-player /home/root/music/night-crusing.opus
+Playing Opus.
+music > 
+background
+root@aurora:~ > 
+����ps
+SLOT BASE(words) CONSOLE ROLE STATE    NAME
+0    -    local   sys  running  SYSTEM
+1    0    local   bg   sleeping music-player
+2    65536    remote  fg   running  ps
+root@aurora-remote:~ >
+maze
+Quit.
+Steps: 0  Time: 0s
+root@aurora:~ > 
+ ps
+SLOT BASE(words) CONSOLE ROLE STATE    NAME
+0    -    local   sys  running  SYSTEM
+1    0    local   bg   running  music-player
+2    65536    remote  fg   running  ps
+root@aurora-remote:~ >
+gomoku
+Player 1 wins!
+root@aurora:~ > 
+tetris
+Screen Tetris - 10 x 20, 11-pixel cells
+SPACE start / rotate   A/D move
+W hard drop   S soft drop   P pause   Q quit
+S=score  L=lines  N=next  P=waiting/paused
+
+tetris
+Screen Tetris - 10 x 20, 11-pixel cells
+SPACE start / rotate   A/D move
+W hard drop   S soft drop   P pause   Q quit
+S=score  L=lines  N=next  P=waiting/paused
+Tetris quit. Score: 36  Lines: 0
+root@aurora:~ > 
+snake
+Screen Snake
+SPACE start / pause   WASD move
+P pause / resume     M music + sound on/off
++/- speed (10..150 ms, default 60)
+Q quit   S=score   T=ms/ste
+snake
+Screen Snake
+SPACE start / pause   WASD move
+P pause / resume     M music + sound on/off
++/- speed (10..150 ms, default 60)
+Q quit   S=score   T=ms/step
+SCREEN SNAKE  Score:0  60 ms/step
+Quit.
+root@aurora:~ > 
+ ps
+SLOT BASE(words) CONSOLE ROLE STATE    NAME
+0    -    local   sys  running  SYSTEM
+1    0    local   bg   sleeping music-player
+2    65536    remote  fg   running  ps
+root@aurora-remote:~ > 
+kill 1
+Process terminated.
+root@aurora-remote:~ >
+music-player /home/root/music/x-cool.mid
+Preparing [          ]   0%Preparing [=         ]  10%Preparing [==        ]  20%Preparing [===       ]  30%Preparing [====      ]  40%Preparing [=====     ]  50%Preparing [======    ]  60%Preparing [=======   ]  70%Preparing [========  ]  80%Preparing [========= ]  90%Preparing [==========] 100%
+music > 
+status
+Playing; 5024 events; 101546 ms
+Speed: 100%
+music > 
+q
+root@aurora:~ > 
+calculator 8*(3+2)
+Result: 40
+root@aurora:~ > 
+setting set /console/local/color f39a
+Saved.
+root@aurora:~ > 
+ echo REMOTE_WHILE_SCREEN
+REMOTE_WHILE_SCREEN
+root@aurora-remote:~ > 
+Aurora-32 System Console
+root@aurora:~ > 
+WORKLOADS PASS: Opus + graphics + remote, Gomoku win, Tetris, Snake, MIDI, calculator, settings, screen console, halt

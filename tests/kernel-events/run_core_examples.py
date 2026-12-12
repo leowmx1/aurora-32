@@ -3,7 +3,7 @@ from run_examples import DemoCPU, ROOT
 
 
 def calculator(name):
-    cpu = DemoCPU(name, ROOT / f'user-programs/programs/calculator/build/{name}.bin')
+    cpu = DemoCPU(name, ROOT / f'build/user/calculator/{name}.bin')
     cpu.until(lambda: cpu.output.endswith('>> '))
     for text, result in [('8*3+2', 26), ('-8*(2+3-(-3-1+5))', -32)]:
         cpu.command(text, f'Result: {result}\n')
@@ -15,7 +15,7 @@ def calculator(name):
 
 
 def guess_number():
-    cpu = DemoCPU('guess', ROOT / 'user-programs/programs/guess-number/build/guess-number.bin')
+    cpu = DemoCPU('guess', ROOT / 'build/user/guess-number/guess-number.bin')
     cpu.until(lambda: cpu.output.endswith('Lower bound > '))
     cpu.command('-3', 'Upper bound > ')
     cpu.command('-3', 'Guess > ')

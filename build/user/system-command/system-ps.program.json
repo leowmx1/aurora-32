@@ -1,0 +1,13 @@
+{
+  "Format": "AuroraExecutableSource",
+  "Version": 1,
+  "ABI": 3,
+  "SyscallGateway": 2,
+  "Startup": "compiler-init",
+  "MemoryLayout": 2,
+  "UserDataWords": 446,
+  "UserStackWords": 65536,
+  "UserMemoryWords": 65536,
+  "Words": 2417,
+  "HexSHA256": "E71860DB2554469691E5FB9AC87FCA732AB5969D56B010CE5DC44589E2818CFD"
+}

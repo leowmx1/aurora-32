@@ -1,0 +1,31 @@
+{
+  "platform": "Windows x64",
+  "relocation": "Unicode and spaces; unrelated working directory; Windows-only PATH",
+  "tests": [
+    "whole-system",
+    "storage-restart",
+    "native-launcher",
+    "icarus-launcher",
+    "compile-user",
+    "build-hdl-exporter",
+    "build-java-audio",
+    "build-vpi",
+    "opus-pcm",
+    "digital-launcher",
+    "font-graphics-scale",
+    "font-graphics-syscall",
+    "font-screen-console",
+    "apps-audio-graphics",
+    "different-drive",
+    "missing-local-image-rejected",
+    "apps-audio-graphics-requested-1mhz",
+    "git-index-size-and-exclusion-audit",
+    "cold-offline-bootstrap",
+    "cold-checkout-runtime-hashes",
+    "cold-checkout-whole-system"
+  ],
+  "executable_sha256": "3edb1c9d2b31a9eb9f309d3c77c55825728b209aa6f9ce9b6418df64cce700b3",
+  "published_executable_sha256": "3edb1c9d2b31a9eb9f309d3c77c55825728b209aa6f9ce9b6418df64cce700b3",
+  "cleanup": "Old image/cache deletion rejected by automatic approval: blocked by policy. Formal files overwritten; old unreferenced files and relocation test copy retained.",
+  "cold_bootstrap_seconds": 33.89
+}

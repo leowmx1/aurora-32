@@ -1,5 +1,5 @@
 param(
-  [string]$KernelObject = (Join-Path $PSScriptRoot '..\kernel\build\kernel.o'),
+  [string]$KernelObject = (Join-Path $PSScriptRoot '..\build\kernel\kernel.o'),
   [ValidateSet('all', 'calculator', 'gomoku-screen', 'guess-number', 'snake-screen', 'maze-screen', 'editor', 'tetris', 'compiler', 'process-demo', 'music-player', 'system-commands')]
   [string]$Program = 'all'
 )
@@ -38,7 +38,7 @@ foreach ($item in $programs) {
   $directory = Join-Path $PSScriptRoot ("programs\" + $item.Directory)
   $extra = @('-I', (Join-Path $PSScriptRoot 'include'), $entryDefine) + $item.Extra
   & (Join-Path $tools 'compile.ps1') -SourceFile (Join-Path $directory $item.Source) `
-    -HexFile (Join-Path $directory ("build\" + $item.Name + '.hex')) `
+    -HexFile (Join-Path $PSScriptRoot ("..\build\user\" + $item.Directory + '\' + $item.Name + '.hex')) `
     -Mode user -ExtraArguments $extra
 }
 Write-Output ('System-call ROM word address: 0x{0:X8}' -f $entryWord)

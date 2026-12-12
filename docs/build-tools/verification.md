@@ -154,9 +154,9 @@
   交互，耗时加载和音乐准备显示进度。SDK 两份头文件一致，工具清单 326 项
   SHA256 已刷新。测试运行理想 ISA/设备模型，不代表 Digital 电路时序实测。
 - ROM 内核 84958 字，storage 镜像 235761 字、65 项。配套加载两个产物：
-  `kernel/build/kernel.hex` SHA256
+  `build/kernel/kernel.hex` SHA256
   `7F7CF95E8A5DDC58BEBC9C365BF207C1146872EAF2BCCBD19A66C61C12ACF559`；
-  `storage/build/storage.hex` SHA256
+  `build/storage/storage.hex` SHA256
   `0CF1AB31CAD32CC330E85BC45C3198E67125DFD896C034733A6564725C4FAC15`。
 - 尚未证明真实电路可在 5 秒内启动；当前优化不能作为该目标已经达成的证据。
 - 最终 `tests/run-regression.ps1 -SkipBuild` 全部通过：命令/能力、文件系统与
@@ -185,7 +185,7 @@
   行/字边界、快照、非法指针/坐标/整数溢出仍被拒绝。
 - `run_screen.py` 综合回归及 `run_scroll.py` 三种字号通过：整帧像素正确，
   普通回显仍只更新两格，硬件滚动仍为保存/恢复/清底行加两行修补。
-- 仅需重载 `kernel/build/kernel.hex`，用户库、用户 HEX 和 storage 不需更新。
+- 仅需重载 `build/kernel/kernel.hex`，用户库、用户 HEX 和 storage 不需更新。
   SHA256：`C6515F6029D8E3010306EF048E62C23E89D5E35248DAB55E35F529EA48EB83B3`。
 - 测试模型新增独立的两页存储、物理坐标与 B 翻页记录；执行真实 BIN，但不模拟
   Digital 电气时序。此功能是终端/游戏页切换，不是游戏逐帧双缓冲或交替滚屏。
@@ -219,7 +219,7 @@
 
 ## 2026-11-14：区域搬运滚屏与 ROM 测试乱码修复
 
-- 独立 `tests/graphics-copy/build/copy_test.hex`：mode 3/4 固定 scale=1，检查非整齐宽高、
+- 独立 `build/.work/tests/graphics-copy/copy_test.hex`：mode 3/4 固定 scale=1，检查非整齐宽高、
   保存后擦除、重复恢复、480 像素整行、重叠恢复、1×1 边界及快照替换。
   五种模型场景通过：立即完成、延迟完成/计时回绕、保存卡忙、恢复卡忙、启动时已忙。
 - 修复乱码的构建层原因：`compile.ps1` 增加 `-fno-jump-tables`，禁止通用优化器生成
@@ -283,7 +283,7 @@
   大小与 SHA256 校验通过。当前任务不需要改变用户 ABI 或重新编译用户程序。
 - ROM HEX SHA256：`1D2C2019B4428A01B486086A139B464E90C42D1E4699F4F6E37CBA3EC20C76D6`。
   Storage HEX SHA256：`5589006E2C1CBDA51AA07F69A3D982B679C03A4F2355E7D8DB4C593085179625`。
-- 修改前生成镜像保存在 `storage/build/pre-screen-console-20261113/`；这不是模拟器内
+- 修改前生成镜像保存在 `build/storage/pre-screen-console-20261113/`；这不是模拟器内
   EEPROM 的备份。重新加载 storage 前，仍需自行导出在模拟器中编辑过的文件。
 - 本轮为上述专项回归，不声称完整回归套件或 Digital 电气时序已验证。
 
@@ -394,7 +394,7 @@
 - 仅重建 compiler 和 storage，内核保持不变。storage 为 142,734 字、19 项，SHA256：
   `15435AC2E32428F921068B2E1323A1C9D06E9C88B61C64881729AA3929250D3F`。
 - 上述计数来自执行真实 BIN 的理想 ISA/设备模型，不是 Digital 实测耗时。
-  下方自举记录是本次优化前的历史产物，当前结果见 `tests/compiler/build/selfhost.json`。
+  下方自举记录是本次优化前的历史产物，当前结果见 `build/.work/tests/compiler/selfhost.json`。
 
 ## 2026-11-03：Tiny C 原生自举、Editor 与源码镜像
 

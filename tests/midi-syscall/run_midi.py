@@ -13,7 +13,7 @@ class MidiCPU(MidiDevice, CheckedCPU):
 
 
 def run(fault=None):
-    cpu = MidiCPU(ROOT / 'tests/midi-syscall/build/contract.bin')
+    cpu = MidiCPU(ROOT / 'build/.work/tests/midi-syscall/contract.bin')
     cpu.until(lambda: 'MIDI CALLBACK READY\n' in cpu.output)
     expected = [(0,256), (0,255), (0,0), (127,129), (127,0), (127,256),
                 (60,228), (60,0), (60,229), (64,208), (60,0), (64,0)]

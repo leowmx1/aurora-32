@@ -10,7 +10,7 @@ from device import MidiDevice
 
 
 def image_words():
-    lines = (ROOT / 'storage/build/storage.hex').read_text().splitlines()
+    lines = (ROOT / 'build/storage/storage.hex').read_text().splitlines()
     assert lines[0] == 'v2.0 raw'
     return [int(s, 16) for s in ' '.join(lines[1:]).split()]
 
@@ -26,7 +26,7 @@ def file_record(image, name='calculator'):
 
 class StorageCPU(MidiDevice, GraphicsCPU):
     def __init__(self, image=None, writable=True):
-        super().__init__(ROOT / 'user-programs/programs/calculator/build/calculator.bin', duration=120)
+        super().__init__(ROOT / 'build/user/calculator/calculator.bin', duration=120)
         self.image = image_words() if image is None else image
         self.rom = []  # UROM initially empty: must be loaded by real kernel code.
         self.extra_rom={}

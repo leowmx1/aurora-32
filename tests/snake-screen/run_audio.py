@@ -5,7 +5,7 @@ from run_snake_screen import ROOT, MidiDevice, CheckedCPU
 class AudioCPU(MidiDevice, CheckedCPU):
     def __init__(self, offset=0):
         self.offset = offset
-        super().__init__(ROOT / 'tests/snake-screen/build/audio_contract.bin')
+        super().__init__(ROOT / 'build/.work/tests/snake-screen/audio_contract.bin')
 
     def read(self, address):
         if address == 0x08000000:

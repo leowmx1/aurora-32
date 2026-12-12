@@ -23,7 +23,7 @@ def expected_screen():
 
 
 def run():
-    binary = ROOT/'tests/graphics-syscall/build/bitmap_contract.bin'
+    binary = ROOT/'build/.work/tests/graphics-syscall/bitmap_contract.bin'
     for duration, inject in ((0,False),(80000,True)):
         cpu = GraphicsCPU(binary, duration=duration, inject=inject)
         cpu.until(lambda: cpu.halted)

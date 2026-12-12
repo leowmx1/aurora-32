@@ -63,7 +63,7 @@ def main():
     original = (ROOT/'user-programs/programs/compiler/compiler.c').read_text()
     assert ''.join(map(chr, payload(c.image, 'compiler.c'))) == original
     first = compile_file(c, 'compiler', 'src/compiler.c', 'compiler2')
-    build = ROOT/'tests/compiler/build'
+    build = ROOT/'build/.work/tests/compiler'
     build.mkdir(exist_ok=True)
     (build/'stage2.bin').write_bytes(struct.pack('<'+'I'*(len(first)-22), *first[22:]))
     second = compile_file(c, 'compiler2', 'src/compiler.c', 'compiler3')
@@ -74,7 +74,7 @@ def main():
     assert first == second, 'Stage 2 and 3 differ'
     # Both complete AEXE and raw code must be equal, not merely checksums.
     raw = struct.pack('<'+'I'*(len(first)-22), *first[22:])
-    build = ROOT/'tests/compiler/build'
+    build = ROOT/'build/.work/tests/compiler'
     build.mkdir(exist_ok=True)
     (build/'selfhost.bin').write_bytes(raw)
     report = dict(words=len(first)-22, sha256=hashlib.sha256(raw).hexdigest(),

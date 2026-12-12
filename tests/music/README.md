@@ -9,11 +9,11 @@ python tests/music/run_song.py
 python tests/music/run_playback_edges.py
 python tests/music/run_busy.py
 python tests/music/run_library.py
-& ./build-tools/compile.ps1 tests/music/prepare_contract.c tests/music/build/prepare_contract.hex -Mode user -ExtraArguments '-DAURORA_SYSCALL_ENTRY_ADDRESS=2'
+& ./build-tools/compile.ps1 tests/music/prepare_contract.c build/.work/tests/music/prepare_contract.hex -Mode user -ExtraArguments '-DAURORA_SYSCALL_ENTRY_ADDRESS=2'
 python tests/music/run_prepare.py
-& ./build-tools/compile.ps1 tests/music/channels_contract.c tests/music/build/channels_contract.hex -Mode user -ExtraArguments '-DAURORA_SYSCALL_ENTRY_ADDRESS=2'
+& ./build-tools/compile.ps1 tests/music/channels_contract.c build/.work/tests/music/channels_contract.hex -Mode user -ExtraArguments '-DAURORA_SYSCALL_ENTRY_ADDRESS=2'
 python tests/music/run_channels.py
-& ./build-tools/compile.ps1 tests/music/eight_contract.c tests/music/build/eight_contract.hex -Mode user -ExtraArguments '-DAURORA_SYSCALL_ENTRY_ADDRESS=2'
+& ./build-tools/compile.ps1 tests/music/eight_contract.c build/.work/tests/music/eight_contract.hex -Mode user -ExtraArguments '-DAURORA_SYSCALL_ENTRY_ADDRESS=2'
 python tests/music/run_eight.py
 ```
 

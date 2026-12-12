@@ -14,7 +14,7 @@ storage 为 `0x0B000000`–`0x0BFFFFFF`，2^24 个 32 位字（64 MiB）。
 这不是 EEPROM 延时编程驱动，没有 busy/ready 握手或写入重试。
 
 `.\build-tools\build.ps1` 重建内核、九个用户构建目标以及存储镜像。
-ROM 加载 `kernel/build/kernel.hex`，EEPROM 加载 `storage/build/storage.hex`。
+ROM 加载 `build/kernel/kernel.hex`，EEPROM 加载 `build/storage/storage.hex`。
 **第一次从旧版升级需要同时更新内核和存储镜像。** 不需要手动加载 UROM。
 当前内核超过 65,536 字，ROM 至少配置 131,072 字。机内自举编译器超过 16,384 字；
 完整支持代码上限需 UROM 至少 131,072 字。当前电路 ROM/UROM/URAM/UStack 均配置 24 位地址。
@@ -107,7 +107,7 @@ ID=槽索引+1，0 为虚拟根目录，根不占槽。挂载验证名字、同�
   "Version": 2,
   "DataOffsetWords": 8192,
   "Files": [
-    {"Name":"calculator","Hex":"../user-programs/programs/calculator/build/calculator.hex"},
+    {"Name":"calculator","Hex":"../build/user/calculator/calculator.hex"},
     {"Name":"docs/notes.txt","Type":"Text","Source":"texts/notes.txt","ReserveWords":2048}
   ]
 }

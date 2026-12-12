@@ -8,9 +8,9 @@ Digital 组件以宿主机的扬声器时钟播放。CPU 通过 MMIO 将存储�
 
 ## 加载和接线
 
-在 Digital 的设置中，将 `digital-opus/build/aurora-opus.jar` 选为 Java library。
+在 Digital 的设置中，将 `build/.work/opus/aurora-opus.jar` 选为 Java library。
 在组件库的 **Aurora-32** 分类中添加 **OpusComponent**。本项目提供的
-`aurora-32.dig` 仍由电路作者接线。
+`circuit/aurora-32.dig` 仍由电路作者接线。
 
 | 引脚 | 位宽 | 接线 |
 |---|---:|---|
@@ -42,7 +42,7 @@ FIFO 满时播放器进行可被键盘唤醒的 100ms 休眠后重试；成功�
 
 ## 测试
 
-用配套的 `kernel/build/kernel.hex` 和 `storage/build/storage.hex` 启动，
+用配套的 `build/kernel/kernel.hex` 和 `build/storage/storage.hex` 启动，
 将 CPU 时钟设置为 120 kHz，执行
 `music-player ~/music/night-crusing.opus` 或 `music-player ~/music/kamin.opus`。
 也可以直接输入曲目的路径。播放过程中可以输入 `status`、`stop` 和 `q`。
@@ -54,3 +54,9 @@ Opus 按录音原速播放。终端出现 `Opus complete: ... bytes, no underrun
 按 8 时钟/指令推算 120 kHz，并按各 Ogg 页的时间戳要求 FIFO 及时交付。
 Java smoke test 使用 Digital 的真实引脚类型、FFmpeg 和内存音频接收端，
 验证了三态读口及解码 PCM。扬声器与接线后时序另需实际验证。
+# Verilog 导出播放
+
+新增 Icarus VPI/JNI 播放适配，继续复用原 OpusDevice 解码与 FIFO 协议。
+构建、实际声音测试、适用范围见 [hdl/README.md](hdl/README.md)。
+它使用独立的 `aurora-opus-hdl.jar`，不需要替换正在运行的原插件。
+

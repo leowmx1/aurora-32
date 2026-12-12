@@ -7,7 +7,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tests/kernel-events'))
 from run_examples import DemoCPU
 
-BIN = ROOT / 'tests/dma/build/dma_test.bin'
+BIN = ROOT / 'build/.work/tests/dma/dma_test.bin'
 STORAGE, UROM, DMA = 0x0b000000, 0x80000000, 0x0c000000
 CASES = [(0, 0, 1), (1, 63, 2), (31, 255, 17),
          (251, 4093, 257), (4096, 8191, 4096)]

@@ -6,7 +6,7 @@
 
 ## 使用
 
-更新配套 `kernel/build/kernel.hex` 和 `storage/build/storage.hex`。镜像重新加载会覆盖
+更新配套 `build/kernel/kernel.hex` 和 `build/storage/storage.hex`。镜像重新加载会覆盖
 模拟 EEPROM 的运行时修改；请先导出保存。UROM、URAM、UStack 的物理内部地址均为 24 位，
 每进程使用一个 22 位银行。生成的函数入口以 `0x823fff00` 检查栈上限并预留尾部空间，
 不再使用旧的 `0x82ffff00`；越界在分配函数栈帧前报错退出。
@@ -76,7 +76,7 @@ Output > compiler3
 
 验收脚本 `tests/compiler/run_selfhost.py` 运行真实内核与用户 BIN，比较 compiler2/3 的完整
 AEXE 和代码字序列，并用生成的编译器再编译和执行数组示例。测试使用理想 ISA/设备模型，
-**不是 Digital 电路时序模拟**。生成产物和 SHA-256 报告在 `tests/compiler/build/`。
+**不是 Digital 电路时序模拟**。生成产物和 SHA-256 报告在 `build/.work/tests/compiler/`。
 
 ## 语言子集
 

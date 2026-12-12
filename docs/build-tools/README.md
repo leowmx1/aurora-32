@@ -4,6 +4,21 @@
 并包含头文件、运行 DLL 和 HEX 转换脚本。目的是在移动项目目录后直接重建内核
 与当前用户 C 示例，不需要原 `llvm-project` 的源码树、编译目录或环境变量。
 
+HDL 所需的主机工具也随项目放在 `build-tools/host/`：JDK、Python、FFmpeg、
+Icarus、Verilator、主机 Clang 和 SDK。启动 HDL 不需要重编译，双击 `hdl/run.cmd`；
+从其它目录调用脚本也可使用脚本的完整路径。现行脚本不依赖开发者的盘符或用户目录。
+详细依赖与搬迁测试见 [HDL 运行说明](../../hdl/NATIVE-TRIAL.md)。
+
+GitHub 限制单个文件的大小，因此 4 个较大的工具文件保存在 `host-packages/` 的离线
+ZIP 中，每包小于 100 MiB。`ensure-host-tools.ps1` 按清单校验 SHA-256 并恢复原路径；
+启动/构建脚本自动调用它，不依赖网络或 Git LFS。`-Verify` 可强制检查已恢复文件的哈希。
+
+字体生成测试使用随附 Python 的 Pillow（版本固定于
+`build-tools/host/python/requirements-aurora.txt`），默认字体从 `%WINDIR%/Fonts` 查找；
+支持 `--font` 的脚本也可显式指定字体。无需在全局 Python 安装包。
+Python 工具可直接用 `build-tools/host/python/python.exe` 调用，或先点加载
+`build-tools/host-env.ps1` 设置当前会话的项目工具 PATH。
+
 ## 工具清单
 
 音乐导入另提供标准库 Python 脚本 `build-tools/midi-to-am32.py`，将固定速度、
@@ -73,13 +88,13 @@ snake-screen、maze-screen、tetris、editor、compiler。calculator-trace、gra
 ```powershell
 .\kernel\build.ps1
 .\user-programs\build.ps1 -Program calculator
-.\user-programs\build.ps1 -KernelObject .\kernel\build\kernel.o -Program gomoku-screen
+.\user-programs\build.ps1 -KernelObject .\build\kernel\kernel.o -Program gomoku-screen
 ```
 
 单独编译一个符合入口约定的内核 C 文件：
 
 ```powershell
-.\build-tools\compile.ps1 .\kernel\kernel.c .\kernel\build\kernel.hex -Mode kernel
+.\build-tools\compile.ps1 .\kernel\kernel.c .\build\kernel\kernel.hex -Mode kernel
 ```
 
 新用户文件使用 build-tools/build-user.ps1，已有示例也可使用 user-programs/build.ps1 获取实际 INT 地址；不要把下面的诊断命令
@@ -101,13 +116,13 @@ snake-screen、maze-screen、tetris、editor、compiler。calculator-trace、gra
 不需要更改 `ValidateSet` 或现有示例清单，输出文件按源文件去掉 `.c` 的名称命名。
 
 默认每次先重建本项目内核，再从新 `kernel.o` 提取系统调用地址，随后调用公共
-`compile.ps1` 进行用户态构建与检查。内核产物仍在项目的 `kernel/build/`。
+`compile.ps1` 进行用户态构建与检查。内核产物仍在项目的 `build/kernel/`。
 运行时应加载这次生成的配套内核，不要继续搭配另一份旧 ROM。
 
 如果明确需要搭配现有内核对象，可以跳过内核重建：
 
 ```powershell
-.\build-tools\build-user.ps1 "C:\my-project\main.c" -KernelObject .\kernel\build\kernel.o
+.\build-tools\build-user.ps1 "C:\my-project\main.c" -KernelObject .\build\kernel\kernel.o
 ```
 
 源码仍需包含 `<aurora.h>`、`<aurora_system.h>`，声明 `AURORA_USER_PROGRAM;`，
@@ -145,12 +160,12 @@ resource dir 显式指定为本包的 `lib/clang/24`。用户模式另定义
 
 ```powershell
 .\build-tools\bin\clang.exe -target aurora -ffreestanding -O2 -S -emit-llvm `
-  -resource-dir .\build-tools\lib\clang\24 .\kernel\kernel.c -o .\kernel\build\kernel.ll
-.\build-tools\bin\opt.exe -passes=verify -disable-output .\kernel\build\kernel.ll
+  -resource-dir .\build-tools\lib\clang\24 .\kernel\kernel.c -o .\build\kernel\kernel.ll
+.\build-tools\bin\opt.exe -passes=verify -disable-output .\build\kernel\kernel.ll
 .\build-tools\bin\llc.exe -mtriple=aurora -verify-machineinstrs `
-  .\kernel\build\kernel.ll -o .\kernel\build\kernel-from-ir.s
-.\build-tools\bin\llvm-nm.exe -n .\kernel\build\kernel.o
-.\build-tools\bin\llvm-objdump.exe -d --triple=aurora .\kernel\build\kernel.o
+  .\build\kernel\kernel.ll -o .\build\kernel\kernel-from-ir.s
+.\build-tools\bin\llvm-nm.exe -n .\build\kernel\kernel.o
+.\build-tools\bin\llvm-objdump.exe -d --triple=aurora .\build\kernel\kernel.o
 ```
 
 用户 IR 诊断还必须传入正确的项目 include、用户 API 宏和系统调用地址。

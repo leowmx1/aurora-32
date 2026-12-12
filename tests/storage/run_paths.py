@@ -47,7 +47,7 @@ d=StorageCPU(c.image.copy());d.until(lambda:d.prompt_count==1)
 local(d,'path','/sys/bin:/usr:/home/root/bin')
 print('PASS directory-only root, /usr apps, root home, prompts, ~ boundary, independent console cwd, PATH and persistence',flush=True)
 
-raw=(ROOT/'tests/storage/build/cwd_contract.bin').read_bytes()
+raw=(ROOT/'build/.work/tests/storage/cwd_contract.bin').read_bytes()
 code=list(struct.unpack('<'+'I'*(len(raw)//4),raw))
 exe=[0x41455845,1,16,22+len(code),0x80000000,3,2,1,16,6,1,0,0,0,0,0,
      0x80000000,22,len(code),len(code),1,0]+code

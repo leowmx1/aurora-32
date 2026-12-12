@@ -31,6 +31,17 @@ static void spaces(aurora_word_t n) {
 static void number(aurora_word_t value) {
   system.io.buffer.Unsigned(&text_out,value);
 }
+static void hex_word(aurora_word_t value) {
+  const char *digits="0123456789ABCDEF";
+  put("0x");
+  for(aurora_word_t i=0u;i<8u;++i) {
+    system.io.buffer.Char(&text_out,digits[value>>28u]);
+    value<<=4u;
+  }
+}
+static void file_size(aurora_word_t value) {
+  number(value);put(" words (");number(value*4u);put(" bytes)");
+}
 static void percent(aurora_word_t used,aurora_word_t total) {
   /* Long division keeps the intermediate below total*10, even for a full
    * 2^24-word device. used*10000 would overflow 32 bits. */
@@ -268,7 +279,15 @@ __attribute__((noreturn)) void _start(void) {
   #endif
   { int id=system.fs.Open((const char*)args);if(!error(id) && !error(admin(6u,id,address(meta)))) {
     #if AURORA_COMMAND_ID==10
-    put("Format: ");put(label(meta[3]));put("\nStorage word: ");number(meta[1]);put("\nCapacity: ");number(meta[2]);put("\n");
+    if(!error(system.fs.Info(id,&info))) {
+      put("Name:         ");words(info.name);
+      put("\nFormat:       ");put(label(meta[3]));
+      put("\nSize:         ");file_size(info.words);
+      put("\nCapacity:     ");file_size(meta[2]);
+      put("\nReserved:     ");file_size(meta[2]>=info.words?meta[2]-info.words:0u);
+      put("\nStorage word: ");number(meta[1]);
+      put("\nSum:          ");hex_word(meta[0]);put("\n");
+    }
     #else
     if(!error(stream(id,0))) put("File verified.\n");
     #endif
@@ -301,14 +320,19 @@ __attribute__((noreturn)) void _start(void) {
   number(system.TimeMs());put(" ms\n");
   #elif AURORA_COMMAND_ID==17
   words(args);put("\n");
-  #elif AURORA_COMMAND_ID==18 || AURORA_COMMAND_ID==19
-  put("Aurora-32 | ABI 3 | ASFS2\nPreemptive user processes and capability-scoped commands.\n");
+  #elif AURORA_COMMAND_ID==18 || AURORA_COMMAND_ID==19 || AURORA_COMMAND_ID==21 || AURORA_COMMAND_ID==22
+  if(AURORA_COMMAND_ID==21 || equal(args,"mem"))
+    put("ROM 00000000 | RAM 01000000 | KSTACK 02000000\nUROM 80000000 | URAM 81000000 | USTACK 82000000\nShared base/limit; 16777216 words per region. 32 user slots.\n");
+  else if(AURORA_COMMAND_ID==22 || equal(args,"devices"))
+    put("04 keyboard | 05 terminal | 06 telnet | 07 tick\n08 timer | 09 graphics | 0A MIDI | 0B storage\n0C LDMA | 0D base/limit | 0E tick cycles\n0F Opus audio\n");
+  else if(equal(args,"cpu"))
+    put("Aurora-32: 32-bit word-addressed CPU.\n16 general registers; kernel/user privilege modes.\nSeparate kernel/user stack and frame pointers.\nINT/IRET system calls; interrupt-driven scheduling.\nUser memory relocation and bounds: base/limit.\nUse perf for current scheduling and performance.\n");
+  else if(!*args || equal(args,"version")) {
+    put("Aurora-32 | ABI 3 | ASFS2\nPreemptive user processes and capability-scoped commands.\n");
+    if(AURORA_COMMAND_ID==18 && !*args) put("about cpu | mem | devices | version\n");
+  } else { put("about [cpu|mem|devices|version]\n");exit_status=1; }
   #elif AURORA_COMMAND_ID==20
   if(!error(admin(15u,address(meta),0u))) { put("Telnet RX: ");number(meta[0]);put(" TX: ");number(meta[1]);put("\nRX drops: ");number(meta[2]);put(" Keyboard drops: ");number(meta[3]);put("\n"); }
-  #elif AURORA_COMMAND_ID==21
-  put("ROM 00000000 | RAM 01000000 | KSTACK 02000000\nUROM 80000000 | URAM 81000000 | USTACK 82000000\nShared base/limit; 16777216 words per region. 32 user slots.\n");
-  #elif AURORA_COMMAND_ID==22
-  put("04 keyboard | 05 terminal | 06 telnet | 07 tick\n08 timer | 09 graphics | 0A MIDI | 0B storage\n0C LDMA | 0D base/limit | 0E tick cycles\n");
   #elif AURORA_COMMAND_ID==23
   error(admin(13u,0u,0u));
   #elif AURORA_COMMAND_ID==24
@@ -327,7 +351,7 @@ __attribute__((noreturn)) void _start(void) {
     input_overflow=ready=used=0u;registry_prompt();flush();system.ResumeEvents();
   }
   #elif AURORA_COMMAND_ID==27
-  put("FILES\n  ls [PATH] | tree [PATH] | cat FILE\n  stat FILE | verify FILE | df | mount\n  mkdir DIR | touch FILE | rm PATH\n  mv PATH DEST | rename PATH NAME\nSYSTEM\n  ps | kill SLOT | uptime | selftest\n  perf [bench] | setting [COMMAND] | passwd\n  about | version | devices | mem | netstat\n  color [HEX] | bgcolor [HEX]\n  fontsize [SIZE]\nCONSOLE\n  echo TEXT | clear | halt\nSHELL\n  cd [PATH] | pwd | path | history\n  run [-d] NAME [ARGS]\n  quickrun NAME [ARGS]\n  NAME [ARGS] runs or opens a file.\n  fg=foreground  bg=background  sys=system\n");
+  put("FILES\n  ls [PATH] | tree [PATH] | cat FILE\n  stat FILE | verify FILE | df | mount\n  mkdir DIR | touch FILE | rm PATH\n  mv PATH DEST | rename PATH NAME\nSYSTEM\n  ps | kill SLOT | uptime | selftest\n  perf [bench] | netstat | halt\n  setting [COMMAND] | passwd | logout\nABOUT\n  about [cpu|mem|devices|version]\nCONSOLE\n  console screen|device | clear | echo TEXT\n  color [HEX] | bgcolor [HEX] | fontsize [SIZE]\nSHELL\n  cd [PATH] | pwd | path | history\n  run [-d] NAME [ARGS] | quickrun NAME [ARGS]\n  NAME [ARGS] runs or opens a file.\n  Append & to start in the background.\n");
   #elif AURORA_COMMAND_ID==28
   if(*args) { put("Use passwd without arguments.\n");finish(1); }
   system.DeferEvents();if(system.io.Subscribe(registry_key)<0) finish(1);input_hidden=1u;

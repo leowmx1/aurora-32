@@ -16,7 +16,7 @@ for fixture,expected in [('storage/fs_contract','FS CONTRACT PASS'),
                          ('graphics-syscall/image_contract','IMAGE CONTRACT PASS'),
                          ('graphics-syscall/scale_contract','SCALE CONTRACT PASS')]:
     directory,name=fixture.split('/')
-    raw=(ROOT/f'tests/{directory}/build/{name}.bin').read_bytes()
+    raw=(ROOT/f'build/.work/tests/{directory}/{name}.bin').read_bytes()
     code=list(struct.unpack('<'+'I'*(len(raw)//4),raw))
     exe=[0x41455845,1,16,22+len(code),0x80000000,3,2,1,16,6,1,0,0,0,0,0,
          0x80000000,22,len(code),len(code),1,0]+code

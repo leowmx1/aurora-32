@@ -3,10 +3,12 @@
 Prints JSON only. No TTF or rasterizer is included in the target firmware;
 the C tables contain two 1bpp master sizes; hardware performs downsampling.
 """
+import os
+from pathlib import Path
 import argparse, json
 from PIL import Image, ImageDraw, ImageFont
 p=argparse.ArgumentParser()
-p.add_argument('--font',default='C:/Windows/Fonts/consola.ttf')
+p.add_argument('--font',default=str(Path(os.environ['WINDIR'])/'Fonts'/'consola.ttf'))
 args=p.parse_args()
 result={}
 for scale,size in ((4,36),(8,72)):

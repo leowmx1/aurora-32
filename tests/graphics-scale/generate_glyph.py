@@ -1,9 +1,11 @@
 """Offline reference only: print header or pixel rows; never scale on target."""
+import os
+from pathlib import Path
 import argparse,json
 from PIL import Image,ImageDraw,ImageFont
 p=argparse.ArgumentParser()
 p.add_argument('--header',action='store_true')
-p.add_argument('--font',default='C:/Windows/Fonts/consola.ttf')
+p.add_argument('--font',default=str(Path(os.environ['WINDIR'])/'Fonts'/'consola.ttf'))
 a=p.parse_args()
 font=ImageFont.truetype(a.font,72)
 image=Image.new('L',(48,72))

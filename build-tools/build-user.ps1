@@ -44,7 +44,7 @@ if ($KernelObject) {
     throw 'Kernel sources are unavailable; supply -KernelObject with a matching kernel.o'
   }
   & $kernelBuilder
-  $kernel = Join-Path $projectRoot 'kernel\build\kernel.o'
+  $kernel = Join-Path $projectRoot 'build\kernel\kernel.o'
 }
 
 $symbols = @(& $nm -n $kernel)
@@ -59,7 +59,7 @@ $entryWord = [uint64]($entryBytes / 4)
 $entryDefine = '-DAURORA_SYSCALL_ENTRY_ADDRESS=0x{0:X8}' -f $entryWord
 
 $sourceDirectory = [IO.Path]::GetDirectoryName($source)
-$outputDirectory = Join-Path $sourceDirectory 'build'
+$outputDirectory = Join-Path $projectRoot ('build\user\' + [IO.Path]::GetFileNameWithoutExtension($source))
 $outputName = [IO.Path]::GetFileNameWithoutExtension($source) + '.hex'
 $hex = Join-Path $outputDirectory $outputName
 $extra = @($entryDefine)

@@ -1,0 +1,5 @@
+Compiling user image: F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\user-programs\programs\process-demo\process_demo.c
+Built: F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build\user\process_demo\process_demo.hex
+System-call ROM word address: 0x00000002
+User image: F:\aurora-32\build\.work\portability\搬迁 测试\Aurora portable\build\user\process_demo\process_demo.hex
+Add this HEX to a storage manifest and run build-tools/pack-storage.ps1.

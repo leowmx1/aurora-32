@@ -20,7 +20,7 @@ play
 
 ## 使用
 
-重新载入匹配的 kernel/build/kernel.hex 和 storage/build/storage.hex。载入存储镜像前请导出 Digital 中需要保留的运行时文件。
+重新载入匹配的 build/kernel/kernel.hex 和 build/storage/storage.hex。载入存储镜像前请导出 Digital 中需要保留的运行时文件。
 
 ```text
 music-player

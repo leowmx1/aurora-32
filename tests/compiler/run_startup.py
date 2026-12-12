@@ -22,7 +22,7 @@ class PoisonCompilerCPU(CompilerCPU):
 
 
 def main():
-    seed=ROOT/'user-programs/programs/compiler/build/compiler.bin'
+    seed=ROOT/'build/user/compiler/compiler.bin'
     c=PoisonStorageCPU()
     c.until(lambda:c.prompt_count==1)
     for attempt in range(2):
@@ -45,7 +45,7 @@ int main() { print(a); print(b[0]); print(b[1]); scratch[0]=42; print(scratch[0]
     cpu=PoisonCompilerCPU(seed,source)
     while cpu.exit_code is None: cpu.step()
     assert cpu.exit_code==0 and cpu.compiled,cpu.output
-    out=ROOT/'tests/compiler/build/noinit.bin'
+    out=ROOT/'build/.work/tests/compiler/noinit.bin'
     assert 'Loading: 100%' in cpu.output and '\rLoading:' not in cpu.output,cpu.output
     assert '\b'*13 in cpu.output,cpu.output
     out.parent.mkdir(parents=True,exist_ok=True)

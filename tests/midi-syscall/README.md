@@ -4,9 +4,9 @@ From the repository root:
 
 ```powershell
 .\build-tools\build.ps1
-.\build-tools\build-user.ps1 .\tests\midi-syscall\contract.c -KernelObject .\kernel\build\kernel.o
+.\build-tools\build-user.ps1 .\tests\midi-syscall\contract.c -KernelObject .\build\kernel\kernel.o
 python .\tests\midi-syscall\run_midi.py
-.\build-tools\build-user.ps1 .\tests\midi-syscall\sequence_contract.c -KernelObject .\kernel\build\kernel.o
+.\build-tools\build-user.ps1 .\tests\midi-syscall\sequence_contract.c -KernelObject .\build\kernel\kernel.o
 python .\tests\midi-syscall\run_sequence.py
 python .\tests\snake-screen\run_snake_screen.py
 ```

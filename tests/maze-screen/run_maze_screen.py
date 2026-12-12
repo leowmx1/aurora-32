@@ -22,9 +22,9 @@ def score_pixels(screen, moves):
 
 class MazeCPU(GraphicsCPU):
     def __init__(self):
-        super().__init__(ROOT / 'user-programs/programs/maze-screen/build/maze-screen.bin', duration=120)
+        super().__init__(ROOT / 'build/user/maze-screen/maze-screen.bin', duration=120)
         out = subprocess.check_output([str(ROOT/'build-tools/bin/llvm-nm.exe'), '-n',
-            str(ROOT/'user-programs/programs/maze-screen/build/maze-screen.o')], text=True)
+            str(ROOT/'build/user/maze-screen/maze-screen.o')], text=True)
         self.draw_entry = 0x80000000 + next(int(line.split()[0],16)//4
             for line in out.splitlines() if line.split()[-1] == 'draw_maze')
         self.draw_return = None

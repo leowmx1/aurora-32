@@ -55,7 +55,7 @@
 在 `F:\aurora-32` 执行：
 
 ```powershell
-.\build-tools\compile.ps1 tests/graphics-copy/copy_test.c tests/graphics-copy/build/copy_test.hex -Mode kernel
+.\build-tools\compile.ps1 tests/graphics-copy/copy_test.c build/.work/tests/graphics-copy/copy_test.hex -Mode kernel
 python tests/graphics-copy/run_copy.py --preview
 ```
 

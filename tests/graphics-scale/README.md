@@ -46,7 +46,7 @@ CPU 不进行缩放，没有小字号数据表，不在列之间重新上传字�
 在 F:\aurora-32 执行：
 
 ```powershell
-.\build-tools\compile.ps1 tests/graphics-scale/scale_test.c tests/graphics-scale/build/scale_test.hex -Mode kernel
+.\build-tools\compile.ps1 tests/graphics-scale/scale_test.c build/.work/tests/graphics-scale/scale_test.hex -Mode kernel
 python tests/graphics-scale/run_scale.py --preview
 ```
 

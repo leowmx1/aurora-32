@@ -17,7 +17,7 @@
 ## 构建和启动
 
 根目录执行 `./build-tools/build.ps1` 会先编译内核再编译用户镜像；单独构建用
-`./kernel/build.ps1`。内核产物在 `kernel/build/kernel.{s,o,bin,hex}`。
+`./kernel/build.ps1`。内核产物在 `build/kernel/kernel.{s,o,bin,hex}`。
 入口第一条机器指令固定为 `JMP aurora_reset_entry`：先设置 KSP/KFP、DI，输出不依赖全局数据的早期日志，
 再跳入 `_start` 执行编译器全局初始化。ROM 字 2 的系统调用跳板保持不变。
 

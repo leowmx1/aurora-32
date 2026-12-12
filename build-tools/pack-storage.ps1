@@ -6,7 +6,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $manifestPath = (Get-Item -LiteralPath $Manifest).FullName
 $root = Split-Path -Parent $manifestPath
-if (-not $OutputFile) { $OutputFile = Join-Path $root 'build/storage.hex' }
+if (-not $OutputFile) { $OutputFile = Join-Path $PSScriptRoot '../build/storage/storage.hex' }
 $output = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputFile)
 $config = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
 if ($config.Version -ne 2 -or $config.Files.Count -gt 128 -or $config.Files.Count -lt 1) {

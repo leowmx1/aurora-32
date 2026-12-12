@@ -17,7 +17,7 @@ for n,s in enumerate(SCALES):
 
 class ScaleCPU(DemoCPU):
     def __init__(self,duration=0,offset=0,stuck=False,initial_busy=False):
-        super().__init__('graphics-scale',HERE/'build/scale_test.bin')
+        super().__init__('graphics-scale',ROOT/'build/.work/tests/graphics-scale/scale_test.bin')
         self.kernel_rom=self.rom
         self.params={}; self.data={}; self.jobs=[]; self.writes=[]
         self.uploads=[]; self.snapshots=[]; self.screen=[-1]*115200
@@ -101,8 +101,8 @@ def run(preview=False):
         pal=[(255,255,255),(0,0,0),(255,0,0),(0,255,0),(0,0,255),(255,255,0)]
         image=Image.new('RGB',(480,240))
         image.putdata([pal[c] if c<len(pal) else tuple(((c>>s)&31)*255//31 for s in (10,5,0)) for c in reference()])
-        image.save(HERE/'build/preview-native.png')
-        image.resize((960,480),Image.Resampling.NEAREST).save(HERE/'build/preview.png')
+        image.save(ROOT/'build/.work/tests/graphics-scale/preview-native.png')
+        image.resize((960,480),Image.Resampling.NEAREST).save(ROOT/'build/.work/tests/graphics-scale/preview.png')
 if __name__=='__main__':
     p=argparse.ArgumentParser(); p.add_argument('--preview',action='store_true')
     run(p.parse_args().preview)

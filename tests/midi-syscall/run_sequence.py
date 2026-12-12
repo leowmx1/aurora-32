@@ -11,7 +11,7 @@ from device import MidiDevice
 class SequenceCPU(MidiDevice, GraphicsCPU):
     def __init__(self, duration, offset):
         self.offset = offset
-        super().__init__(ROOT / 'tests/midi-syscall/build/sequence_contract.bin', duration=duration)
+        super().__init__(ROOT / 'build/.work/tests/midi-syscall/sequence_contract.bin', duration=duration)
 
     def read(self, address):
         if address == 0x08000000:

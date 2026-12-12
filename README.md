@@ -19,6 +19,10 @@ Windows x64 Clang/LLVM 工具快照，以及机内可自举的 Tiny C 编译器�
 
 ## 快速开始
 
+运行已构建的 HDL 仿真：在完整项目目录中双击 **`hdl/run.cmd`**。
+面向 Windows x64，运行工具已包含在项目内，目录可以搬迁或改名；
+参见 [HDL 运行与存档说明](hdl/NATIVE-TRIAL.md)。
+
 在 Windows 的 PowerShell 中，从项目根目录执行：
 
 ```powershell
@@ -33,7 +37,7 @@ Windows x64 Clang/LLVM 工具快照，以及机内可自举的 Tiny C 编译器�
 .\build-tools\build-user.ps1 "C:\my-project\main.c"
 ```
 
-脚本自动构建配套内核并取得系统调用地址，生成 `C:\my-project\build\main.hex`
+脚本自动构建配套内核并取得系统调用地址，生成项目内 `build/user/main/main.hex`
 及同名 `.s/.o/.bin/.program.json`，不用登记到示例编译清单。
 要从系统终端启动它，再将 HEX 路径加入 `storage/programs.json` 并运行
 `./build-tools/pack-storage.ps1`；详见 [存储和加载](docs/kernel/storage.md)。
@@ -42,13 +46,13 @@ Windows x64 Clang/LLVM 工具快照，以及机内可自举的 Tiny C 编译器�
 需要 Windows 10/11 x64 和 PowerShell；终端执行策略如果禁止本地脚本，
 可以用 `powershell -NoProfile -ExecutionPolicy Bypass -File .\build-tools\build.ps1`。
 
-1. 在电路中把 `kernel/build/kernel.hex` 加载到内核 ROM，复位 PC 为 `0`。
-2. 将 `storage/build/storage.hex` 加载到 `0x0B000000` 段 EEPROM 的本地偏移 0。
+1. 在电路中把 `build/kernel/kernel.hex` 加载到内核 ROM，复位 PC 为 `0`。
+2. 将 `build/storage/storage.hex` 加载到 `0x0B000000` 段 EEPROM 的本地偏移 0。
 3. UROM 基址仍为 `0x80000000`，可以留空；接通**仅内核态允许**的写入。内核从 EEPROM 加载选中的程序。
    当前内核用 LDMA 搬运代码，需要接好 `0x0C000000..0x0C000004` 的 origin/target/len/stat/sum。
    普通 `run` 用 LDMA 的 UROM 读回 SUM 验证代码，不再由 CPU 扫描代码源和目标；`quickrun` 跳过校验和比较，详见 [装载行为](docs/kernel/storage.md)。
-4. 将 `micro-code/kernel/micro_code.hex`、`micro-code/user/micro_code_user.hex`、
-   `micro-code/hard-int/micro_code_int.hex` 分别用于对应控制单元。
+4. 将 `circuit/micro-code/kernel/micro_code.hex`、`circuit/micro-code/user/micro_code_user.hex`、
+   `circuit/micro-code/hard-int/micro_code_int.hex` 分别用于对应控制单元。
 5. 复位后进入 `/home/root`（`~`），出现 `root@aurora:~ > `。输入 `ls`、`run calculator`、`snake`、`maze`、`gomoku` 等。
 6. 程序正常退出后回到系统终端；用户保护异常显示蓝屏并停机；`halt` 刷黑屏后停机。
 
@@ -60,8 +64,8 @@ Windows x64 Clang/LLVM 工具快照，以及机内可自举的 Tiny C 编译器�
 
 | 路径 | 内容 |
 |---|---|
-| `aurora-32.dig` | 主电路 |
-| `micro-code/kernel/`、`micro-code/user/`、`micro-code/hard-int/` | 主/用户/硬中断微码项目及导出文件 |
+| `circuit/aurora-32.dig` | 主电路 |
+| `circuit/micro-code/kernel/`、`circuit/micro-code/user/`、`circuit/micro-code/hard-int/` | 主/用户/硬中断微码项目及导出文件 |
 | `kernel/` | 内核源文件、构建入口、内核自己的 `build/` |
 | `storage/` | 程序清单、EEPROM 镜像及布局报告 `build/storage.hex/.json` |
 | `user-programs/include/` | 系统调用 ABI、用户回调封装、`system.io` |

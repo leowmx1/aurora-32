@@ -1,0 +1,141 @@
+HDL Telnet: /127.0.0.1:8094
+
+[0 ms] Initializing RAM.
+[618 ms] Kernel stack initialized.
+[956 ms] Kernel initialization complete.
+
+CPU 1 PC=00000000 IR=00 STATE=1 KSP=00000000
+CPU 2 PC=00000001 IR=00 STATE=2 KSP=00000000
+CPU 3 PC=00000001 IR=30 STATE=3 KSP=00000000
+CPU 4 PC=00000001 IR=30 STATE=4 KSP=00000000
+CPU 5 PC=00000002 IR=30 STATE=5 KSP=00000000
+CPU 6 PC=00000004 IR=30 STATE=0 KSP=00000000
+CPU 7 PC=00000004 IR=30 STATE=1 KSP=00000000
+CPU 8 PC=00000005 IR=30 STATE=2 KSP=00000000
+CPU 9 PC=00000005 IR=15 STATE=3 KSP=00000000
+CPU 10 PC=00000006 IR=15 STATE=4 KSP=00000000
+CPU 11 PC=00000006 IR=15 STATE=5 KSP=00000000
+CPU 12 PC=00000006 IR=15 STATE=0 KSP=00000000
+CPU 13 PC=00000006 IR=15 STATE=1 KSP=00000000
+CPU 14 PC=00000007 IR=15 STATE=2 KSP=00000000
+CPU 15 PC=00000007 IR=42 STATE=3 KSP=00000000
+CPU 16 PC=00000007 IR=42 STATE=0 KSP=02000000
+CPU 17 PC=00000007 IR=42 STATE=1 KSP=02000000
+CPU 18 PC=00000008 IR=42 STATE=2 KSP=02000000
+CPU 19 PC=00000008 IR=48 STATE=3 KSP=02000000
+CPU 20 PC=00000008 IR=48 STATE=0 KSP=02000000
+CPU 21 PC=00000008 IR=48 STATE=1 KSP=02000000
+CPU 22 PC=00000009 IR=48 STATE=2 KSP=02000000
+CPU 23 PC=00000009 IR=3b STATE=3 KSP=02000000
+CPU 24 PC=00000009 IR=3b STATE=0 KSP=02000000
+[2145 ms] System self-test passed.
+Aurora-32 System Console
+BIOS startup: 3119 ms since reset.
+root@aurora:~ > 
+stat /usr/compiler
+Name:         compiler
+Format:       EXE
+Size:         18599 words (74396 bytes)
+Capacity:     18599 words (74396 bytes)
+Reserved:     0 words (0 bytes)
+Storage word: 97534
+Sum:          0x77054FDC
+root@aurora:~ > 
+stat /home/root/docs/welcome.txt
+Name:         welcome.txt
+Format:       TXT
+Size:         395 words (1580 bytes)
+Capacity:     2048 words (8192 bytes)
+Reserved:     1653 words (6612 bytes)
+Storage word: 116978
+Sum:          0x00008B5A
+root@aurora:~ > 
+stat /home/root/music/x-cool.mid
+Name:         x-cool.mid
+Format:       MID
+Size:         5032 words (20128 bytes)
+Capacity:     5032 words (20128 bytes)
+Reserved:     0 words (0 bytes)
+Storage word: 1816043
+Sum:          0x1F4A7C5D
+root@aurora:~ > 
+stat /usr
+Name:         usr
+Format:       DIR
+Size:         0 words (0 bytes)
+Capacity:     0 words (0 bytes)
+Reserved:     0 words (0 bytes)
+Storage word: 0
+Sum:          0x00000000
+root@aurora:~ > 
+verify /usr/compiler
+File verified.
+root@aurora:~ > 
+calculator
+calc> 
+\ufffd\ufffd\ufffd\ufffdstat /usr/compiler
+
+Name:         compiler
+
+Format:       EXE
+
+Size:         18599 words (74396 bytes)
+
+Capacity:     18599 words (74396 bytes)
+
+Reserved:     0 words (0 bytes)
+
+Storage word: 97534
+
+Sum:          0x77054FDC
+
+root@aurora-remote:~ > 
+Q
+Quit.
+root@aurora:~ > 
+stat /does-not-exist
+Error: -6
+root@aurora:~ > 
+touch stat-test.txt
+root@aurora:~ > 
+stat stat-test.txt
+Name:         stat-test.txt
+Format:       TXT
+Size:         0 words (0 bytes)
+Capacity:     2048 words (8192 bytes)
+Reserved:     2048 words (8192 bytes)
+Storage word: 1889032
+Sum:          0x00000000
+root@aurora:~ > 
+verify stat-test.txt
+File verified.
+root@aurora:~ > 
+rm stat-test.txt
+root@aurora:~ > 
+compiler
+Source > 
+src/hello.c
+Loading:   0%Loading: 100%
+Output > 
+stat-compiled
+Run in background? [Y/n] > 
+n
+Compiler running in foreground.
+Compiling...
+  Function: main
+Saving executable...
+Compiled 235 code words. Run: stat-compiled
+root@aurora:~ > 
+stat stat-compiled
+Name:         stat-compiled
+Format:       EXE
+Size:         257 words (1028 bytes)
+Capacity:     257 words (1028 bytes)
+Reserved:     0 words (0 bytes)
+Storage word: 1889032
+Sum:          0xC74D51F8
+root@aurora:~ > 
+verify stat-compiled
+File verified.
+root@aurora:~ > 
+NATIVE STAT PASS: packed and runtime EXE/text/music/directory, local/remote, reserved space, verify and missing path

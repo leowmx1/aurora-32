@@ -23,7 +23,7 @@
   输入唤醒不冒充一个 tick，也不提前推进睡眠时钟或音频服务。
 
 没有修改 ISA、系统调用编号或用户侧调用方式。没有修改 CPU 电路，也没有更换编译器。
-已有 ABI 3 用户镜像可继续使用；本轮需要加载 `kernel/build/kernel.hex`。
+已有 ABI 3 用户镜像可继续使用；本轮需要加载 `build/kernel/kernel.hex`。
 生产 BIN SHA256：`bf8abb19de0b4f3391c20c4b92265f1c4c32583d46a7e2543bcd7208e28c9dff`。
 
 ## 测量
@@ -82,7 +82,7 @@
 - `run_user_echo.py`：用户回调字符正确进入屏幕路径；退出后的整个 framebuffer 与参考图一致。
 - 使用单独 DirectBoot 测试内核运行 `run_events.py` 和 `run_sleep.py`：FIFO、溢出、
   取消订阅、嵌套暂缓、无 tick 唤醒、64 次完整回调恢复，以及 Sleep 提前唤醒和时间回绕通过。
-  测试内核位于测试的 build 子目录，未覆盖生产 `kernel/build/kernel.hex`。
+  测试内核位于测试的 build 子目录，未覆盖生产 `build/kernel/kernel.hex`。
 - `run_scale_syscall.py`：空闲和慢设备两种时序，scale 0/1/2/3、行跨度、透明背景、
   快照、越界和恢复无缩放的逐像素检查通过。旧测试写死的 4 MB 地址边界已更新为
   当前 DirectBoot 配置的 16 MB；较小动态窗口由短调用和 UBB 测试另外覆盖。

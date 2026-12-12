@@ -1,0 +1,4 @@
+# Preserve exact bytes for firmware/tool hashes and offline package manifests.
+# Do not let a Windows checkout silently rewrite generated HDL or HEX files.
+/build/** -text
+/build-tools/** -text

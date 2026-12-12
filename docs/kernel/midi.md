@@ -193,8 +193,8 @@ tick 应明显短于最短音符，建议约 5..10 ms。若 tick 很慢或内核
 ## 构建和验证
 
 `./build-tools/build.ps1` 已重建全部示例，SDK 两份头文件同步。
-ROM 加载 `kernel/build/kernel.hex`，UROM 加载
-`user-programs/programs/snake-screen/build/snake-screen.hex`，吃到食物听取音效。
+ROM 加载 `build/kernel/kernel.hex`，UROM 加载
+`build/user/snake-screen/snake-screen.hex`，吃到食物听取音效。
 MIDI 模块需要启用 PC 输入并接到数据 bit 8，选择正常旋律通道，主机音量不能静音。
 
 `tests/midi-syscall` 执行实际内核/用户 BIN，验证边界和非法参数无写入、位布局、

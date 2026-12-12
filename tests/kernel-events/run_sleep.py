@@ -7,7 +7,7 @@ from device import MidiDevice
 
 class SleepCPU(MidiDevice, CheckedCPU):
     def __init__(self, wrap=False):
-        super().__init__(ROOT/'tests/kernel-events/build/sleep_contract.bin')
+        super().__init__(ROOT/'build/.work/tests/kernel-events/sleep_contract.bin')
         self.tick_period = self.next_tick = 1009
         self.offset = 0
         self.wrap = wrap

@@ -2,7 +2,7 @@
 import struct
 from run_native import ROOT, CompilerCPU, compile_binary
 
-seed=ROOT/'user-programs/programs/compiler/build/compiler.bin'
+seed=ROOT/'build/user/compiler/compiler.bin'
 
 class BusyCompilerCPU(CompilerCPU):
     def __init__(self):
@@ -34,7 +34,7 @@ int main() {
 }
 '''
 code,c=compile_binary(seed,source)
-out=ROOT/'tests/compiler/build/extra.bin'
+out=ROOT/'build/.work/tests/compiler/extra.bin'
 out.write_bytes(struct.pack('<'+'I'*len(code),*code))
 r=CompilerCPU(out,'')
 while r.exit_code is None: r.step()
