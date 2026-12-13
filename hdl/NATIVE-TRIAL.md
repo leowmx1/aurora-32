@@ -37,7 +37,10 @@ PowerShell 按 Ctrl+C 退出。正式仿真器在 `build/hdl/aurora-sim.exe`。
 .\hdl\run-native.ps1 -Headless -VolatileStorage -Unthrottled -ClockHz 1000000 -Cycles 5000000
 ```
 
-`ClockHz` 决定 CPU 与 1 kHz timer 的仿真时间比例；实际速度看 `PERF ... clocks/s`。
+原生模拟器的 Timer 按宿主机单调时钟每毫秒计一次，CPU 降速时仍按真实时间推进。
+`ClockHz` 设定 CPU 目标频率，实际速度看 `PERF ... clocks/s`。
+`-Unthrottled` 仅解除 CPU 限速。Tick 调度中断仍按 CPU 周期触发。
+模拟器暂停调度后会补齐 Timer 脉冲，期间错过的 MIDI 音符仍可能被合并。
 `COMPLETED` 的平均值包含启动和关闭。宿主负载、图形和音频会影响速度。
 
 ## 电路与固件
