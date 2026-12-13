@@ -65,26 +65,7 @@ kernel_midi_stream_open(aurora_word_t id,aurora_word_t flags,aurora_word_t reser
      (version>=3u && ((h[6]&0x80808080u) ||
        (version==3u?h[7]!=0u:(h[7]&0x80808080u)!=0u)))) return AURORA_EINVAL;
   if(h[4]*100u/(flags>>1u)==0u) return AURORA_EINVAL;
-  /* Large dense scores can consume the whole low-clock CPU in refill + IRQ
-   * overhead. Decode before starting the musical clock, using the optimized
-   * checked memory-score loops directly on Storage (no user staging copy).
-   * Tiny scores keep prefix startup; density is scaled by playback speed. */
-  if(h[2]>2048u && h[2]*(flags>>1u)>=h[4]*4u) {
-    aurora_word_t source=STORAGE_BASE+f.offset+header;
-    aurora_word_t shift=version==1u?14u:version==2u?16u:version+14u;
-    aurora_word_t prepare_flags=(shift<<1u)|1u;
-    midi_prepare_progress(0u);
-    aurora_status_t valid=kernel_midi_validate(source,h[2],h[4],h[5],prepare_flags);
-    if(valid<0) return valid;
-    kernel_midi_all_notes_off();
-    kernel_midi_build(source,h[2],flags>>1u,prepare_flags);
-    midi_owner=current_process;user_file_refs[id]=1u;midi_stream_error=0;
-    kernel_midi_program_score(h[3],version>=3u?h[6]:0u,version==4u?h[7]:0u);
-    score_index=0u;score_total=h[4]*100u/(flags>>1u);score_loop=flags&1u;
-    midi_prepare_progress(100u);
-    score_start=aurora.Read(AURORA_TIMER_DEVICE);score_count=h[2];
-    kernel_score_service();return AURORA_OK;
-  }
+  /* Legacy file ABI. Never decode a whole dense song with IRQs masked. */
   kernel_midi_all_notes_off();
   midi_owner=current_process;
   user_file_refs[id]=1u;
@@ -95,13 +76,52 @@ kernel_midi_stream_open(aurora_word_t id,aurora_word_t flags,aurora_word_t reser
   stream_channels=version==1u?0u:version==2u?3u:version==3u?7u:15u;
   stream_pos=stream_time=stream_sum=stream_group=0u;stream_epoch=fs_epoch;
   midi_stream_active=1u;
-  while(midi_stream_active && stream_time*100u/stream_speed<2000u) stream_append(256u);
+  stream_append(32u);
+  while(midi_stream_active && !score_count) stream_append(8u);
   if(midi_stream_error<0) return midi_stream_error;
   aurora_word_t middle=0u,high=0u;
   if(version>=3u) middle=h[6];
   if(version==4u) high=h[7];
   kernel_midi_program_score(h[3],middle,high);
   score_index=0u;score_total=h[4]*100u/stream_speed;score_loop=flags&1u;
+  score_start=aurora.Read(AURORA_TIMER_DEVICE);
+  kernel_score_service();
+  return AURORA_OK;
+}
+/* A single owner stages bounded batches. Only commit publishes the queue.
+ * No user pointers are retained and the IRQ never parses this file format. */
+__attribute__((noinline)) static aurora_status_t
+kernel_midi_timed(aurora_word_t ptr,aurora_word_t offset,aurora_word_t count) {
+  if(!current_process || (midi_owner && midi_owner!=current_process)) return AURORA_EPERM;
+  if(count>32u || offset>MIDI_MAX_EVENTS-count) return AURORA_EINVAL;
+  if(!fs_user_span(ptr,count?count*2u:5u,0)) return AURORA_EFAULT;
+  ptr=user_physical(ptr);
+  if(score_count || midi_stream_active || midi_count[0] || midi_count[1]) return AURORA_EBUSY;
+  if(count && !offset) {
+    if(midi_owner) kernel_midi_all_notes_off();
+    midi_owner=current_process; timed_count=timed_group=0u;
+  }
+  if(offset!=timed_count || midi_owner!=current_process) return AURORA_EINVAL;
+  aurora_word_t last=offset?midi_score_time[offset-1u]:0u;
+  if(count) {
+    aurora_word_t group=timed_group;
+    for(aurora_word_t i=0u;i<count;++i) {
+      aurora_word_t time=aurora.Read(ptr++),event=aurora.Read(ptr++);
+      if(time<last || time>85899344u || event>=262144u || (event&2047u)>=1536u)
+        return AURORA_EINVAL;
+      group=time==last?group+1u:1u;
+      if(group>256u) return AURORA_EINVAL;
+      midi_score_time[offset+i]=time;midi_score[offset+i]=event;last=time;
+    }
+    timed_group=group;timed_count+=count;return AURORA_OK;
+  }
+  aurora_word_t duration=aurora.Read(ptr),loop=aurora.Read(ptr+1u);
+  aurora_word_t low=aurora.Read(ptr+2u),mid=aurora.Read(ptr+3u),high=aurora.Read(ptr+4u);
+  if(offset<2u || !duration || duration<last || duration>85899344u || loop>1u ||
+     ((low|mid|high)&0x80808080u)) return AURORA_EINVAL;
+  kernel_midi_program_score(low,mid,high);
+  timed_count=0u;score_index=0u;score_total=duration;score_loop=loop;
+  score_count=offset;tick_policy_dirty=1u;
   score_start=aurora.Read(AURORA_TIMER_DEVICE);
   kernel_score_service();
   return AURORA_OK;

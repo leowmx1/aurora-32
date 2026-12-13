@@ -72,7 +72,10 @@ static void music_info(void) {
 static int opus(aurora_word_t command,aurora_word_t file) {
   return aurora_syscall(AURORA_SYSCALL_OPUS,command,file,0u);
 }
+static aurora_word_t preparing,position,elapsed_ms,checksum,header,shift,channel_mask;
+static aurora_word_t raw[32],events[64],config[5],prepare_percent;
 static void stop(void) {
+  preparing=0u;
   if(loaded==SCORE_OPUS) opus(4u,0u);
   else system.midi.AllNotesOff();
   playing=0u;
@@ -176,6 +179,40 @@ __attribute__((noinline)) static void load(aurora_word_t *path) {
   total_ms=score[4];score_words=info.words;loaded=SCORE_AM32;
 }
 
+/* Run one batch per main-loop turn, with user interrupts enabled.
+ * No partially checked file can start the playback clock. */
+__attribute__((noinline)) static int prepare_batch(void) {
+  aurora_word_t count=score[2]-position;
+  if(count>32u) count=32u;
+  request.id=midi_file;request.offset=header+position;request.count=count;
+  request.buffer=(aurora_word_t)(unsigned long)raw;
+  int n=system.fs.Read(&request);
+  if(n==AURORA_EBUSY) { system.Yield();return 0; }
+  if(n!=(int)count) return n<0?n:AURORA_EIO;
+  aurora_word_t time=elapsed_ms,sum=checksum;
+  for(aurora_word_t i=0u;i<count;++i) {
+    aurora_word_t v=raw[i],delta=v>>shift;
+    if(delta>total_ms-time) return AURORA_EINVAL;
+    time+=delta;sum+=v;
+    events[i*2u]=speed==100u?time:time*100u/speed;
+    events[i*2u+1u]=(v&127u)|(((v>>14u)&channel_mask)<<7u)|(((v>>7u)&127u)<<11u);
+  }
+  int result=aurora_syscall(AURORA_SYSCALL_MIDI_TIMED,(aurora_word_t)(unsigned long)events,position,count);
+  if(result<0) return result;
+  position+=count;elapsed_ms=time;checksum=sum;
+  if(position==score[2] && (sum!=score[5] || time!=total_ms)) return AURORA_EINVAL;
+  if(!detached && position*10u/score[2]>prepare_percent) {
+    prepare_percent=position*10u/score[2];
+    if(!used && !ready) {
+      put("=");
+      if(prepare_percent==10u) put("] 100%\nmusic > ");
+    }
+  }
+  if(position!=score[2]) return 0;
+  preparing=0u;
+  return aurora_syscall(AURORA_SYSCALL_MIDI_TIMED,(aurora_word_t)(unsigned long)config,position,0u);
+}
+
 __attribute__((noinline)) static void play(aurora_word_t loop) {
   if(!loaded) { put("Open a music file first.\n"); return; }
   if(loaded==SCORE_OPUS) {
@@ -183,8 +220,21 @@ __attribute__((noinline)) static void play(aurora_word_t loop) {
     if(opus_begin(loop)) put("Playing Opus.\n");
     return;
   }
-  int s=system.midi.Stream(midi_file,speed,loop);
-  if(s<0) { error(s); return; }
+  if(playing) stop();
+  aurora_word_t version=score[1];
+  header=version>=3u?8u:6u;
+  if(score[0]!=0x32554d41u || version<1u || version>4u ||
+     score[2]<2u || score[2]>(version==4u?8192u:4096u) || score[2]!=score_words-header ||
+     !total_ms || total_ms>21474836u || (version==1u && score[3]>127u) ||
+     (version==3u && score[7])) { error(AURORA_EINVAL);return; }
+  shift=version==1u?14u:version==2u?16u:version+14u;
+  channel_mask=(1u<<(shift-14u))-1u;
+  config[0]=total_ms*100u/speed;config[1]=loop;config[2]=score[3];
+  config[3]=version>=3u?score[6]:0u;config[4]=version==4u?score[7]:0u;
+  if(!config[0] || ((config[2]|config[3]|config[4])&0x80808080u)) { error(AURORA_EINVAL);return; }
+  checksum=position=elapsed_ms=prepare_percent=0u;
+  if(!detached) put("Preparing [");
+  preparing=1u;
   playing=1u;
 }
 __attribute__((noinline)) static void execute(void) {
@@ -210,7 +260,7 @@ __attribute__((noinline)) static void execute(void) {
   else if(equal(line,"q") || equal(line,"quit")) { stop(); system.Exit(0); }
   else if(equal(line,"info")) music_info();
   else if(equal(line,"status")) {
-    put(playing?"Playing; ":"Stopped; ");
+    put(preparing?"Preparing; ":playing?"Playing; ":"Stopped; ");
     if(loaded==SCORE_OPUS) { put("Opus\n");return; }
     if(loaded) { system.io.PutInt((int)score[2]); put(" events; "); system.io.PutInt((int)total_ms); put(" ms\n"); }
     else put("no score\n");
@@ -241,7 +291,7 @@ __attribute__((noreturn)) void _start(void) {
   if(!launch) launch=system.Arguments(launch_path,128u);
   if(launch>0) { load(launch_path);if(loaded) play(0u); }
   if(detached && !playing) system.Exit(1);
-  put("music > ");
+  if(!preparing) put("music > ");
   system.ResumeEvents();
   for(;;) {
     if(ready) {
@@ -253,13 +303,18 @@ __attribute__((noreturn)) void _start(void) {
         int result=system.Background();
         if(result<0) error(result);else detached=1u;
       }
-      if(!detached) put("music > ");
+      if(!detached && !preparing) put("music > ");
+    }
+    if(preparing) {
+      int result=prepare_batch();
+      if(result<0) { stop();put("\n");error(result);put("music > "); }
+      continue;
     }
     if(playing && loaded==SCORE_OPUS) {
       if(!opus_service() && playing) system.Sleep(100u);
     } else if(playing && loaded==SCORE_AM32) {
       int busy=system.midi.SequenceBusy();
-      int fault=system.midi.StreamStatus();
+      int fault=busy<0?busy:0;
       if(fault<0) { stop();if(detached) system.Exit(1);error(fault);put("music > "); }
       else if(!busy) playing=0u;
       if(playing) system.Sleep(100u);

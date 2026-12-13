@@ -1156,6 +1156,7 @@ aurora_status_t kernel_syscall_dispatch(aurora_word_t request,
   case AURORA_SYSCALL_FS_GETCWD: return arg2?AURORA_EINVAL:kernel_fs_getcwd(arg0,arg1);
   case AURORA_SYSCALL_MIDI_STREAM_STATUS:
     return kernel_fast_audio_query(request,arg0,arg1,arg2);
+  case AURORA_SYSCALL_MIDI_TIMED: return kernel_midi_timed(arg0,arg1,arg2);
   case AURORA_SYSCALL_MIDI_STREAM: return kernel_midi_stream_open(arg0,arg1,arg2);
   case AURORA_SYSCALL_MIDI_PLAY: {
     aurora_status_t s=kernel_midi_play(arg0,arg1,arg2);
@@ -1378,7 +1379,7 @@ finish_user_syscall(aurora_status_t result, aurora_word_t stack_top) {
     return aurora_schedule_from_tick(stack_top,0u,process_table[current_process].kernel_fp);
   if (result != AURORA_OK || !current_process) return stack_top;
   if(request==AURORA_SYSCALL_MIDI_SEQUENCE || request==AURORA_SYSCALL_MIDI_PLAY ||
-     request==AURORA_SYSCALL_MIDI_STREAM ||
+     request==AURORA_SYSCALL_MIDI_STREAM || (request==AURORA_SYSCALL_MIDI_TIMED && score_count) ||
      request==AURORA_SYSCALL_MIDI_ALL_NOTES_OFF || request==AURORA_SYSCALL_BACKGROUND)
     kernel_tick_update(0u);
   if (request == AURORA_SYSCALL_PROCESS_EXIT) {

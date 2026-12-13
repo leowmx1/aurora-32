@@ -19,6 +19,20 @@ final class HdlHostServices {
     private static final boolean headless = "1".equals(System.getenv("AURORA_HDL_HEADLESS"));
     private static boolean initialized;
     private static Synthesizer synth;
+    private static volatile MidiChannel[] midiChannels;
+    private static boolean closing;
+    private static final boolean traceMidi="1".equals(System.getenv("AURORA_HDL_TRACE_MIDI"));
+
+    private static synchronized MidiChannel[] openMidi() throws MidiUnavailableException {
+        if(closing) throw new MidiUnavailableException("HDL shutting down");
+        if(midiChannels==null) {
+            Synthesizer device=MidiSystem.getSynthesizer();
+            device.open();
+            synth=device;
+            midiChannels=device.getChannels();
+        }
+        return midiChannels;
+    }
     private static int width,height,bank;
     private static int[] pixels;
     private static BufferedImage image;
@@ -32,6 +46,12 @@ final class HdlHostServices {
     private static void init() {
         if(initialized) return;
         initialized=true;
+        // Do soundbank loading off the CPU thread, before any score starts.
+        Thread warmup=new Thread(() -> {
+            try { openMidi(); } catch(Exception ignored) { /* retry on first use */ }
+        },"HDL-MIDI-init");
+        warmup.setDaemon(true);
+        warmup.start();
         Thread input = new Thread(() -> {
             try {
                 Reader in=new InputStreamReader(System.in,StandardCharsets.UTF_8);
@@ -76,8 +96,10 @@ final class HdlHostServices {
             case 5: networks.get(a).rx.poll(); return 0;
             case 6: networks.get(a).send(b); return 0;
             case 7:
-                if(synth==null){synth=MidiSystem.getSynthesizer(); synth.open();}
-                MidiChannel channel=synth.getChannels()[a];
+                MidiChannel[] channels=midiChannels;
+                if(channels==null) channels=openMidi();
+                MidiChannel channel=channels[a];
+                if(traceMidi) System.err.println("MIDI "+System.nanoTime()+" "+a+" "+b+" "+c+" "+d);
                 if((d&2)!=0) channel.programChange(b);
                 else if((d&1)!=0) channel.noteOn(b,c);
                 else channel.noteOff(b);
@@ -115,7 +137,11 @@ final class HdlHostServices {
     }
     static void close() {
         for(Network n:networks)n.close(); networks.clear();
-        if(synth!=null){synth.close();synth=null;}
+        synchronized(HdlHostServices.class) {
+            closing=true;
+            midiChannels=null;
+            if(synth!=null){synth.close();synth=null;}
+        }
         String capture=System.getenv("AURORA_HDL_SCREENSHOT");
         if(capture!=null && image!=null)try{refresh();ImageIO.write(image,"png",new File(capture));}catch(IOException e){System.err.println(e);}
         if(!headless)SwingUtilities.invokeLater(() -> {if(repaintTimer!=null)repaintTimer.stop();if(screen!=null)screen.dispose();if(console!=null)console.dispose();});

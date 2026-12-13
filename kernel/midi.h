@@ -15,7 +15,7 @@ static volatile aurora_word_t midi_due, midi_due_valid;
 /* Full score is kernel-owned. Absolute scaled times avoid per-note drift. */
 static aurora_word_t midi_score[MIDI_MAX_EVENTS] __attribute__((section(".noinit")));
 static aurora_word_t midi_score_time[MIDI_MAX_EVENTS] __attribute__((section(".noinit")));
-static aurora_word_t midi_stream_active;
+static aurora_word_t midi_stream_active, timed_count, timed_group;
 static aurora_status_t midi_stream_error;
 static aurora_word_t midi_stream_deadline;
 static void kernel_midi_stream_tick(void);
@@ -79,6 +79,7 @@ kernel_midi_program_score(aurora_word_t low, aurora_word_t middle, aurora_word_t
  * busy-wait, IRQ or delay; INT already cleared IE for all these operations. */
 __attribute__((noinline)) static aurora_status_t
 kernel_midi_all_notes_off(void) {
+  timed_count=0u;
   midi_stream_active=0u;
   tick_policy_dirty=1u;
   score_count=0u;

@@ -107,6 +107,9 @@ enum {
   AURORA_SYSCALL_PERFORMANCE = 48,
   /* r1=r2=r3=0, returns current clocks per tick (not Hz). */
   AURORA_SYSCALL_TICK_CYCLES = 49,
+  /* r1=URAM [ms,voice|velocity<<11] pairs, r2=offset, r3=1..32.
+   * r3=0 commits [duration,loop,programs0,programs1,programs2]. */
+  AURORA_SYSCALL_MIDI_TIMED = 53,
   AURORA_SYSCALL_MIDI_STREAM = 51,
   AURORA_SYSCALL_MIDI_STREAM_STATUS = 52,
   AURORA_SYSCALL_OPUS = 50, /* r1=0 open, 1 pump, 2 start, 3 status, 4 stop; r2=file ID on open */

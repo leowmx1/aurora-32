@@ -8802,7 +8802,7 @@ module DIG_EEPROM_32_24_ROM(input [23:0] A,input CS,WE,OE,input [31:0] Din,outpu
   reg armed=0;
   wire writing=CS && WE;
   reg [63:0] read_value=0;
-  initial memory_id=$aurora_mem_new(24,32,"aurora-image:snapshot-55c65a5b8b7835cb2774d7c0223d7305c2cc1b6c6a13db0ec58ae0822e879ba9.hex");
+  initial memory_id=$aurora_mem_new(24,32,"aurora-image:snapshot-e30a600006c915c7a0c4b9ae7db84aeaede807ba23832d5c889dde85805afb79.hex");
   always @(posedge writing) begin write_addr=A; armed=1; end
   // Digital reads inputs before publishing driver changes in a propagation
   // step. Preserve data present during WE, before the bus driver releases on
@@ -8927,7 +8927,7 @@ module DIG_EEPROM_32_24_Storage(input [23:0] A,input CS,WE,OE,input [31:0] Din,o
   reg armed=0;
   wire writing=CS && WE;
   reg [63:0] read_value=0;
-  initial memory_id=$aurora_mem_new(24,32,"aurora-storage:aurora-image:snapshot-544427b06ae86d8a745a168073c6d3a47a62196a4a912b4a852e6f2602713ba3.hex");
+  initial memory_id=$aurora_mem_new(24,32,"aurora-storage:aurora-image:snapshot-016464ad2cbbf6962838d34199dbded345dd735c167e147c4e37205265b6645f.hex");
   always @(posedge writing) begin write_addr=A; armed=1; end
   // Digital reads inputs before publishing driver changes in a propagation
   // step. Preserve data present during WE, before the bus driver releases on
