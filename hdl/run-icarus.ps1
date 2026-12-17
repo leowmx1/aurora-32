@@ -4,7 +4,7 @@ param(
   [int]$ClockHz = 120000,
   [int]$Cycles = 12000000,
   [int]$TelnetPort = 8082,
-  [switch]$Headless,
+  [switch]$Verbose,[switch]$Headless,
   [switch]$ExportOnly,
   [switch]$Rebuild,
   [string]$StorageFile = (Join-Path $PSScriptRoot '../storage/state/hdl-storage.bin'),
@@ -49,7 +49,11 @@ $watch=[Diagnostics.Stopwatch]::StartNew()
 $previousStorageFile=$env:AURORA_HDL_STORAGE_FILE
 try {
   $env:AURORA_HDL_STORAGE_FILE=if($VolatileStorage){''}else{[IO.Path]::GetFullPath($StorageFile)}
-  & "$sim/vvp.exe" -M $native -M "$sim/../lib/ivl" "$out/aurora.vvp" "+cycles=$Cycles" "+half_ns=$half"
+  if($Verbose -or $Headless) {
+    & "$sim/vvp.exe" -M $native -M "$sim/../lib/ivl" "$out/aurora.vvp" "+cycles=$Cycles" "+half_ns=$half"
+  } else {
+    & "$sim/vvp.exe" -M $native -M "$sim/../lib/ivl" "$out/aurora.vvp" "+cycles=$Cycles" "+half_ns=$half" > $null
+  }
   $status=$LASTEXITCODE
 } finally { $env:AURORA_HDL_STORAGE_FILE=$previousStorageFile }
 $watch.Stop()

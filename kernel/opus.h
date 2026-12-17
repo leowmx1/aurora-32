@@ -2,6 +2,7 @@
 #define AURORA_KERNEL_OPUS_H
 
 enum { OPUS_CTRL=0x0f000000u, OPUS_LENGTH, OPUS_DATA, OPUS_FREE, OPUS_STATUS };
+static kernel_file opus_source;
 static aurora_word_t opus_offset, opus_remaining, opus_epoch;
 static volatile aurora_word_t opus_extra_quantum;
 
@@ -34,11 +35,14 @@ kernel_opus(aurora_word_t command, aurora_word_t file, aurora_word_t reserved) {
     if(shell_fs_busy) return AURORA_EBUSY;
     kernel_file f;
     if(!fs_get(file,&f)) return AURORA_ENOENT;
+    if(!fs_allowed(&f,0)) return AURORA_EPERM;
     if(fs_format(&f)!=7u || !f.words || f.words>4194304u) return AURORA_EINVAL;
     if(storage_read(f.offset)!=0x5367674fu) return AURORA_EINVAL;
     aurora.Write(OPUS_CTRL,1u);
     if(aurora.Read(OPUS_FREE)!=2048u) return AURORA_EIO;
-    user_file_refs[file]=1u;
+    if(!user_file_refs[file])user_file_refs[file]=1u;
+    opus_source.id=f.id;opus_source.type=f.type;opus_source.offset=f.offset;
+    opus_source.words=f.words;opus_source.checksum=f.checksum;
     opus_owner=current_process;
     opus_offset=f.offset;
     opus_remaining=f.words;
@@ -49,11 +53,16 @@ kernel_opus(aurora_word_t command, aurora_word_t file, aurora_word_t reserved) {
   if(!opus_owner) return AURORA_EPERM;
   if(command==4u) { kernel_opus_stop(); return AURORA_OK; }
   if(command==3u) return aurora.Read(OPUS_STATUS);
-  if(opus_epoch!=fs_epoch) return AURORA_EIO;
+  if(user_dispatch_paused || (!fs_words && shell_fs_busy))return AURORA_EBUSY;
+  if(!fs_words || opus_epoch!=fs_epoch){
+    int check=fs_stream_check(&opus_source,opus_owner);
+    if(check<0)return check;
+    if(fs_format(&opus_source)!=7u)return AURORA_EIO;
+    opus_epoch=fs_epoch;
+  }
   if(command==2u) { aurora.Write(OPUS_CTRL,2u); return AURORA_OK; }
   /* The opened file is pinned and its epoch checked above. Independent
    * Storage reads may interleave with shell reads; LDMA pauses all users. */
-  if(user_dispatch_paused) return AURORA_EBUSY;
   if(aurora.Read(OPUS_STATUS)&12u) return AURORA_EIO;
   aurora_word_t count=aurora.Read(OPUS_FREE);
   if(count>256u) count=256u;

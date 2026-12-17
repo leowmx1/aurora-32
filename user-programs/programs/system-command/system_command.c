@@ -1,5 +1,11 @@
 #include <aurora.h>
+#if AURORA_COMMAND_ID==26
+#define AURORA_PANEL 1
+#define UI_KIND 6
+#define UI_CHROME 0x952e
+#endif
 #include <aurora_system.h>
+#include <aurora_size.h>
 AURORA_USER_PROGRAM;
 #ifndef AURORA_COMMAND_ID
 #define AURORA_COMMAND_ID 1
@@ -8,6 +14,7 @@ static aurora_word_t args[128],io[256],packet[192],meta[8],proc[72];
 static aurora_fs_info info;
 static aurora_fs_read_request read_request;
 static int exit_status;
+static aurora_word_t option[128];
 static aurora_io_buffer text_out __attribute__((section(".noinit")));
 static void flush(void) {
   system.io.buffer.Flush(&text_out);
@@ -40,7 +47,7 @@ static void hex_word(aurora_word_t value) {
   }
 }
 static void file_size(aurora_word_t value) {
-  number(value);put(" words (");number(value*4u);put(" bytes)");
+  put(aurora_size(value));put(" (");number(value);put(" words)");
 }
 static void percent(aurora_word_t used,aurora_word_t total) {
   /* Long division keeps the intermediate below total*10, even for a full
@@ -51,11 +58,7 @@ static void percent(aurora_word_t used,aurora_word_t total) {
   }
   number(value/100u);put(".");if(value%100u<10u) put("0");number(value%100u);put("%");
 }
-static void storage_size(aurora_word_t value) {
-  number(value);put(" words (");
-  aurora_word_t hundredths=(value/262144u)*100u+(value%262144u)*100u/262144u;
-  number(hundredths/100u);put(".");if(hundredths%100u<10u) put("0");number(hundredths%100u);put(" MiB)");
-}
+static void storage_size(aurora_word_t value) { put(aurora_size(value)); }
 static void signed_number(int value) {
   if(value<0) { system.io.buffer.Char(&text_out,'-');number(0u-(aurora_word_t)value); }else number((aurora_word_t)value);
 }
@@ -66,11 +69,26 @@ static int admin(aurora_word_t op,aurora_word_t a,aurora_word_t b) {
   flush();
   int s;do { s=system.Admin(op,a,b);if(s==AURORA_EBUSY) system.Yield(); }while(s==AURORA_EBUSY);return s;
 }
-static int error(int status) { if(status<0) { exit_status=1;put("Error: ");signed_number(status);put("\n");return 1; }return 0; }
+static int error(int status) { if(status<0) { exit_status=1;put("Error: ");signed_number(status);put(" - ");put(aurora_error_text(status));put("\n");return 1; }return 0; }
 static aurora_word_t *next(aurora_word_t **rest) {
   aurora_word_t *p=*rest;while(*p==' ') ++p;aurora_word_t *start=p;
   while(*p && *p!=' ') ++p;if(*p) *p++=0u;while(*p==' ') ++p;*rest=p;return start;
 }
+static void options(const char *allowed,const char *usage) {
+  if(equal(args,"--help") || equal(args,"-h")) { put(usage);put("\n");finish(0); }
+  aurora_word_t *rest=args;
+  while(rest[0]=='-' && rest[1] && rest[1]!=' ') {
+    aurora_word_t *flag=next(&rest);
+    if(equal(flag,"--")) break;
+    for(aurora_word_t i=1u;flag[i];++i) {
+      aurora_word_t j=0u;while(allowed[j] && allowed[j]!=flag[i]) ++j;
+      if(!allowed[j] || flag[i]>=128u) { put(usage);put("\n");finish(1); }
+      option[flag[i]]=1u;
+    }
+  }
+  if(rest!=args) copy(args,rest);
+}
+static void two(aurora_word_t n) { if(n<10u) put("0");number(n); }
 static const char *label(aurora_word_t f) {
   switch(f) { case 1:return "EXE";case 2:return "TXT";case 3:return "SRC";case 4:return "MID";
     case 5:return "REG";case 6:return "CFG";case 8:return "DIR";default:return "BIN"; }
@@ -91,37 +109,54 @@ static void list(const aurora_word_t *path) {
     else { s=system.fs.Format(listing[count].id);if(error(s)) return;listing_format[count]=(aurora_word_t)s; }
     aurora_word_t len=0u;while(listing[count].name[len]) ++len;if(len>width) width=len;
   }
-  put("NAME");spaces(width-4u);put("  TYPE  SIZE (words)\n");
+  if(!option['1']) { put("NAME");spaces(width-4u);put("  TYPE       SIZE\n"); }
   for(aurora_word_t n=0u;n<count;++n) {
-    aurora_fs_info *f=&listing[n];words(f->name);aurora_word_t len=0u;while(f->name[len]) ++len;
-    spaces(width-len);put("  ");put(label(listing_format[n]));put("   ");
-    aurora_word_t digits=1u;for(aurora_word_t v=f->words;v>=10u;v/=10u) ++digits;
-    spaces(12u-digits);number(f->words);put("\n");
+    aurora_word_t index=option['r']?count-n-1u:n;
+    aurora_fs_info *f=&listing[index];
+    if(option['d'] && f->type!=3u) continue;
+    words(f->name);if(option['1']) { put("\n");continue; }aurora_word_t len=0u;while(f->name[len]) ++len;
+    spaces(width-len);put("  ");put(label(listing_format[index]));put("   ");
+    const char *size=aurora_size(f->words);
+    aurora_word_t digits=0u;while(size[digits]) ++digits;
+    spaces(9u-digits);put(size);put("\n");
   }
 }
 static void tree(aurora_word_t id,aurora_word_t depth) {
   if(depth>AURORA_FS_MAX_FILES) return;
   for(aurora_word_t n=0u;;++n) {
     int s=system.fs.List(id,n,&info);if(s<=0) { error(s);return; }
+    if(option['d'] && info.type!=3u) continue;
     for(aurora_word_t j=0u;j<=depth;++j) put("  ");words(info.name);
     aurora_word_t child=info.id,dir=info.type==3u;if(dir) put("/");put("\n");
-    if(dir) tree(child,depth+1u);
+    if(dir && !option['1']) tree(child,depth+1u);
   }
 }
-static int stream(int id,int display) {
+static int stream_data(int id,int display) {
   flush();
   read_request.id=(aurora_word_t)id;read_request.offset=0u;read_request.buffer=address(io);
-  aurora_word_t sum=0u;
+  aurora_word_t sum=0u,line=1u,start=1u;
   for(;;) {
     read_request.count=256u;int n=system.fs.Read(&read_request);if(n<0) return n;if(!n) break;
     for(int j=0;j<n;++j) sum+=io[j];
-    if(display) for(aurora_word_t at=0u;at<(aurora_word_t)n;at+=64u) {
+    if(display && option['n']) {
+      for(int j=0;j<n;++j) {
+        if(start) { number(line++);put("  "); }
+        system.io.buffer.Char(&text_out,io[j]);start=io[j]=='\n';
+      }
+    } else if(display) for(aurora_word_t at=0u;at<(aurora_word_t)n;at+=64u) {
       aurora_word_t count=(aurora_word_t)n-at;if(count>64u) count=64u;
       if(system.io.Write(io+at,count)!=(int)count) return AURORA_EIO;
     }
     read_request.offset+=(aurora_word_t)n;
   }
   return display?0:(sum==meta[0]?0:AURORA_EIO);
+}
+static int stream(int id,int display) {
+  int locked=system.fs.LockShared(id);
+  if(locked<0 && locked!=AURORA_EPERM) return locked;
+  int result=stream_data(id,display);
+  if(!locked) system.fs.Unlock(id);
+  return result;
 }
 static void verify_directory(aurora_word_t id) {
   for(aurora_word_t n=0u;;++n) {
@@ -149,13 +184,13 @@ static void performance_status(void) {
   if(packet[2]) { metric("Pending period  : ",packet[2]," clocks/IRQ");metric("Relax ticks     : ",packet[3]," / 4"); }
   metric("Tick IRQs       : ",packet[4],"");metric("User dispatches : ",packet[5],"");
   metric("Period changes  : ",packet[6],"");metric("Keyboard IRQs   : ",packet[7],"");metric("Telnet IRQs     : ",packet[8],"");
-  metric("User processes  : ",packet[12]," / 4");metric("Runnable        : ",packet[13],"");
+  metric("User processes  : ",packet[12]," / 32");metric("Runnable        : ",packet[13],"");
   metric("Waiting         : ",packet[14],"");metric("Timed sleepers  : ",packet[15],"");
-  metric("Foreground      : ",packet[17],"");metric("Background      : ",packet[16],"");
+  metric("Foreground      : ",packet[17],"");metric("Background      : ",packet[16],"");metric("Graphical       : ",packet[23],"");
   put("Graphics owner  : ");owner(packet[9]);put("\nMIDI owner      : ");owner(packet[10]);put(packet[11]?" (playing)\n":" (idle)\n");
   metric("Keyboard drops  : ",packet[18],"");metric("Telnet drops    : ",packet[19],"");
-  metric("Live event drops: ",packet[20],"");metric("Storage image   : ",packet[21]," words");
-  metric("Directory items : ",packet[22],"");put(packet[23]?"Local console   : screen\n":"Local console   : device\n");
+  metric("Live event drops: ",packet[20],"");put("Storage image   : ");storage_size(packet[21]);put("\n");
+  metric("Directory items : ",packet[22],"");put("Local console   : device\n");
   put("Counts wrap at 2^32; this command is a user.\n");
 }
 static void performance_bench(void) {
@@ -259,20 +294,151 @@ static void registry_key(aurora_word_t event) {
 }
 static void registry_prompt(void) { put("setting:");words(reg_cwd);put(" > ");flush(); }
 
+#if AURORA_COMMAND_ID==26
+#include "settings_view.h"
+#endif
+#include "filters.h"
 __attribute__((noreturn)) void _start(void) {
   aurora.SetUpStackPointer();system.io.buffer.Begin(&text_out);system.Arguments(args,128u);
+  #if AURORA_COMMAND_ID==1
+  options("1dr","ls [-1dr] [PATH]");
+  #endif
+  #if AURORA_COMMAND_ID==2
+  options("1dr","programs [-1dr] [PATH]");
+  #endif
+  #if AURORA_COMMAND_ID==3
+  options("1d","tree [-1d] [PATH]");
+  #endif
+  #if AURORA_COMMAND_ID==4
+  options("n","cat [-n] [FILE]");
+  #endif
+  #if AURORA_COMMAND_ID==5
+  options("pv","mkdir [-pv] DIR");
+  #endif
+  #if AURORA_COMMAND_ID==6
+  options("cv","touch [-cv] FILE");
+  #endif
+  #if AURORA_COMMAND_ID==7
+  options("rfv","rm [-rfv] PATH");
+  #endif
+  #if AURORA_COMMAND_ID==8
+  options("v","rename [-v] PATH NAME");
+  #endif
+  #if AURORA_COMMAND_ID==9
+  options("v","mv [-v] PATH DEST");
+  #endif
+  #if AURORA_COMMAND_ID==10
+  options("sc","stat [-sc] FILE");
+  #endif
+  #if AURORA_COMMAND_ID==11
+  options("q","verify [-q] FILE|all");
+  #endif
+  #if AURORA_COMMAND_ID==12
+  options("s","df [-s]");
+  #endif
+  #if AURORA_COMMAND_ID==13
+  options("q","mount [-q]");
+  #endif
+  #if AURORA_COMMAND_ID==14
+  options("abfg","ps [-abfg]");
+  #endif
+  #if AURORA_COMMAND_ID==15
+  options("q","kill [-q] SLOT");
+  #endif
+  #if AURORA_COMMAND_ID==16
+  options("mt","uptime [-m|-t]");
+  #endif
+  #if AURORA_COMMAND_ID==17
+  options("n","echo [-n] TEXT");
+  #endif
+  #if AURORA_COMMAND_ID==18
+  options("cv","about [-c|-v] [cpu|mem|devices|version]");
+  #endif
+  #if AURORA_COMMAND_ID==19
+  options("s","version [-s]");
+  #endif
+  #if AURORA_COMMAND_ID==20
+  options("d","netstat [-d]");
+  #endif
+  #if AURORA_COMMAND_ID==21
+  options("s","mem [-s]");
+  #endif
+  #if AURORA_COMMAND_ID==22
+  options("s","devices [-s]");
+  #endif
+  #if AURORA_COMMAND_ID==23
+  options("q","selftest [-q]");
+  #endif
+  #if AURORA_COMMAND_ID==24
+  options("t","clear [-t]");
+  #endif
+  #if AURORA_COMMAND_ID==25
+  options("d","halt [-d]");
+  #elif AURORA_COMMAND_ID==36
+  options("d","reboot [-d]");
+  #endif
+  #if AURORA_COMMAND_ID==26
+  if((!*args || equal(args,"/sys/registry")) && ui_begin("Settings",1,0,UI_TEAL))settings_gui();
+  options("lc","setting [-lc] [COMMAND]");
+  #endif
+  #if AURORA_COMMAND_ID==27
+  options("f","help [-f]");
+  #endif
+  #if AURORA_COMMAND_ID==28
+  options("s","passwd [-s]");
+  #endif
+  #if AURORA_COMMAND_ID==32
+  options("b","perf [-b|bench]");
+  #endif
+  #if AURORA_COMMAND_ID==33
+  options("nv","cp [-nv] FILE DEST");
+  #endif
+  #if AURORA_COMMAND_ID==34
+  options("v","useradd [-v] NAME");
+  #endif
+  #if AURORA_COMMAND_ID==35
+  options("l","chmod USER rwx|0..7|default PATH | chmod -l PATH");
+  #endif
+  #if AURORA_COMMAND_ID==37
+  options("i","grep [-i] PATTERN [FILE]");
+  #elif AURORA_COMMAND_ID==38
+  options("lwc","wc [-lwc] [FILE]");
+  #elif AURORA_COMMAND_ID==39
+  options("n","top [-n COUNT]");
+  monitor();
+  #endif
   #if AURORA_COMMAND_ID==1
   list(args);
   #elif AURORA_COMMAND_ID==2
   list(*args?args:(aurora_word_t*)"/usr");
   #elif AURORA_COMMAND_ID==3
   { int id=system.fs.Open((const char*)args);if(!error(id)) { put("/\n");tree(id,0u); } }
-  #elif AURORA_COMMAND_ID==4
-  { int id=system.fs.Open((const char*)args);if(!error(id)) {
-      if(system.fs.Info(id,&info)<0 || info.type!=2u) put("Not a text file.\n");else { error(stream(id,1));put("\n"); }
-    } }
-  #elif AURORA_COMMAND_ID>=5 && AURORA_COMMAND_ID<=9
-  { aurora_word_t *rest=args,*path=next(&rest);error(admin(AURORA_COMMAND_ID-4,address(path),address(rest))); }
+  #elif AURORA_COMMAND_ID==4 || AURORA_COMMAND_ID==37 || AURORA_COMMAND_ID==38
+  filter();
+  #elif (AURORA_COMMAND_ID>=5 && AURORA_COMMAND_ID<=9) || AURORA_COMMAND_ID==33
+  { aurora_word_t *rest=args,*path=next(&rest);
+    int pair=AURORA_COMMAND_ID>=8;
+    if(!*path || (pair?!*rest:*rest!=0u)) { put("Invalid operands. Use --help.\n");finish(1); }
+    if(AURORA_COMMAND_ID==5 && option['p']) {
+      for(aurora_word_t i=1u;path[i];++i) if(path[i]=='/' && path[i-1u]!='/') {
+        path[i]=0u;int made=admin(1u,address(path),0u);path[i]='/';
+        if(made<0 && made!=AURORA_EEXIST) { error(made);finish(1); }
+      }
+    }
+    if(AURORA_COMMAND_ID==6 && option['c']) {
+      int id=system.fs.Open((const char*)path);
+      if(id==AURORA_ENOENT) finish(0);
+      error(id);finish(exit_status);
+    }
+    int result=admin(AURORA_COMMAND_ID==33?23u:AURORA_COMMAND_ID==7 && option['r']?24u:AURORA_COMMAND_ID-4,address(path),address(rest));
+    if(AURORA_COMMAND_ID==7 && option['f'] && result==AURORA_ENOENT) finish(0);
+    if(result==AURORA_EEXIST && AURORA_COMMAND_ID==5 && option['p']) {
+      int id=system.fs.Open((const char*)path);
+      if(id>=0 && system.fs.Info(id,&info)>=0 && info.type==3u) finish(0);
+    }
+    if(result==AURORA_EEXIST && (AURORA_COMMAND_ID==6 || option['n'])) finish(0);
+    if(!error(result) && option['v']) { words(path);if(pair) { put(" -> ");words(rest); }put("\n"); }
+  }
   #elif AURORA_COMMAND_ID==10 || AURORA_COMMAND_ID==11
   #if AURORA_COMMAND_ID==11
   if(equal(args,"all")) { verify_directory(0u);finish(exit_status); }
@@ -280,6 +446,11 @@ __attribute__((noreturn)) void _start(void) {
   { int id=system.fs.Open((const char*)args);if(!error(id) && !error(admin(6u,id,address(meta)))) {
     #if AURORA_COMMAND_ID==10
     if(!error(system.fs.Info(id,&info))) {
+      if(option['s'] || option['c']) {
+        if(option['s']) { file_size(info.words);put("\n"); }
+        if(option['c']) { hex_word(meta[0]);put("\n"); }
+        finish(0);
+      }
       put("Name:         ");words(info.name);
       put("\nFormat:       ");put(label(meta[3]));
       put("\nSize:         ");file_size(info.words);
@@ -289,40 +460,61 @@ __attribute__((noreturn)) void _start(void) {
       put("\nSum:          ");hex_word(meta[0]);put("\n");
     }
     #else
-    if(!error(stream(id,0))) put("File verified.\n");
+    if(!error(stream(id,0)) && !option['q']) put("File verified.\n");
     #endif
   } }
   #elif AURORA_COMMAND_ID==12
   if(!error(admin(17u,address(meta),0u))) {
     if(!meta[0] || meta[3]>meta[0]) { put("Invalid storage usage.\n");finish(1); }
-    put("STORAGE (32-bit words)\nTotal: ");storage_size(meta[0]);put("\nUsed:  ");storage_size(meta[3]);put("  ");percent(meta[3],meta[0]);put("\n");
+    if(option['s']) { percent(meta[3],meta[0]);put(" used\n");finish(0); }
+    put("STORAGE\nTotal: ");storage_size(meta[0]);put("\nUsed:  ");storage_size(meta[3]);put("  ");percent(meta[3],meta[0]);put("\n");
     put("Free:  ");storage_size(meta[0]-meta[3]);put("  ");percent(meta[0]-meta[3],meta[0]);put("\n");
     put("Contents: ");storage_size(meta[5]);put("\nReserved: ");storage_size(meta[7]);put("\nMetadata: ");storage_size(meta[2]);put("\nImage end: ");storage_size(meta[1]);put("\n");
     put("Files: ");number(meta[4]);put("  Directories: ");number(meta[6]);put("\n");
     put("Used includes metadata and reserved file space.\n");
   }
   #elif AURORA_COMMAND_ID==13
-  if(!error(admin(18u,0u,0u))) put("Storage mounted.\n");
+  if(!error(admin(18u,0u,0u)) && !option['q']) put("Storage mounted.\n");
   #elif AURORA_COMMAND_ID==14
-  put("SLOT BASE(words) CONSOLE ROLE STATE    NAME\n");
+  put("ID USER        BASE     TTY ROLE STATE    NAME\n");
   int end=admin(22u,0u,0u);if(end<0) { error(end);finish(1); }
   for(aurora_word_t i=0u;i<(aurora_word_t)end;++i) if(!error(admin(7u,i,address(proc)))) {
-    if(i && !proc[0] && !proc[8]) continue;
-    number(i);spaces(4u);if(i) number(proc[1]);else put("-");spaces(4u);
-    put(proc[2]?"remote  ":"local   ");put(!i?"sys  ":proc[3]?"bg   ":"fg   ");
+    if(i && !proc[0] && (!proc[8] || !option['a'])) continue;
+    if((option['g'] && proc[3]!=2) || (option['b'] && proc[3]!=1) || (option['f'] && (!i || proc[3]))) continue;
+    if(error(admin(28u,i,address(packet)))) continue;
+    if(i<10u) spaces(1u);number(i);put(" ");
+    aurora_word_t width=0u;while(packet[width] && width<11u) { system.io.buffer.Char(&text_out,packet[width]);++width; }
+    spaces(12u-width);
+    aurora_word_t digits=1u;for(aurora_word_t v=proc[1];v>=10u;v/=10u) ++digits;
+    if(i) number(proc[1]);else put("-");
+    spaces(9u-digits);
+    put(proc[2]?"net ":"loc ");put(!i?"sys  ":proc[3]==2?"gui  ":proc[3]?"bg   ":"fg   ");
     put(proc[0]?(proc[4]==2u?"sleeping ":proc[4]?"waiting  ":"running  "):"exited   ");
     if(i) words(proc+8u);else put("SYSTEM");
     if(!proc[0]) { put(" exit=");signed_number((int)proc[5]); }put("\n");
   }
   #elif AURORA_COMMAND_ID==15
-  { aurora_word_t id=0u;for(aurora_word_t i=0u;args[i]>='0' && args[i]<='9';++i) id=id*10u+args[i]-'0';if(!error(admin(8u,id,0u))) put("Process terminated.\n"); }
+  { aurora_word_t id=0u;
+    for(aurora_word_t i=0u;args[i];++i) {
+      if(args[i]<'0' || args[i]>'9' || id>32u) { put("Invalid slot.\n");finish(1); }
+      id=id*10u+args[i]-'0';
+    }
+    if(!error(admin(8u,id,0u)) && !option['q']) put("Process terminated.\n"); }
   #elif AURORA_COMMAND_ID==16
-  number(system.TimeMs());put(" ms\n");
+  { if(error(admin(21u,address(packet),0u))) finish(1);
+    aurora_word_t ms=packet[0];
+    if(option['m'] && option['t']) finish(1);
+    if(!option['t']) { number(ms);put(" ms\n"); }
+    if(!option['m']) { number(ms/3600000u);put(":");two(ms/60000u%60u);put(":");two(ms/1000u%60u);put(".");number(ms/100u%10u);put("\n"); }
+  }
   #elif AURORA_COMMAND_ID==17
-  words(args);put("\n");
+  words(args);if(!option['n']) put("\n");
   #elif AURORA_COMMAND_ID==18 || AURORA_COMMAND_ID==19 || AURORA_COMMAND_ID==21 || AURORA_COMMAND_ID==22
+  if(option['c']) copy(args,(const aurora_word_t*)"cpu");
+  if(option['v']) copy(args,(const aurora_word_t*)"version");
+  if(option['s']) { put(AURORA_COMMAND_ID==21?"ROM RAM KSTACK UROM URAM USTACK\n":AURORA_COMMAND_ID==22?"04..0F keyboard to Opus\n":"Aurora-32 ABI 3\n");finish(0); }
   if(AURORA_COMMAND_ID==21 || equal(args,"mem"))
-    put("ROM 00000000 | RAM 01000000 | KSTACK 02000000\nUROM 80000000 | URAM 81000000 | USTACK 82000000\nShared base/limit; 16777216 words per region. 32 user slots.\n");
+    put("ROM 00000000 | RAM 01000000 | KSTACK 02000000\nUROM 80000000 | URAM 81000000 | USTACK 82000000\nShared base/limit; 64 MiB per region. 32 user slots.\n");
   else if(AURORA_COMMAND_ID==22 || equal(args,"devices"))
     put("04 keyboard | 05 terminal | 06 telnet | 07 tick\n08 timer | 09 graphics | 0A MIDI | 0B storage\n0C LDMA | 0D base/limit | 0E tick cycles\n0F Opus audio\n");
   else if(equal(args,"cpu"))
@@ -332,14 +524,22 @@ __attribute__((noreturn)) void _start(void) {
     if(AURORA_COMMAND_ID==18 && !*args) put("about cpu | mem | devices | version\n");
   } else { put("about [cpu|mem|devices|version]\n");exit_status=1; }
   #elif AURORA_COMMAND_ID==20
-  if(!error(admin(15u,address(meta),0u))) { put("Telnet RX: ");number(meta[0]);put(" TX: ");number(meta[1]);put("\nRX drops: ");number(meta[2]);put(" Keyboard drops: ");number(meta[3]);put("\n"); }
+  if(!error(admin(15u,address(meta),0u))) { if(!option['d']) { put("Telnet RX: ");number(meta[0]);put(" TX: ");number(meta[1]);put("\n"); }put("RX drops: ");number(meta[2]);put(" Keyboard drops: ");number(meta[3]);put("\n"); }
   #elif AURORA_COMMAND_ID==23
-  error(admin(13u,0u,0u));
+  error(admin(13u,option['q'],0u));
   #elif AURORA_COMMAND_ID==24
   error(admin(16u,0u,0u));
+  if(option['t']) { put("Aurora-32 System Console\n"); }
   #elif AURORA_COMMAND_ID==25
+  if(*args) { put("halt [-d]\n");finish(1); }
+  if(option['d']) { put("Halting in 3 seconds.\n");flush();system.Sleep(3000u); }
   error(admin(14u,0u,0u));
+  #elif AURORA_COMMAND_ID==36
+  if(*args) { put("reboot [-d]\n");finish(1); }
+  if(option['d']) { put("Restarting in 3 seconds.\n");flush();system.Sleep(3000u); }
+  error(admin(14u,1u,0u));
   #elif AURORA_COMMAND_ID==26
+  if(option['l']) copy(args,(const aurora_word_t*)"list");
   if(equal(args,"/sys/registry")) args[0]=0u;
   if(*args) { setting(args);finish(exit_status); }
   system.DeferEvents();if(system.io.Subscribe(registry_key)<0) finish(1);
@@ -351,11 +551,14 @@ __attribute__((noreturn)) void _start(void) {
     input_overflow=ready=used=0u;registry_prompt();flush();system.ResumeEvents();
   }
   #elif AURORA_COMMAND_ID==27
-  put("FILES\n  ls [PATH] | tree [PATH] | cat FILE\n  stat FILE | verify FILE | df | mount\n  mkdir DIR | touch FILE | rm PATH\n  mv PATH DEST | rename PATH NAME\nSYSTEM\n  ps | kill SLOT | uptime | selftest\n  perf [bench] | netstat | halt\n  setting [COMMAND] | passwd | logout\nABOUT\n  about [cpu|mem|devices|version]\nCONSOLE\n  console screen|device | clear | echo TEXT\n  color [HEX] | bgcolor [HEX] | fontsize [SIZE]\nSHELL\n  cd [PATH] | pwd | path | history\n  run [-d] NAME [ARGS] | quickrun NAME [ARGS]\n  NAME [ARGS] runs or opens a file.\n  Append & to start in the background.\n");
-  #elif AURORA_COMMAND_ID==28
-  if(*args) { put("Use passwd without arguments.\n");finish(1); }
+  if(option['f']) { put("ls -1dr | tree -1d | cat -n | mkdir -p\nrm -rfv | cp -nv | stat -sc | df -s\n");finish(0); }
+  put("FILES\n  ls [PATH] | tree [PATH] | cat FILE\n  stat FILE | verify FILE | df | mount\n  mkdir DIR | touch FILE | rm [-rf] PATH\n  chmod USER MODE PATH | chmod -l PATH\n  cp FILE DEST | mv PATH DEST | rename PATH NAME\nSYSTEM\n  top [-n COUNT] | ps | kill SLOT | uptime | selftest\n  bg SLOT | fg [SLOT] | Ctrl+Z to detach\n  perf [bench] | netstat | reboot | halt\n  setting [COMMAND] | passwd | logout\n  users | whoami | login | su NAME | useradd NAME\n  sudo NAME [ARGS] (session authorization)\nABOUT\n  about [cpu|mem|devices|version]\nCONSOLE\n  clear | echo TEXT | terminal | explorer\nSHELL\n  Tab complete, Up/Down history\n  cmd < FILE | grep TEXT | wc -l > FILE\n  >> appends. Foreground text only.\n  cd [PATH] | pwd | path | history\n  run [-d] NAME [ARGS] | quickrun NAME [ARGS]\n  NAME [ARGS] runs or opens a file.\n  Use --help on a command. Append & for background.\n");
+  #elif AURORA_COMMAND_ID==28 || AURORA_COMMAND_ID==34
+  if(AURORA_COMMAND_ID==34 && !*args) { put("useradd NAME\n");finish(1); }
+  if(option['s']) { put(admin(19u,0u,0u)>0?"Password set.\n":"No password.\n");finish(0); }
+  if(AURORA_COMMAND_ID==28 && *args) { put("Use passwd without arguments.\n");finish(1); }
   system.DeferEvents();if(system.io.Subscribe(registry_key)<0) finish(1);input_hidden=1u;
-  aurora_word_t phase=admin(19u,0u,0u)>0?1u:2u;
+  aurora_word_t phase=AURORA_COMMAND_ID==28 && admin(19u,0u,0u)>0?1u:2u;
   put(phase==1u?"Current password: ":"New password (8..63): ");flush();system.ResumeEvents();
   for(;;) {
     if(!ready) { system.WaitEvent();continue; }
@@ -368,25 +571,43 @@ __attribute__((noreturn)) void _start(void) {
       else { copy(new_password,input);phase=3u;put("Confirm password: "); }
     } else {
       aurora_word_t i=0u;while(input[i] && input[i]==new_password[i]) ++i;
-      if(input[i]!=new_password[i]) put("Passwords do not match.\n");
+      if(input[i]!=new_password[i]) { put("Passwords do not match.\n");exit_status=1; }
+      else if(AURORA_COMMAND_ID==34) { if(!error(admin(25u,address(new_password),address(args)))) { put("User created.\n");if(option['v']) { put("/home/");words(args);put("\n"); } } }
       else if(!error(admin(20u,address(new_password),address(previous_password)))) put("Password saved.\n");
       for(i=0u;i<64u;++i) new_password[i]=previous_password[i]=input[i]=0u;
-      finish(0);
+      finish(exit_status);
     }
     for(aurora_word_t i=0u;i<128u;++i) input[i]=0u;
     used=ready=0u;flush();system.ResumeEvents();
   }
-  #elif AURORA_COMMAND_ID>=29 && AURORA_COMMAND_ID<=31
-  {
-    const char *key=AURORA_COMMAND_ID==29?"console/local/color":
-      AURORA_COMMAND_ID==30?"console/local/bgcolor":"console/local/font";
-    if(*args) error(admin(10u,address(key),address(args)));
-    else if(!error(admin(11u,address(key),address(packet)))) { words(packet);put("\n"); }
-  }
   #elif AURORA_COMMAND_ID==32
-  if(!*args) performance_status();
+  if(option['b']) performance_bench();
+  else if(!*args) performance_status();
   else if(equal(args,"bench")) performance_bench();
   else { put("perf [bench]\n");exit_status=1; }
+  #elif AURORA_COMMAND_ID==35
+  if(option['l']) {
+    if(error(admin(27u,address(args),address(proc)))) finish(1);
+    for(aurora_word_t i=0u;i<=16u;++i) if(proc[i]<8u) {
+      if(error(admin(28u,256u+i,address(packet)))) finish(1);
+      words(packet);put("  ");put(proc[i]&4u?"r":"-");put(proc[i]&2u?"w":"-");put(proc[i]&1u?"x":"-");put("\n");
+    }
+  } else {
+    aurora_word_t *rest=args,*name=next(&rest),*mode=next(&rest);
+    aurora_word_t n=0u;while(name[n]) ++n;
+    if(!n || n>31u || !*mode || !*rest) { put("chmod USER MODE PATH\n");finish(1); }
+    copy(packet,name);packet[32]=0u;
+    if(equal(mode,"default")) packet[32]=8u;
+    else if(!mode[1] && *mode>='0' && *mode<='7') packet[32]=*mode-'0';
+    else while(*mode) {
+      if(*mode=='r') packet[32]|=4u;
+      else if(*mode=='w') packet[32]|=2u;
+      else if(*mode=='x') packet[32]|=1u;
+      else if(*mode!='-') { put("Invalid mode.\n");finish(1); }
+      ++mode;
+    }
+    error(admin(26u,address(rest),address(packet)));
+  }
   #endif
   finish(exit_status);for(;;) {}
 }

@@ -1,5 +1,6 @@
 #ifndef AURORA_MIDI_STREAM_H
 #define AURORA_MIDI_STREAM_H
+static kernel_file stream_file;
 static aurora_word_t stream_source,stream_count,stream_pos,stream_time,stream_sum;
 static aurora_word_t stream_checksum,stream_total,stream_group,stream_shift,stream_speed,stream_epoch,stream_divisor,stream_channels;
 
@@ -35,7 +36,12 @@ __attribute__((noinline)) static void stream_append(aurora_word_t batch) {
   }
 }
 __attribute__((noinline)) static void stream_refill(aurora_word_t batch) {
-  if(fs_epoch!=stream_epoch) { stream_fail(AURORA_EIO);return; }
+  if(user_dispatch_paused || (!fs_words && shell_fs_busy))return;
+  if(!fs_words || fs_epoch!=stream_epoch){
+    int check=fs_stream_check(&stream_file,midi_owner);
+    if(check<0){stream_fail(check);return;}
+    stream_epoch=fs_epoch;
+  }
   aurora_word_t elapsed=aurora.Read(AURORA_TIMER_DEVICE)-score_start;
   aurora_word_t horizon=stream_time*100u/stream_speed;
   if(!user_dispatch_paused && (elapsed>=horizon || horizon-elapsed<3000u)) stream_append(batch);
@@ -54,6 +60,7 @@ kernel_midi_stream_open(aurora_word_t id,aurora_word_t flags,aurora_word_t reser
   if(shell_fs_busy) return AURORA_EBUSY;
   kernel_file f;
   if(!fs_get(id,&f)) return AURORA_ENOENT;
+    if(!fs_allowed(&f,0)) return AURORA_EPERM;
   if(f.type!=4u || f.words<8u) return AURORA_EINVAL;
   aurora_word_t h[8];
   for(aurora_word_t i=0u;i<8u;++i) h[i]=storage_read(f.offset+i);
@@ -68,7 +75,9 @@ kernel_midi_stream_open(aurora_word_t id,aurora_word_t flags,aurora_word_t reser
   /* Legacy file ABI. Never decode a whole dense song with IRQs masked. */
   kernel_midi_all_notes_off();
   midi_owner=current_process;
-  user_file_refs[id]=1u;
+  if(!user_file_refs[id])user_file_refs[id]=1u;
+  stream_file.id=f.id;stream_file.type=f.type;stream_file.offset=f.offset;
+  stream_file.words=f.words;stream_file.checksum=f.checksum;
   midi_stream_error=0;
   stream_source=f.offset+header;stream_count=h[2];stream_checksum=h[5];stream_total=h[4];
   stream_speed=flags>>1u;stream_shift=version==1u?14u:version==2u?16u:version+14u;

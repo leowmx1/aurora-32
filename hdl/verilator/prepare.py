@@ -3,6 +3,7 @@ from pathlib import Path
 import sys, re, hashlib, argparse
 parser=argparse.ArgumentParser()
 parser.add_argument('--fast-rom',action='store_true')
+parser.add_argument('--timed-delay',action='store_true',help='Keep the exported 1 ns propagation delay')
 parser.add_argument('--storage-image',type=Path,help='Load a v2.0 raw Storage snapshot without modifying the circuit')
 parser.add_argument('--rom-image',type=Path,help='Load a v2.0 raw kernel ROM snapshot without modifying the circuit')
 parser.add_argument('--images-only',action='store_true')
@@ -63,7 +64,26 @@ for name in names:text=text.replace('$aurora_'+name,'aurora_'+name)
 if fast_rom:
     # Verilator settles combinational dependencies as a unit; evaluate whether
     # Icarus's added ROM delta-glitch filter is unnecessary here. Actual Delay
-    # components retain their explicit delays. This variant requires comparison.
+    # components use a separate nonblocking update in the native speed
+    # model. This preserves the pipeline of propagation rounds but is not
+    # timing-equivalent for glitches. Keep the timed model for diagnostics.
+    if not args.timed_delay:
+        delay='always @(in) out <= #(1) in;'
+        if text.count(delay)!=1:raise ValueError("Unexpected Delay model")
+        text=text.replace(delay,'always @(in) out <= in;')
+    sel=re.search(r'\.sel\( (\w+) \),\s*\.in\( CS_Gr \)',text)
+    addr=sel and re.search(r'assign '+sel[1]+r' = (\w+)\[23:20\];',text)
+    gate=re.search(r'assign \w+ = \(s_clock & WE & CS_Grstat\);',text)
+    bus=re.search(r'// Gr\n  DIG_GraphicCard_[\s\S]*?DIG_Register_BUS_i\d+ \(\s*\.D\( (\w+) \)',text)
+    if addr and gate and bus and 'CS_GrTempRAMbegin' in text:
+        text=text.replace(gate[0],gate[0].replace(' & CS_Grstat',' & CS_Grstat & !bulk_gr')+f'''
+  integer bulk_result;
+  bit bulk_gr;
+  initial bulk_gr=(aurora_io(13,0,0,0,0)!=0);
+  always @(posedge s_clock) if(bulk_gr && WE && CS_Gr)
+    bulk_result=aurora_io(12,{addr[1]},{bus[1]},0,0);
+''')
+    else: raise ValueError("Unrecognized graphics register interface")
     text=text.replace('assign #1 D = decoded;','assign D = decoded;')
 # Export-only observation pin; does not add a gate or alter any circuit connection.
 top=text.index('module \\aurora-32 ')

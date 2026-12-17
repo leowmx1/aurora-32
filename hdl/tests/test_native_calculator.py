@@ -37,7 +37,7 @@ def command(text,expected=None,pattern=app):
     if expected is not None: assert expected in result,(text,expected,result)
     return result
 try:
-    wait(shell);command('calculator',pattern=app)
+    wait(rb'Login: $');command('root',pattern=shell);command('calculator -c',pattern=app)
     command('8*(3+2)','Result: 40')
     command('-8*(2+3-(-3-1+5))','Result: -32')
     command('1/3','Result: 1/3')
@@ -73,6 +73,8 @@ try:
     for expected in ('Result: 2','Result: 4','Result: 6'):
         assert expected in wait()
     with socket.create_connection(('127.0.0.1',8095),timeout=30) as remote:
+        remote.sendall(b'root\r\n');data=bytearray()
+        while not re.search(rb'root@aurora-remote:[^\r\n]* > $',data): data.extend(remote.recv(4096))
         remote.sendall(b'process-demo &\r\n');data=bytearray()
         while not re.search(rb'root@aurora-remote:[^\r\n]* > $',data): data.extend(remote.recv(4096))
         remote.sendall(b'ps\r\n');data=bytearray()
@@ -81,10 +83,10 @@ try:
         command('123*456','Result: 56088')
         command('sqrt(2)*sqrt(2)','Result: 2')
     command('q','Quit.',shell)
-    command('calculator base 0xff & 0x3f','unsigned 63',shell)
-    command('calculator units 2.5 km m','Result: 2500 m',shell)
-    command('calculator 8*(3+2)','Result: 40',shell)
-    command('calculator base',pattern=app);command('q','Quit.',shell)
+    command('calculator -c base 0xff & 0x3f','unsigned 63',shell)
+    command('calculator -c units 2.5 km m','Result: 2500 m',shell)
+    command('calculator -c 8*(3+2)','Result: 40',shell)
+    command('calculator -c base',pattern=app);command('q','Quit.',shell)
     print('NATIVE CALCULATOR PASS',flush=True)
 finally:
     if p.poll() is None: p.terminate()

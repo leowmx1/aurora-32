@@ -113,7 +113,7 @@ def main():
     c = StreamingCPU()
     c.until(lambda: c.prompt_count == 1)
     if BACKGROUND:
-        c.command_done(f'music-player /home/root/music/{NAME}.opus &')
+        c.command_done(f'music-player /home/leowmx/music/{NAME}.opus &')
         c.until(lambda:c.started is not None,limit=1000000)
         ps_began=c.steps
         c.command_done('ps')
@@ -122,12 +122,12 @@ def main():
         assert 'music-player' in c.output and 'bg' in c.output,c.output[-800:]
     elif NAME == 'kamin':
         # The shipped .opus association should launch the same player.
-        c.pending.extend('/home/root/music/kamin.opus\r')
+        c.pending.extend('/home/leowmx/music/kamin.opus\r')
         c.until(lambda:'Playing Opus.\nmusic > ' in c.output,limit=8000000)
         c.pending.extend('status\r')
         c.until(lambda:'Playing; Opus' in c.output,limit=600000)
     else:
-        c.run_program(f'music-player /home/root/music/{NAME}.opus','music > ')
+        c.run_program(f'music-player /home/leowmx/music/{NAME}.opus','music > ')
     stream_budget=max(4000000,list(ogg_schedule(PAYLOAD))[-1][0]+1000000)
     c.until(lambda:c.done or c.faults or 'Opus stalled' in c.output,limit=stream_budget)
     if BACKGROUND:
@@ -138,7 +138,10 @@ def main():
     assert c.done and c.stopped and not c.faults, c.output[-1200:]
     assert c.received == PAYLOAD
     if not BACKGROUND:
-        assert f'Opus complete: {len(PAYLOAD)} bytes, no underrun.' in c.output, c.output[-1200:]
+        scale, unit = (1048576, 'MiB') if len(PAYLOAD) >= 1048528 else (1024, 'KiB')
+        tenths = (len(PAYLOAD)*10 + scale//2)//scale
+        size = f'{tenths/10:g} {unit}' if len(PAYLOAD)>=1024 else f'{len(PAYLOAD)} B'
+        assert f'Opus complete: {size}, no underrun.' in c.output, c.output[-1200:]
     print(f'PASS {NAME}: 120 kHz nominal (8 cycles/instruction), {len(PAYLOAD)} byte-exact bytes, '
           f'Ogg page deadlines, minimum streaming reserve {c.lowest} bytes')
 

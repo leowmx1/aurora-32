@@ -22,9 +22,9 @@ __attribute__((noreturn)) void _start(void) {
   check(system.fs.Install("../invalid",program,12u)==AURORA_ENOENT,8);
   check(system.fs.Install("/",program,12u)==AURORA_EINVAL,9);
   check(system.fs.Install("calculator",program,12u)==AURORA_EEXIST,10);
-  check(system.fs.Install("docs/notes.txt",program,12u)==AURORA_EEXIST,11);
-  check(system.fs.Install("docs",program,12u)==AURORA_EEXIST,12);
-  int id=system.fs.Install("docs/installed",program,12u); check(id>0,13);
+  check(system.fs.Install("/home/leowmx/docs/notes.txt",program,12u)==AURORA_EEXIST,11);
+  check(system.fs.Install("/home/leowmx/docs",program,12u)==AURORA_EEXIST,12);
+  int id=system.fs.Install("/home/leowmx/docs/installed",program,12u); check(id>0,13);
   check(system.fs.Info((aurora_word_t)id,&info)==0 && info.type==1u && info.words==34u && info.capacity==34u,14);
   check(system.fs.Save((aurora_word_t)id,program,12u)==AURORA_EPERM,15);
   request.id=(aurora_word_t)id; request.offset=0u; request.count=64u;
@@ -32,7 +32,7 @@ __attribute__((noreturn)) void _start(void) {
   check(system.fs.Read(&request)==34,16);
   check(readback[0]==0x41455845u && readback[4]==0x80000000u && readback[16]==0x80000000u && readback[17]==22u,17);
   for(aurora_word_t i=0;i<12u;++i) check(readback[22u+i]==program[i],18);
-  check(system.fs.Install("docs/installed",program,12u)==AURORA_EEXIST,19);
+  check(system.fs.Install("/home/leowmx/docs/installed",program,12u)==AURORA_EEXIST,19);
   system.io.PutString("INSTALL CONTRACT PASS\n"); system.Exit(0);
   for(;;) system.Yield();
 }

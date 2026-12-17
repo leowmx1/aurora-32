@@ -12,7 +12,7 @@
 和 [存储格式和启动流程](storage.md)。
 
 本地显存终端、颜色/字号、持久设置以及双端登录见
-[屏幕终端与账户设置](console-settings.md)。默认仍在独立终端设备输入命令，显存显示开机图标。
+[控制台、登录与图形会话](console-settings.md)。默认仍在独立终端设备输入命令，显存显示开机图标。
 
 ## 构建和启动
 
@@ -153,7 +153,7 @@ PCB 保存 `subscribed_vector`、`callback`、`callback_trampoline`、`callback_
 | 29 | SLEEP | ms (0..INT32_MAX) / 0 / 0 | 0 到期或事件唤醒；0ms 让出；参数 -1，回调/暂缓区 -5 |
 | 30..35 | FS_LIST/OPEN/READ/SAVE/INFO/INSTALL | 见文件系统文档 | 文件系统状态或结果；SYSTEM 占用工作区时 -5 |
 | 36 | BACKGROUND | 0 / 0 / 0 | 0 原槽位转后台并释放前台输入；配额满/回调/暂缓区 -5，非法参数 -1 |
-| 37 | GRAPHICS_RECT16 | x+65536*y / w+65536*h / color | 480×240 矩形；scale 固定为 1 |
+| 37 | GRAPHICS_RECT16 | x+65536*y / w+65536*h / color | 864×576 矩形；scale 固定为 1 |
 | 38 | GRAPHICS_IMAGE | 八字图像描述符 / mode=1或2 / 0 | 数据 RAM 位图，scale 固定为 1 |
 | 39 | GRAPHICS_IMAGE_SCALED | 同 38 / mode=1或2 / scale | 整数缩小，0 等效 1；详见 graphics.md |
 | 40 | MIDI_BATCH | 事件数组地址 / 数量≤256 / 0 | 低7位音高、接着7位力度；0力度关音符；完整校验后集中写入 |

@@ -1,5 +1,8 @@
 #include <aurora.h>
+#define AURORA_PANEL 1
+#define UI_KIND 10
 #include <aurora_system.h>
+#include <aurora_text_frame.h>
 
 AURORA_USER_PROGRAM;
 #define MAZE_W 15
@@ -80,7 +83,7 @@ static aurora_graphics_image glyph_packet;
 
 static void graphics_fail(int error) {
   system.io.PutString("Graphics error: ");
-  system.io.PutInt(error);
+  system.io.PutInt(error);system.io.PutString(" - ");system.io.PutString(aurora_error_text(error));
   system.io.PutChar('\n');
   system.Exit(1);
 }
@@ -104,18 +107,19 @@ static __inline__ __attribute__((always_inline)) void fill(int x, int y, int w, 
   wait_graphics();
   if(x==0 && y==0 && w==160 && h==100) { w=480; h=240; }
   else { w=(x+w)*12/5-x*12/5; h=(y+h)*12/5-y*12/5; x=48+x*12/5; y=y*12/5; }
-  aurora_status_t result = system.graphics.FillRect(x, y, w, h, color);
+  aurora_status_t result = canvas_rect(UI_XY(x,y),UI_XY(w,h),color);
   if (result != AURORA_OK) graphics_fail(result);
 }
 
 __attribute__((noinline, optnone)) static void draw_glyph(int x, int glyph) {
   wait_graphics();
-  glyph_packet.x = 49+x*12/5; glyph_packet.y = 2;
-  glyph_packet.width=12; glyph_packet.height=16;
+  unsigned zoom=canvas_scale()>=480?2:1;
+  glyph_packet.x=game_x(49+x*12/5);glyph_packet.y=game_y(2);
+  glyph_packet.width=12*zoom; glyph_packet.height=16*zoom;
   glyph_packet.color = WALL;
   glyph_packet.background = BACKGROUND;
   glyph_packet.data=font_bitmap[glyph]; glyph_packet.words=24u;
-  aurora_status_t result = system.graphics.ImageScaled(&glyph_packet,2u);
+  aurora_status_t result = system.graphics.ImageScaled(&glyph_packet,zoom==2?1u:2u);
   if (result != AURORA_OK) graphics_fail(result);
 }
 
@@ -180,6 +184,17 @@ static void initialize_screen(void) {
 /* Keyboard callbacks never nest. Busy/Yield keeps tick running while drawing;
  * queued keyboard events are handled after the current callback returns. */
 __attribute__((noinline)) static void draw_maze(void) {
+  if(!graphical) {
+    frame_begin("MAZE    WASD move   N new   R reset   Q quit\n");
+    for(int y=0;y<MAZE_H;++y) {
+      for(int x=0;x<MAZE_W;++x) {
+        frame_char(x==player_x && y==player_y?'@':x==MAZE_W-2 && y==MAZE_H-2?'E':passages[y*MAZE_W+x]?' ':'#');
+        frame_char(' ');
+      }
+      frame_char(10);
+    }
+    frame_text("Steps ");frame_number(moves);frame_text("   E = exit\n");frame_end();return;
+  }
   if (full_redraw) {
     fill(MAP_X, MAP_Y, MAZE_W * TILE, MAZE_H * TILE, BACKGROUND);
     for (int y = 0; y < MAZE_H; ++y) {
@@ -241,11 +256,18 @@ static void keyboard_callback(aurora_word_t event) {
 
 __attribute__((noreturn)) void _start(void) {
   aurora.SetUpStackPointer();
+  graphical=ui_begin("Maze",1,0,UI_TEAL);
   system.DeferEvents();
   if (system.io.Subscribe(keyboard_callback) != AURORA_OK) system.Exit(1);
   new_maze(system.TimeMs());
-  initialize_screen();
+  if(graphical) initialize_screen();
   draw_maze();
   system.ResumeEvents();
-  for (;;) system.WaitEvent();
+  unsigned serial=ui_serial;
+  for (;;) {
+    canvas_wait(0);
+    if(graphical && serial!=ui_serial){
+      system.DeferEvents();serial=ui_serial;full_redraw=1;initialize_screen();draw_maze();system.ResumeEvents();
+    }
+  }
 }

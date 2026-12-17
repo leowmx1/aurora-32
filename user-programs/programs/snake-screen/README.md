@@ -1,6 +1,6 @@
 # Screen Snake
 
-480×240 显存版贪吃蛇。原终端版 `snake` 已移除，现在使用 `snake-screen` 构建目标。
+贪吃蛇使用 `snake-screen` 构建目标。本地窗口根据可用空间选择圆形位图尺寸，`snake -c` 可使用文字界面。
 完整说明见 [docs/user_program/snake-screen/README.md](../../../docs/user_program/snake-screen/README.md)。
 
 ```powershell

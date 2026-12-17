@@ -9,6 +9,15 @@ $ErrorActionPreference = 'Stop'
 $output = Join-Path $PSScriptRoot '../build/.work/opus'
 $classes = Join-Path $output $(if($Hdl){'hdl-classes'}else{'digital-classes'})
 New-Item -ItemType Directory -Path $classes -Force | Out-Null
+if (!$Hdl) {
+  . "$PSScriptRoot/../build-tools/host-env.ps1"
+  $inc = Join-Path $JdkBin '../include'
+  Push-Location $output
+  try {
+    & "$AuroraHostTools/llvm/bin/clang-cl.exe" /nologo /O2 /MT /LD -fuse-ld=lld "/I$inc" "/I$inc/win32" "$PSScriptRoot/mouse.c" "/Fe:$classes/aurora-mouse.dll" /link user32.lib "/IMPLIB:$output/aurora-mouse.lib"
+    if ($LASTEXITCODE) { throw 'Digital mouse compilation failed' }
+  } finally { Pop-Location }
+}
 $sources = @(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'src/aurora/opus') -Filter '*.java' |
   Select-Object -ExpandProperty FullName)
 if($Hdl){$sources += @(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot '../hdl/host-java/aurora/opus') -Filter '*.java' | Select-Object -ExpandProperty FullName)}

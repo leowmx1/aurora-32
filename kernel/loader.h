@@ -76,7 +76,7 @@ loader_load(const kernel_file *file, aurora_word_t install, aurora_word_t pid) {
   if (!count || count > 8u || stride != 6u || table < 16u ||
       !storage_range(table, count * stride, file->words)) return 0u;
   for (aurora_word_t i = 11; i < 16; ++i) if(i!=11u && i!=12u && fs_read(file,i)) return 0u;
-  if(fs_read(file,12u)>31u) return 0u;
+  if(fs_read(file,12u)>63u) return 0u;
   aurora_word_t sum = 0u, entry_found = 0u;
   aurora_word_t dma_check = install == 1u;
   aurora_word_t pos = 0u;

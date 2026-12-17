@@ -12,8 +12,8 @@
 不再使用旧的 `0x82ffff00`；越界在分配函数栈帧前报错退出。
 
 ```text
-root@aurora:~ > ls src
-root@aurora:~ > run compiler
+leowmx@aurora:~ > ls src
+leowmx@aurora:~ > run compiler
 Source > src/arrays.c
 Output > sorted
 Run in background? [Y/n] > N
@@ -22,8 +22,8 @@ Compiling...
   Function: sort
   Function: main
 Saving executable...
-Compiled ... code words. Run: sorted
-root@aurora:~ > run sorted
+Compiled ... KiB of code. Run: sorted
+leowmx@aurora:~ > run sorted
 ```
 
 输入/输出相对路径使用继承的工作目录，开机默认 `/home/root`；也支持绝对路径及 `~/`。输出必须是**尚不存在**的名字；不会覆盖源码、已有程序或正在

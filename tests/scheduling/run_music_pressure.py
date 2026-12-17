@@ -7,7 +7,7 @@ exe=[0x41455845,1,16,22+len(code),0x80000000,3,2,1,16,6,1,0,0,0,0,0,0x80000000,2
 a=file_record(image,'guess-number');image[a+1]=len(image);image[a+2]=image[a+37]=len(exe);image[a+3]=sum(exe)&0xffffffff
 image[a+4:a+36]=list(map(ord,'worker'))+[0]*26;image.extend(exe);image[3]=len(image)
 c=ProfileCPU(image);c.until(lambda:c.prompt_count==1)
-c.command_done('music-player /home/root/music/never-gonna-give-you-up.mid &')
+c.command_done('music-player /home/leowmx/music/never-gonna-give-you-up.mid &')
 c.until(lambda:bool(c.midi_active),limit=1000000)
 c.until(lambda:c.tick_cycles==4096,limit=400000)
 n=c.prompt_count;c.run_program('worker t','TICK READY\n')

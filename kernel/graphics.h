@@ -12,12 +12,13 @@ enum {
   AURORA_GRAPHICS_SCALE_DEVICE = 0x09700000u,
   AURORA_GRAPHICS_MODE_DEVICE = 0x09800000u,
   AURORA_GRAPHICS_STATUS_DEVICE = 0x09900000u,
+  AURORA_GRAPHICS_OFFSET_DEVICE = 0x09b00000u,
   AURORA_GRAPHICS_BUFFER_DEVICE = 0x09a00000u,
 };
 
 /* Display B is independent of the write address. Buffer 1 starts at
- * 480*240 words, NOT half of the 18-bit address space. User coordinates stay
- * 480x240; only the final hardware Y is translated, after bounds checking. */
+ * 864*576 words, NOT half of the 20-bit address space. User coordinates stay
+ * 864x576; only the final hardware Y is translated, after bounds checking. */
 static aurora_word_t graphics_display;
 static void kernel_graphics_display(aurora_word_t page) {
   if(graphics_display!=page) {
@@ -32,7 +33,7 @@ static void kernel_graphics_display(aurora_word_t page) {
 __attribute__((noinline, optnone)) static aurora_status_t
 kernel_graphics_fill_rect(aurora_word_t position, aurora_word_t size,
                           aurora_word_t color) {
-  if(position>0x00efffffu || size>0x00f0ffffu) return AURORA_EINVAL;
+  if(position>0x023fffffu || size>0x0240ffffu) return AURORA_EINVAL;
   aurora_word_t x = position, y = position;
   aurora_word_t width = size, height = size;
   /* Avoid backend halfword-load legalization for constant shifts by 16:
@@ -50,12 +51,13 @@ kernel_graphics_fill_rect(aurora_word_t position, aurora_word_t size,
   if (width == 0u || height == 0u ||
       width > AURORA_GRAPHICS_WIDTH - x ||
       height > AURORA_GRAPHICS_HEIGHT - y) return AURORA_EINVAL;
+  if(wm_passive_slot && !wm_visible(x,y,width,height))return AURORA_OK;
   if (aurora.Read(AURORA_GRAPHICS_STATUS_DEVICE) != 0u)
     return AURORA_EBUSY;
   /* In particular, do NOT stop a busy operation to replace its parameters. */
   aurora.Write(AURORA_GRAPHICS_STATUS_DEVICE, 0u);
   aurora.Write(AURORA_GRAPHICS_X_DEVICE, x);
-  aurora.Write(AURORA_GRAPHICS_Y_DEVICE, y+(current_process?240u:0u));
+  aurora.Write(AURORA_GRAPHICS_Y_DEVICE, y+(current_process && wm_stage!=1?576u:0u));
   aurora.Write(AURORA_GRAPHICS_W_DEVICE, width);
   aurora.Write(AURORA_GRAPHICS_H_DEVICE, height);
   aurora.Write(AURORA_GRAPHICS_COLOR_DEVICE, color);
@@ -63,7 +65,7 @@ kernel_graphics_fill_rect(aurora_word_t position, aurora_word_t size,
   aurora.Write(AURORA_GRAPHICS_SCALE_DEVICE, 1u);
   aurora.Write(AURORA_GRAPHICS_MODE_DEVICE, 0u);
   aurora.Write(AURORA_GRAPHICS_STATUS_DEVICE, 1u);
-  kernel_graphics_display(current_process?1u:0u);
+  if(!wm_stage)kernel_graphics_display(current_process?1u:0u);
   return AURORA_OK;
 }
 
@@ -103,6 +105,7 @@ kernel_graphics_bitmap(aurora_word_t address, aurora_word_t mode,
     return AURORA_EINVAL;
   if (w == 0u || h == 0u || w > AURORA_GRAPHICS_WIDTH - x ||
       h > AURORA_GRAPHICS_HEIGHT - y) return AURORA_EINVAL;
+  if(wm_passive_slot && !wm_visible(x,y,w,h))return AURORA_OK;
   /* Dimensions are now bounded, so the product cannot overflow. */
   aurora_word_t area=w*h, scale_squared=scale*scale;
   if(area>115200u/scale_squared) return AURORA_EINVAL;
@@ -118,7 +121,7 @@ kernel_graphics_bitmap(aurora_word_t address, aurora_word_t mode,
     words=2u; /* Legacy descriptor always supplies two inline words. */
   }
   if (aurora.Read(AURORA_GRAPHICS_STATUS_DEVICE) != 0u) return AURORA_EBUSY;
-  packet[1]+=240u; /* User bitmap, physical framebuffer 1 only. */
+  if(wm_stage!=1)packet[1]+=576u; /* User bitmap, physical framebuffer 1 only. */
   aurora.Write(AURORA_GRAPHICS_STATUS_DEVICE, 0u);
   for (aurora_word_t i = 0u; i < 6u; ++i)
     aurora.Write(AURORA_GRAPHICS_X_DEVICE + (i<<20u), packet[i]);
@@ -130,7 +133,7 @@ kernel_graphics_bitmap(aurora_word_t address, aurora_word_t mode,
   aurora.Write(AURORA_GRAPHICS_SCALE_DEVICE, scale);
   aurora.Write(AURORA_GRAPHICS_MODE_DEVICE, mode);
   aurora.Write(AURORA_GRAPHICS_STATUS_DEVICE, 1u);
-  kernel_graphics_display(1u);
+  if(!wm_stage)kernel_graphics_display(1u);
   return AURORA_OK;
 }
 

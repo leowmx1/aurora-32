@@ -5,7 +5,10 @@ The storage image publishes them under /sys/bin. They use the normal user
 stack, memory bank, scheduler, console and Arguments API. AEXE capabilities
 authorize only bounded kernel services; Install-generated programs receive none.
 
-setting without arguments is interactive; use list/tree/cd/get/set/reset/q.
+Local setting opens the registry browser. Pick a category and click a row
+to edit its value. Enter saves and Esc cancels. Use passwd for credentials.
+Remote sessions and setting -c use list/tree/cd/get/set/reset/q.
+Commands such as setting get /account/name still print their result.
 Other commands accept arguments and return quietly. run -d enables load/exit details.
 
 perf shows adaptive tick clocks/IRQ, IRQ/dispatch counts, processes and devices.

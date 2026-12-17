@@ -33,9 +33,9 @@ command(c,'rename work/example.txt renamed.txt')
 command(c,'rm work/renamed.txt')
 command(c,'ls work','nested')
 command(c,'calculator 8*3+2','Result: 26')
-command(c,'setting get console/local/color','f39a')
-command(c,'setting set console/local/color FFFF','Saved.')
-command(c,'setting get console/local/color','FFFF')
+command(c,'setting get account/name','root')
+command(c,'setting set tests/storage/marker FFFF','Saved.')
+command(c,'setting get tests/storage/marker','FFFF')
 command(c,'color','FFFF')
 command(c,'bgcolor','8864')
 command(c,'fontsize','medium')
@@ -56,7 +56,7 @@ n=c.prompt_count;c.pending.extend('q\r');c.until(lambda:c.prompt_count>n,limit=8
 
 # Saved registry survives a model reset; no implicit rewrite to defaults.
 d=StorageCPU(c.image.copy());d.until(lambda:d.prompt_count==1)
-command(d,'setting get console/local/color','FFFF')
+command(d,'setting get tests/storage/marker','FFFF')
 command(d,'run -d echo diagnostic','exited with code 0.',quiet=False)
 assert 'context check failed' not in c.output+d.output
 print('PASS user-mode commands: arguments, quiet/debug launch, preempted file management, protected registry, interactive callbacks and persistence.',flush=True)

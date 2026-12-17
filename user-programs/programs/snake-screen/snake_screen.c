@@ -1,5 +1,8 @@
 #include <aurora.h>
+#define AURORA_PANEL 1
+#define UI_KIND 9
 #include <aurora_system.h>
+#include <aurora_text_frame.h>
 #define SNAKE_WIDTH 12
 #define SNAKE_HEIGHT 8
 #define SNAKE_CELLS (SNAKE_WIDTH * SNAKE_HEIGHT)
@@ -177,6 +180,7 @@ static volatile int sound_mode, music_started, sound_enabled;
 
 static void midi_check(aurora_status_t result) {
   if (result != AURORA_OK) {
+    if(result==AURORA_EBUSY || result==AURORA_EPERM){sound_enabled=0;sound_mode=SOUND_NONE;return;}
     system.io.PutString("MIDI syscall failed. Load matching kernel.\n");
     system.Exit(1);
   }
@@ -224,38 +228,69 @@ static void sync_sound(void) {
   }
 }
 
-/* 160x100 logical layout scaled 12/5 and centered in 480x240: 12x8 square cells, with a 2-pixel border and numeric HUD.
- * Digital RGB555 palette: muted slate, sage, gold and coral. */
-#define CELL_SIZE 10
-#define BOARD_X 20
-#define BOARD_Y 16
-#define COLOR_BACKGROUND 0x8ca7u
-#define COLOR_BODY 0xb2f0u
-#define COLOR_HEAD 0xff2cu
-#define COLOR_FOOD 0xfdabu
+#define COLOR_BACKGROUND 0x8888u
+#define COLOR_BODY 0x9f78u
+#define COLOR_HEAD 0xe7eeu
+#define COLOR_FOOD 0xfdedu
+static unsigned side,left,top;
 static int painted[SNAKE_CELLS];
 static int previous_score, previous_step, previous_border;
-/* 24x32 medium master, hardware scale=2 produces 12x16 text; bit0 is top-left. */
-static const aurora_word_t font_bitmap[12][24] = {
-  {0x00000000u,0x00000000u,0x00000000u,0x80007e00u,0xffc001ffu,0x07c3e003u,0xf00700e0u,0x00700700u,0x0fc0700fu,0x700fe070u,0x7c700ef8u,0x0e3e780eu,0xf00e0ff0u,0x01f00e07u,0x0e00f00eu,0xf00f00f0u,0x81e00700u,0x03c3e007u,0x8003ffc0u,0x7e0001ffu,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* 0 */
-  {0x00000000u,0x00000000u,0x00000000u,0x00003c00u,0x3fc0003fu,0x003bf000u,0x600038e0u,0x38000038u,0x00380000u,0x00003800u,0x38000038u,0x00380000u,0x00003800u,0x38000038u,0x00380000u,0x00003800u,0x38000038u,0x00380000u,0xe00fffe0u,0xffe00fffu,0x0000000fu,0x00000000u,0x00000000u,0x00000000u}, /* 1 */
-  {0x00000000u,0x00000000u,0x00000000u,0xc0007f00u,0xffe000ffu,0x03c0e001u,0x00038040u,0x80000380u,0x03800007u,0x00038000u,0xc0000380u,0x01e00003u,0x0000f000u,0x3c000078u,0x001e0000u,0x80000f00u,0x03c00007u,0x0001e000u,0xe00fffe0u,0xffe00fffu,0x0000000fu,0x00000000u,0x00000000u,0x00000000u}, /* 2 */
-  {0x00000000u,0x00000000u,0x00000000u,0xe0003f80u,0xffe000ffu,0x03c04001u,0x0003c000u,0x80000380u,0x03800003u,0x0003c000u,0xff0001e0u,0x007f0000u,0x0001ff00u,0x800003e0u,0x07000007u,0x00070000u,0x80000700u,0x03c00007u,0xe001ffe0u,0x3fe000ffu,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* 3 */
-  {0x00000000u,0x00000000u,0x00000000u,0x0001f000u,0xf80001f0u,0x01fc0001u,0x0001dc00u,0xcf0001ceu,0x01c70001u,0xc001c380u,0xc1c001c3u,0x01c0e001u,0x7001c0f0u,0xc03801c0u,0x1ffff801u,0xf81ffff8u,0xc0001fffu,0x01c00001u,0x0001c000u,0xc00001c0u,0x00000001u,0x00000000u,0x00000000u,0x00000000u}, /* 4 */
-  {0x00000000u,0x00000000u,0x00000000u,0xe003ffe0u,0xffe003ffu,0x0000e003u,0xe00000e0u,0x00e00000u,0x0000e000u,0xe00000e0u,0xffe0007fu,0x03ffc001u,0x0007c000u,0x00000780u,0x07000007u,0x00070000u,0x80000780u,0x03e00003u,0xe001ffe0u,0x1fe000ffu,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* 5 */
-  {0x00000000u,0x00000000u,0x00000000u,0x0003f000u,0xff0003feu,0x000f8003u,0xc00003c0u,0x00e00001u,0x0000e000u,0xf00000e0u,0xfff000feu,0x07fff003u,0x700780f0u,0x00700f00u,0x0e00f00eu,0xe00e00f0u,0x00e00f00u,0x0781e007u,0x8003ffc0u,0x7e0001ffu,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* 6 */
-  {0x00000000u,0x00000000u,0x00000000u,0xf00ffff0u,0xfff00fffu,0x0700000fu,0x00070000u,0x80000380u,0x01c00003u,0x0001c000u,0xe00001e0u,0x00f00000u,0x00007000u,0x38000078u,0x003c0000u,0x00001c00u,0x0e00001eu,0x000f0000u,0x80000700u,0x03800007u,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* 7 */
-  {0x00000000u,0x00000000u,0x00000000u,0x8000fe00u,0xffc001ffu,0x0781e003u,0xe00700e0u,0x00e00700u,0x0780e007u,0xc00381e0u,0xff8003e7u,0x007f0001u,0xc001ff80u,0xc1e003e7u,0x0700f007u,0x700f00f0u,0x00f00f00u,0x0781f00fu,0xc007ffe0u,0x7f0003ffu,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* 8 */
-  {0x00000000u,0x00000000u,0x00000000u,0x80007e00u,0xffc000ffu,0x03c1e001u,0x700780f0u,0x00700700u,0x07007007u,0xf00f0070u,0x00f00f00u,0x0fffe00fu,0x000fffc0u,0x0000077fu,0x07000007u,0x00078000u,0xc0000380u,0x01f00003u,0xe000ffe0u,0x0fe0003fu,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* 9 */
-  {0x00000000u,0x00000000u,0x00000000u,0x8001fe00u,0xffc003ffu,0x0001e003u,0xf00000f0u,0x00f00000u,0x0000f000u,0xe00001e0u,0x3f800007u,0x00ff0000u,0x0003f800u,0x800003e0u,0x07000007u,0x000f0000u,0x00000700u,0x07801007u,0xf003fff0u,0x7fe001ffu,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* S */
-  {0x00000000u,0x00000000u,0x00000000u,0xf80ffff8u,0xfff00fffu,0x003c000fu,0x00003c00u,0x3c00003cu,0x003c0000u,0x00003c00u,0x3c00003cu,0x003c0000u,0x00003c00u,0x3c00003cu,0x003c0000u,0x00003c00u,0x3c00003cu,0x003c0000u,0x00003c00u,0x3c00003cu,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* T */
+static const unsigned round_cell16[]={
+  0x7e00000u,0x1ff80ff0u,0x7ffe3ffcu,0x7ffe7ffeu,0x7ffe7ffeu,0x3ffc7ffeu,0xff01ff8u,0x7e0u,
 };
+static const unsigned round_cell24[]={
+  0x0u,0xffc0007eu,0x7ffe003u,0xf80ffff0u,0xfffc1fffu,0x3ffffc3fu,0xfe3ffffcu,0xfffe7fffu,
+  0x7ffffe7fu,0xfe7ffffeu,0xfffe7fffu,0x3ffffc7fu,0xfc3ffffcu,0xfff83fffu,0xffff01fu,0xc007ffe0u,
+  0x7e0003ffu,0x0u,
+};
+static const unsigned round_cell32[]={
+  0x0u,0xff000u,0x7ffe00u,0xffff00u,0x3ffffc0u,0x7ffffe0u,0xffffff0u,0xffffff0u,
+  0x1ffffff8u,0x3ffffffcu,0x3ffffffcu,0x3ffffffcu,0x7ffffffeu,0x7ffffffeu,0x7ffffffeu,0x7ffffffeu,
+  0x7ffffffeu,0x7ffffffeu,0x7ffffffeu,0x7ffffffeu,0x3ffffffcu,0x3ffffffcu,0x3ffffffcu,0x1ffffff8u,
+  0xffffff0u,0xffffff0u,0x7ffffe0u,0x3ffffc0u,0xffff00u,0x7ffe00u,0xff000u,0x0u,
+};
+static const unsigned round_cell40[]={
+  0x0u,0xff000000u,0xe0000000u,0x7ffu,0x1ffff8u,0x7ffffe00u,0xffff0000u,0xff8000ffu,
+  0xc001ffffu,0x3ffffffu,0xffffffe0u,0xfffff007u,0xfff00fffu,0xf80fffffu,0x1fffffffu,0xfffffff8u,
+  0xfffffc1fu,0xfffc3fffu,0xfc3fffffu,0x3fffffffu,0xfffffffeu,0xfffffe7fu,0xfffe7fffu,0xfe7fffffu,
+  0x7fffffffu,0xfffffffeu,0xfffffe7fu,0xfffe7fffu,0xfe7fffffu,0x7fffffffu,0xfffffffcu,0xfffffc3fu,
+  0xfffc3fffu,0xf83fffffu,0x1fffffffu,0xfffffff8u,0xfffff01fu,0xfff00fffu,0xe00fffffu,0x7ffffffu,
+  0xffffffc0u,0xffff8003u,0xff0001ffu,0xffffu,0x7ffffeu,0x1ffff800u,0xffe00000u,0x7u,
+  0xffu,0x0u,
+};
+static const unsigned round_cell48[]={
+  0x0u,0x0u,0x1ff8u,0xffff0000u,0xc0000000u,0x3ffffu,0xfffff000u,0xfc00000fu,
+  0x3fffffu,0xfffffe00u,0xff00007fu,0xffffffu,0xffffff80u,0xffc001ffu,0x3ffffffu,0xffffffe0u,
+  0xffe007ffu,0x7ffffffu,0xfffffff0u,0xfff00fffu,0xfffffffu,0xfffffff8u,0xfff81fffu,0x1fffffffu,
+  0xfffffffcu,0xfffc3fffu,0x3fffffffu,0xfffffffcu,0xfffe3fffu,0x7fffffffu,0xfffffffeu,0xfffe7fffu,
+  0x7fffffffu,0xfffffffeu,0xfffe7fffu,0x7fffffffu,0xfffffffeu,0xfffe7fffu,0x7fffffffu,0xfffffffeu,
+  0xfffe7fffu,0x7fffffffu,0xfffffffeu,0xfffc7fffu,0x3fffffffu,0xfffffffcu,0xfffc3fffu,0x3fffffffu,
+  0xfffffff8u,0xfff81fffu,0x1fffffffu,0xfffffff0u,0xfff00fffu,0xfffffffu,0xffffffe0u,0xffe007ffu,
+  0x7ffffffu,0xffffffc0u,0xff8003ffu,0x1ffffffu,0xffffff00u,0xfe0000ffu,0x7fffffu,0xfffffc00u,
+  0xf000003fu,0xfffffu,0xffffc000u,0x3u,0xffffu,0x1ff80000u,0x0u,0x0u,
+};
+static const unsigned round_cell56[]={
+  0x0u,0x0u,0x1ff8000u,0x0u,0x1ffff8u,0xfe000000u,0x7fffu,0xffff8000u,
+  0x1ffu,0xffffffe0u,0xf0000007u,0xfffffffu,0xfffc0000u,0x3fffffu,0xfffffe00u,0x7fffu,
+  0xffffffffu,0xff8000ffu,0xffffffffu,0xffff8001u,0x1ffffffu,0xffffffc0u,0xe003ffffu,0xffffffffu,
+  0xffe007ffu,0xffffffffu,0xfffff007u,0xfffffffu,0xfffffff0u,0xf80fffffu,0xffffffffu,0xfff81fffu,
+  0xffffffffu,0xfffffc1fu,0x3fffffffu,0xfffffffcu,0xfc3fffffu,0xffffffffu,0xfffc3fffu,0xffffffffu,
+  0xfffffe3fu,0x7fffffffu,0xfffffffeu,0xfe7fffffu,0xffffffffu,0xfffe7fffu,0xffffffffu,0xfffffe7fu,
+  0x7fffffffu,0xfffffffeu,0xfe7fffffu,0xffffffffu,0xfffe7fffu,0xffffffffu,0xfffffe7fu,0x7fffffffu,
+  0xfffffffeu,0xfc7fffffu,0xffffffffu,0xfffc3fffu,0xffffffffu,0xfffffc3fu,0x3fffffffu,0xfffffffcu,
+  0xf83fffffu,0xffffffffu,0xfff81fffu,0xffffffffu,0xfffff01fu,0xfffffffu,0xfffffff0u,0xe00fffffu,
+  0xffffffffu,0xffe007ffu,0xffffffffu,0xffffc007u,0x3ffffffu,0xffffff80u,0x8001ffffu,0xffffffffu,
+  0xff0001ffu,0xffffffffu,0xfffe0000u,0x7fffffu,0xfffffc00u,0x3fffu,0xfffffff0u,0xe000000fu,
+  0x7ffffffu,0xff800000u,0x1ffffu,0xfffe0000u,0x7fu,0x1ffff800u,0x0u,0x1ff80u,
+  0x0u,0x0u,
+};
+static const unsigned *round_cell(unsigned n){return n==16?round_cell16:n==24?round_cell24:n==32?round_cell32:n==40?round_cell40:n==48?round_cell48:round_cell56;}
 /* Single renderer owns this packet; callbacks do not nest. */
 static aurora_graphics_image glyph_packet;
 
 static void graphics_fail(int code) {
   system.io.PutString("Graphics error: ");
-  system.io.PutInt(code);
+  system.io.PutInt(code);system.io.PutString(" - ");system.io.PutString(aurora_error_text(code));
   system.io.PutChar('\n');
   system.Exit(1);
 }
@@ -277,35 +312,27 @@ static void wait_graphics(void) {
   }
 }
 
-__attribute__((always_inline)) static inline void fill(int x, int y, int width, int height, aurora_word_t color) {
-  wait_graphics();
-  if(x==0 && y==0 && width==160 && height==100) { width=480; height=240; }
-  else { width=(x+width)*12/5-x*12/5; height=(y+height)*12/5-y*12/5; x=48+x*12/5; y=y*12/5; }
-  aurora_status_t result = system.graphics.FillRect(x, y, width, height, color);
-  if (result != AURORA_OK) graphics_fail(result);
+static void counter(unsigned x,unsigned value){
+  static unsigned text[4];
+  for(int i=2;i>=0;--i){text[i]=48+value%10;value/=10;}
+  ui_label(UI_XY(x,38),(const char*)text,UI_WHITE,COLOR_BACKGROUND);
 }
-
-__attribute__((noinline, optnone)) static void draw_glyph(int x, int glyph) {
-  wait_graphics();
-  glyph_packet.x = 49+x*12/5; glyph_packet.y = 6;
-  glyph_packet.width=12; glyph_packet.height=16;
-  glyph_packet.color = COLOR_BODY;
-  glyph_packet.background = COLOR_BACKGROUND;
-  glyph_packet.data=font_bitmap[glyph]; glyph_packet.words=24u;
-  aurora_status_t result = system.graphics.ImageScaled(&glyph_packet,2u);
-  if (result != AURORA_OK) graphics_fail(result);
+static void draw_cell(unsigned x,unsigned y,int kind){
+  if(!kind){UI_BOX(x,y,side,side,0x912b);return;}
+  int sx=desktop_x+x,sy=desktop_y+y;
+  if(sx<0 || sx+(int)side>864 || sy+(int)side>548)return;
+  glyph_packet.x=sx;glyph_packet.y=sy;
+  glyph_packet.width=glyph_packet.height=side;
+  glyph_packet.color=kind==1?COLOR_BODY:kind==2?COLOR_HEAD:COLOR_FOOD;
+  glyph_packet.background=0x912b;
+  glyph_packet.data=round_cell(side);glyph_packet.words=side*side/32;
+  while(system.graphics.Image(&glyph_packet)==AURORA_EBUSY)ui_sync();
+  unsigned r=side/8;
+  if(kind==2){
+    UI_BOX(x+r*2,y+r*3,r,r+1,COLOR_BACKGROUND);
+    UI_BOX(x+r*5,y+r*3,r,r+1,COLOR_BACKGROUND);
+  }else if(kind==3)UI_BOX(x+r*4,y,r*2,r,COLOR_HEAD);
 }
-
-static void draw_number(int x, int value, int previous) {
-  int divisor = 100;
-  for (int digit = 0; digit < 3; ++digit) {
-    int number = value / divisor % 10;
-    if (previous < 0 || number != previous / divisor % 10)
-      draw_glyph(x + digit * 8, number);
-    divisor /= 10;
-  }
-}
-
 static void print_exit_status(void) {
   /* Normal gameplay is terminal-silent, including food/pause/speed/M changes. */
   system.io.buffer.Begin(&screen);
@@ -326,22 +353,42 @@ static void print_exit_status(void) {
 }
 
 static void initialize_screen(void) {
-  fill(0, 0, 160, 100, COLOR_BACKGROUND);
-  for (int i = 0; i < SNAKE_CELLS; ++i) painted[i] = 0;
-  previous_score = previous_step = previous_border = -1;
-  draw_glyph(20, 10);  /* S: score */
-  draw_glyph(100, 11); /* T: milliseconds per step */
+  side=(win_h-80)/64*8;
+  if(side>56)side=56;
+  while(side*12+16>win_w)side-=8;
+  left=win_w/2-side*6;top=60+(win_h-76-side*8)/2;
+  UI_BOX(2,24,win_w-4,win_h-26,COLOR_BACKGROUND);
+  UI_BOX(left-3,top-3,12*side+6,8*side+6,0x960f);
+  UI_BOX(left,top,12*side,8*side,0x912b);
+  ui_label(UI_XY(left,38),"SCORE",COLOR_BODY,COLOR_BACKGROUND);
+  ui_label(UI_XY(win_w-left-48,38),"MS",COLOR_BODY,COLOR_BACKGROUND);
+  for(int i=0;i<SNAKE_CELLS;i++)painted[i]=wm_passive?-1:0;
+  previous_score=previous_step=previous_border=-1;
 }
 
 __attribute__((noinline)) static void draw_screen(void) {
-  int border = (!started || paused || quit_requested ||
-                game.state != SNAKE_RUNNING) ? COLOR_HEAD : COLOR_BODY;
-  if (border != previous_border) {
-    fill(18, 14, 124, 2, border);
-    fill(18, 96, 124, 2, border);
-    fill(18, 16, 2, 80, border);
-    fill(140, 16, 2, 80, border);
-    previous_border = border;
+  if(!graphical) {
+    frame_begin("SNAKE   Score ");frame_number(game.score);frame_text("   ");frame_number(step_ms);
+    frame_text(" ms\n+-----------------------+\n");
+    for(int y=0;y<SNAKE_HEIGHT;++y) {
+      frame_char('|');
+      for(int x=0;x<SNAKE_WIDTH;++x) {
+        int i=y*SNAKE_WIDTH+x;
+        if(x) frame_char(' ');
+        frame_char(x==game.x[game.head] && y==game.y[game.head]?'@':game.occupied[i]?'o':game.food==i?'*':' ');
+      }
+      frame_text("|\n");
+    }
+    frame_text("+-----------------------+\n");
+    frame_text(!started?"SPACE start\n":paused?"Paused\n":"");
+    frame_text("WASD move  P pause  +/- speed  M sound  Q quit\n");
+    frame_end();dirty=0;return;
+  }
+  int state=!started?0:paused?1:2;
+  if(state!=previous_border){
+    UI_BOX(win_w/2-60,32,120,24,state==2?COLOR_BODY:COLOR_HEAD);
+    ui_label(UI_XY(win_w/2-48,38),!started?"SPACE  START":paused?"P   RESUME":"   PLAYING",COLOR_BACKGROUND,state==2?COLOR_BODY:COLOR_HEAD);
+    previous_border=state;
   }
   int head_cell = game.y[game.head] * SNAKE_WIDTH + game.x[game.head];
   for (int y = 0; y < SNAKE_HEIGHT; ++y) {
@@ -352,18 +399,12 @@ __attribute__((noinline)) static void draw_screen(void) {
       if (game.occupied[cell]) kind = 1;
       if (cell == head_cell) kind = 2;
       if (painted[cell] == kind) continue;
-      int px = BOARD_X + x * CELL_SIZE + 1;
-      int py = BOARD_Y + y * CELL_SIZE + 1;
-      aurora_word_t color = COLOR_BACKGROUND;
-      if (kind == 1) color = COLOR_BODY;
-      if (kind == 2) color = COLOR_HEAD;
-      fill(px, py, 8, 8, color);
-      if (kind == 3) fill(px + 2, py + 2, 4, 4, COLOR_FOOD);
+      draw_cell(left+x*side,top+y*side,kind);
       painted[cell] = kind;
     }
   }
-  draw_number(28, game.score, previous_score);
-  draw_number(108, (int)step_ms, previous_step);
+  if(game.score!=previous_score)counter(left+48,game.score);
+  if((int)step_ms!=previous_step)counter(win_w-left-24,step_ms);
   previous_score = game.score;
   previous_step = (int)step_ms;
   /* Finish before releasing deferred callbacks or exiting the process. */
@@ -431,12 +472,13 @@ static void update_game(aurora_word_t now) {
 
 __attribute__((noreturn)) void _start(void) {
   aurora.SetUpStackPointer();
+  graphical=ui_begin("Snake",1,0,UI_TEAL);
   (void)system.Performance(AURORA_PERFORMANCE_REALTIME);
   started = paused = quit_requested = 0;
   music_started = 0;
   sound_enabled = 1;
   sound_mode = SOUND_NONE;
-  midi_check(system.midi.Program(0u));
+  if(system.midi.Program(0u)!=AURORA_OK)sound_enabled=0;
   step_ms = STEP_DEFAULT_MS;
   snake_init(&game, system.TimeMs());
   dirty = 1;
@@ -446,18 +488,20 @@ __attribute__((noreturn)) void _start(void) {
     system.Exit(1);
   }
   /* Print once before the first frame; food/pause/speed changes stay silent. */
-  if (system.io.PutString("Screen Snake\n"
+  if (!graphical && system.io.PutString("Screen Snake\n"
                           "SPACE start / pause   WASD move\n"
                           "P pause / resume     M music + sound on/off\n"
                           "+/- speed (10..150 ms, default 60)\n"
                           "Q quit   S=score   T=ms/step\n") != AURORA_OK)
     system.Exit(1);
-  initialize_screen();
+  if(graphical) initialize_screen();
   draw_screen();
   last_move_ms = system.TimeMs();
+  unsigned serial=ui_serial;
   system.ResumeEvents();
   for (;;) {
     system.DeferEvents();
+    if(graphical && serial!=ui_serial){serial=ui_serial;initialize_screen();dirty=1;}
     sync_sound();
     update_sound();
     update_game(system.TimeMs());
@@ -482,8 +526,8 @@ __attribute__((noreturn)) void _start(void) {
       delay = elapsed < step_ms ? step_ms - elapsed : 0u;
     }
     system.ResumeEvents();
-    if (wait_input) system.WaitEvent();
-    else if (system.Sleep(delay) != AURORA_OK) {
+    if (wait_input) canvas_wait(0);
+    else if (canvas_wait(delay) != AURORA_OK) {
       system.io.PutString("Sleep failed. Load matching kernel.\n");
       system.Exit(1);
     }

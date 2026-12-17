@@ -42,7 +42,7 @@ def run():
                 'color 0xFFFF','bgcolor 0x8000','fontsize small'):
         c.command_done(cmd); assert 'Saved.' in c.output
     at=len(c.output); c.command_done('history'); assert SECRET not in c.output and 'passwd' not in c.output[at:]
-    for cmd in ('rm /sys/registry','rename /sys/registry other','mv /sys/registry docs'):
+    for cmd in ('rm /sys/registry','rename /sys/registry other','mv /sys/registry /home/leowmx/docs'):
         at=len(c.output); c.command_done(cmd); assert 'Error: -9' in c.output[at:],c.output[at:]
     send(c,'logout','Login: ')
     send(c,'wrong-user','Password: ')

@@ -63,7 +63,7 @@ static void stop_rect(aurora_word_t position,aurora_word_t size,aurora_word_t co
 }
 __attribute__((noinline,optnone)) static void stop_text(aurora_word_t y,const char *text) {
   aurora_word_t x=48u;
-  while(*text && x+12u<=480u) {
+  while(*text && x+12u<=864u) {
     aurora_word_t c=*text++, index=36u;
     if(c>='0' && c<='9') index=c-'0';
     else if(c>='A' && c<='Z') index=c-'A'+10u;
@@ -102,14 +102,24 @@ static void stop_begin(void) {
   kernel_graphics_display(0u);
   stop_graphics_failed=0u;
 }
+/* Called with the admin workspace reserved, so no ASFS operation
+ * can be half-written. Re-enter the ROM reset stub with IE masked. */
+__attribute__((noreturn)) static void kernel_reboot(void) {
+  kernel_boot_put_string("Restarting Aurora-32...\n");
+  stop_begin();
+  shell_console=0u;
+  shell_fs_busy=kernel_admin_owner=0u;
+  __asm__ volatile("di\n\tjmp aurora_reset_entry");
+  for(;;) aurora.Nop();
+}
 __attribute__((noreturn)) static void kernel_shutdown(void) {
   stop_begin();
-  stop_rect(0u,480u+65536u*240u,STOP_BLACK);
+  stop_rect(0u,864u+65536u*576u,STOP_BLACK);
   stop_halt();
 }
 __attribute__((noreturn)) static void kernel_blue_screen(aurora_word_t vector,int user) {
   stop_begin();
-  stop_rect(0u,480u+65536u*240u,STOP_BLUE);
+  stop_rect(0u,864u+65536u*576u,STOP_BLUE);
   /* Large :(, constructed from seven small white rectangles. */
   stop_rect(72u+65536u*26u,8u+65536u*8u,STOP_WHITE);
   stop_rect(72u+65536u*52u,8u+65536u*8u,STOP_WHITE);

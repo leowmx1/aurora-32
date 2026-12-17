@@ -1,13 +1,13 @@
 #ifndef AURORA_SHELL_PATHS_H
 #define AURORA_SHELL_PATHS_H
-/* Each console keeps its own cwd. PATH is shared and persisted as plain text
+/* Each session owns cwd and an active PATH. The persistent default is stored
  * in /sys/path; edit it with editor then use `path reload`. */
-static aurora_word_t shell_search_path[256];
+static aurora_word_t session_paths[10][256] __attribute__((section(".noinit")));
+#define shell_search_path (session_paths[SESSION])
 static int shell_absolute(const aurora_word_t *path,aurora_word_t *out) {
-  return fs_resolve(consoles[shell_console].cwd,path,out);
+  return fs_resolve(consoles[SESSION].cwd,path,out);
 }
-static int shell_open(const aurora_word_t *path,kernel_file *file,int search) {
-  aurora_word_t absolute[128];
+static int shell_resolve_file(const aurora_word_t *path,kernel_file *file,int search,aurora_word_t *absolute) {
   if(!shell_absolute(path,absolute)) return 0;
   if(fs_open(absolute,file)) return 1;
   if(!search) return 0;
@@ -20,6 +20,10 @@ static int shell_open(const aurora_word_t *path,kernel_file *file,int search) {
     if(fs_resolve(dir,path,absolute) && fs_open(absolute,file) && file->type==1u) return 1;
   }
   return 0;
+}
+static int shell_open(const aurora_word_t *path,kernel_file *file,int search) {
+  aurora_word_t absolute[128];
+  return shell_resolve_file(path,file,search,absolute);
 }
 static int shell_path_valid(const aurora_word_t *value) {
   aurora_word_t i=0u,n=0u;

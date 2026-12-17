@@ -2,6 +2,13 @@
 from pathlib import Path
 import json, os, queue, re, socket, subprocess, sys, threading, time
 
+def size_text(words):
+    if words < 256:
+        return f'{words * 4} B'
+    scale, unit = (262144, 'MiB') if words >= 262132 else (256, 'KiB')
+    n = (words * 10 + scale // 2) // scale
+    return f'{n // 10}' + (f'.{n % 10}' if n % 10 else '') + ' ' + unit
+
 root = Path(__file__).resolve().parents[2]
 out = root / 'build/.work/hdl/stat'
 out.mkdir(parents=True, exist_ok=True)
@@ -39,20 +46,24 @@ def command(text):
     p.stdin.write(text.encode()+b'\n'); p.stdin.flush()
     return prompt()
 try:
-    prompt()
+    prompt(rb'Login: $');command('root')
     files = {f['Name']: f for f in json.loads((root/'build/storage/storage.json').read_text())['Files']}
-    for name in ['usr/compiler', 'home/root/docs/welcome.txt', 'home/root/music/x-cool.mid', 'usr']:
+    listing = command('ls /usr')
+    assert 'SIZE' in listing and re.search(r'compiler +EXE +'+re.escape(size_text(files['usr/compiler']['Words']))+r'\b',listing), listing
+    usage = command('df')
+    assert '64 MiB' in usage and 'words' not in usage, usage
+    for name in ['usr/compiler', 'home/leowmx/docs/welcome.txt', 'home/leowmx/music/x-cool.mid', 'usr']:
         f = files[name]
         result = command('stat /'+name)
         expected_format = {'Executable':'EXE', 'Directory':'DIR'}.get(f['Type'])
         if expected_format: assert 'Format:       '+expected_format in result, result
-        assert 'Size:         '+str(f['Words'])+' words ('+str(f['Words']*4)+' bytes)' in result, result
-        assert 'Capacity:     '+str(f['CapacityWords'])+' words' in result, result
+        assert 'Size:         '+size_text(f['Words'])+' ('+str(f['Words'])+' words)' in result, result
+        assert 'Capacity:     '+size_text(f['CapacityWords']) in result, result
         assert 'Storage word: '+str(f['OffsetWords']) in result, result
         assert 'Sum:          0x'+f['Checksum'].upper() in result, result
     assert 'File verified.' in command('verify /usr/compiler')
     # Exercise the remote console while the local console owns a user slot.
-    p.stdin.write(b'calculator\n'); p.stdin.flush()
+    p.stdin.write(b'calculator -c\n'); p.stdin.flush()
     prompt(rb'calc> $')
     with socket.create_connection(('127.0.0.1', 8094), timeout=30) as remote:
         def remote_prompt():
@@ -64,6 +75,7 @@ try:
             text = data.decode('ascii', 'replace')
             print(text.encode('ascii', 'backslashreplace').decode('ascii'), flush=True)
             return text
+        remote.sendall(b'root\r\n');remote_prompt()
         remote.sendall(b'stat /usr/compiler\r\n')
         result = remote_prompt()
         f = files['usr/compiler']
@@ -74,20 +86,20 @@ try:
     # A newly created empty file still has reserved space, but a zero checksum.
     command('touch stat-test.txt')
     result = command('stat stat-test.txt')
-    assert 'Format:       TXT' in result and 'Size:         0 words (0 bytes)' in result, result
+    assert 'Format:       TXT' in result and 'Size:         0 B (0 words)' in result, result
     assert 'Sum:          0x00000000' in result, result
-    assert re.search(r'Capacity:     [1-9][0-9]* words', result), result
+    assert re.search(r'Capacity:     [1-9][0-9]*(?:\.[0-9])? (?:B|KiB|MiB)', result), result
     assert 'File verified.' in command('verify stat-test.txt')
     command('rm stat-test.txt')
     # Install an executable at runtime, as with a self-hosted compiler2 file.
     for text, pattern in [('compiler', rb'Source > $'),
-                          ('src/hello.c', rb'Output > $'),
+                          ('/home/leowmx/src/hello.c', rb'Output > $'),
                           ('stat-compiled', rb'Run in background\? \[Y/n\] > $')]:
         p.stdin.write(text.encode()+b'\n'); p.stdin.flush(); prompt(pattern)
     p.stdin.write(b'n\n'); p.stdin.flush(); prompt()
     result = command('stat stat-compiled')
     assert 'Format:       EXE' in result, result
-    assert re.search(r'Size:         [1-9][0-9]* words', result), result
+    assert re.search(r'Size:         [1-9][0-9]*(?:\.[0-9])? (?:B|KiB|MiB)', result), result
     assert re.search(r'Storage word: [1-9][0-9]*', result), result
     assert re.search(r'Sum:          0x[0-9A-F]{8}', result), result
     assert 'File verified.' in command('verify stat-compiled')

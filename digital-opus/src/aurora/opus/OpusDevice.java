@@ -107,6 +107,7 @@ final class OpusDevice {
         }
 
         synchronized void cancel() {
+            if (cancelled) return;
             cancelled = true;
             playing = false;
             notifyAll();
@@ -138,7 +139,22 @@ final class OpusDevice {
                         "-f", "ogg", "-i", "pipe:0", "-map", "0:a:0",
                         "-af", "asetpts=N/SR/TB", "-ac", "1", "-ar", "48000",
                         "-f", "s16le", "pipe:1")
-                        .redirectError(ProcessBuilder.Redirect.INHERIT).start();
+                        .start();
+                // A stopped player closes stdout mid-packet. Keep expected
+                // pipe diagnostics local, but retain actual decoder errors.
+                StringBuffer diagnostics = new StringBuffer();
+                Thread errors = worker("errors", () -> {
+                    try (InputStream err = active.getErrorStream()) {
+                        byte[] buf = new byte[512];
+                        int n;
+                        while ((n = err.read(buf)) != -1) {
+                            int room = 2048 - diagnostics.length();
+                            if (room > 0) diagnostics.append(new String(buf, 0,
+                                    Math.min(room, n), java.nio.charset.StandardCharsets.UTF_8));
+                        }
+                    } catch (IOException ignored) { /* pipe closed by reset */ }
+                });
+                errors.start();
                 synchronized (this) {
                     if (cancelled) { active.destroyForcibly(); return; }
                     process = active;
@@ -160,7 +176,10 @@ final class OpusDevice {
                         pcm.put(count == block.length ? block : java.util.Arrays.copyOf(block, count));
                     }
                 }
-                if (active.waitFor() != 0) throw new IOException("FFmpeg rejected the stream");
+                if (active.waitFor() != 0) {
+                    errors.join(200);
+                    throw new IOException("FFmpeg rejected the stream " + diagnostics);
+                }
                 pcm.put(END);
             } catch (Exception e) { fail(e); }
         }

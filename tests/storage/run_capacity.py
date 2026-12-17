@@ -22,7 +22,7 @@ def check(c):
 c=StorageCPU();c.until(lambda:c.prompt_count==1)
 used,out=check(c);print(out,flush=True)
 end=c.image[3];a=file_record(c.image,'notes.txt');capacity=c.image[a+37]
-c.command_done('rm docs/notes.txt')
+c.command_done('rm /home/leowmx/docs/notes.txt')
 after,_=check(c)
 assert after==used-capacity and c.image[3]==end
 print('PASS df capacity=2^24 words, exact percentage, contents/reservations, reusable deletion space and stable image high-water mark')

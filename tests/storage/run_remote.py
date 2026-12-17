@@ -68,10 +68,10 @@ print('PASS kill game, cleanup, return to owner console; callbacks/ticks preserv
 
 # A referenced ID cannot be deleted/reused while the editor could still Save it.
 c.run_program('editor','editor > ')
-start=len(c.output); c.pending.extend('open docs/notes.txt\r')
+start=len(c.output); c.pending.extend('open /home/leowmx/docs/notes.txt\r')
 c.until(lambda:c.output[start:].endswith('editor > '),limit=4000000)
-remote(c,'rm docs/notes.txt','File operation failed: -5')
+remote(c,'rm /home/leowmx/docs/notes.txt','File operation failed: -5')
 remote(c,'kill','User process terminated.')
 c.until(lambda:c.output.endswith('root@aurora:~ > '))
-remote(c,'rm docs/notes.txt','Done.')
+remote(c,'rm /home/leowmx/docs/notes.txt','Done.')
 print('PASS live file IDs pinned until exit/kill; concurrent deletion cannot recycle editor target',flush=True)

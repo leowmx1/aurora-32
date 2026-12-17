@@ -13,7 +13,7 @@ cpu=StorageCPU(words)
 cpu.until(lambda:cpu.prompt_count==1)
 shell(cpu,'run calculator','FS CONTRACT PASS')
 assert 'FS FAIL' not in cpu.output
-shell(cpu,'verify docs/notes.txt','File verified.')
+shell(cpu,'verify /home/leowmx/docs/notes.txt','File verified.')
 shell(cpu,'mount','Storage mounted.')
 print('PASS file syscalls: traversal, enumeration, EOF, invalid pointers/counts, executable protection, save/checksum')
 
@@ -29,7 +29,7 @@ def entry(name):
     raise AssertionError(name)
 id,at=entry('notes.txt'); offset=cpu.image[at+1]; cap=cpu.image[at+37]
 before=cpu.image[cpu.image[7]:].copy(); writes=len(cpu.storage_write_addresses)
-shell(cpu,'mv docs/notes.txt work/nested/moved.txt','')
+shell(cpu,'mv /home/leowmx/docs/notes.txt work/nested/moved.txt','')
 assert entry('moved.txt')[0]==id and cpu.image[at+1]==offset and cpu.image[at+37]==cap
 assert cpu.image[cpu.image[7]:]==before
 assert all(a<cpu.image[7] for a in cpu.storage_write_addresses[writes:])
@@ -50,7 +50,7 @@ assert cpu.image[newat+1]==offset, 'deleted extent was not reused'
 assert cpu.image[newat+2]==0
 shell(cpu,'mount','Storage mounted.')
 # Moving an older directory under a newer directory must remain valid.
-shell(cpu,'mv docs work/nested','')
+shell(cpu,'mv /home/leowmx/docs work/nested','')
 shell(cpu,'mount','Storage mounted.')
 shell(cpu,'cat work/nested/docs/welcome.txt','Welcome to Aurora-32!')
 print('PASS same-name move/delete each write 1 metadata word; stable payloads/IDs; freed space reused; cycle rejected')

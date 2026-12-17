@@ -1,5 +1,9 @@
 # Calculator: 四种计算模式
 
+![计算器窗口](gui.png)
+
+本地可点击键盘或直接输入，使用 calculator -c 进入终端模式。
+
 源程序：[calculator.c](../../../user-programs/programs/calculator/calculator.c)。
 产物：项目根目录 `build/user/calculator/calculator.hex`；存储内 `/usr/calculator`。
 所有计算在用户态进行，不依赖浮点硬件、malloc、64 位整数 ABI 或内核数学服务。

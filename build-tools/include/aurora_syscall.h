@@ -107,6 +107,17 @@ enum {
   AURORA_SYSCALL_PERFORMANCE = 48,
   /* r1=r2=r3=0, returns current clocks per tick (not Hz). */
   AURORA_SYSCALL_TICK_CYCLES = 49,
+  /* r1=URAM [ms,voice|velocity<<11] pairs, r2=offset, r3=1..32.
+   * r3=0 commits [duration,loop,programs0,programs1,programs2]. */
+  AURORA_SYSCALL_IS_BACKGROUND = 54,
+  AURORA_SYSCALL_WINDOW = 61, /* desktop list, snapshot, restore, focus, status */
+  AURORA_SYSCALL_CURSOR = 60, /* 1 capture 16x16, 0 restore saved region */
+  AURORA_SYSCALL_GUI = 59, /* 0 native framebuffer, 1 detachable panel */
+  AURORA_SYSCALL_MOUSE = 57, /* args 0, returns packed point or negative status */
+  AURORA_SYSCALL_OPEN_ON_EXIT = 58, /* path, expected file ID, reserved */
+  AURORA_SYSCALL_STDIN = 56, /* URAM destination, capacity 1..256, reserved. 0 = EOF. */
+  AURORA_SYSCALL_FS_LOCK = 55, /* id, 0 release / 1 shared / 2 exclusive, reserved */
+  AURORA_SYSCALL_MIDI_TIMED = 53,
   AURORA_SYSCALL_MIDI_STREAM = 51,
   AURORA_SYSCALL_MIDI_STREAM_STATUS = 52,
   AURORA_SYSCALL_OPUS = 50, /* r1=0 open, 1 pump, 2 start, 3 status, 4 stop; r2=file ID on open */
@@ -114,8 +125,8 @@ enum {
 enum { AURORA_PERFORMANCE_AUTO=0,AURORA_PERFORMANCE_THROUGHPUT=1,
   AURORA_PERFORMANCE_INTERACTIVE=2,AURORA_PERFORMANCE_REALTIME=3 };
 
-#define AURORA_GRAPHICS_WIDTH 480u
-#define AURORA_GRAPHICS_HEIGHT 240u
+#define AURORA_GRAPHICS_WIDTH 864u
+#define AURORA_GRAPHICS_HEIGHT 576u
 
 /* Use static/global storage, never a user-stack local descriptor.
  * Row-major, bit0=top-left; width*height <=64. No scaling or tiling. */
@@ -151,6 +162,7 @@ enum {
   AURORA_ENOSPC = -8,
   AURORA_EPERM = -9,
   AURORA_EEXIST = -10,
+  AURORA_ELOCKED = -11,
 };
 
 enum { AURORA_FILE_EXECUTABLE=1, AURORA_FILE_TEXT=2, AURORA_FILE_DIRECTORY=3, AURORA_FILE_BINARY=4 };

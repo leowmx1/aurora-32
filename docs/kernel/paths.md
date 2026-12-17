@@ -10,15 +10,14 @@
     registry           设置及文件关联
     path               PATH 配置
   home/
-    root/              当前单用户的主目录，简称 ~
+    root/              管理员的主目录，简称 ~
       docs/            示例文档
+    leowmx/            普通用户的主目录
       src/             Tiny C 示例和编译器源码
       music/           AM32 MIDI 和 Opus 音乐
 ```
 
-当前仅支持单用户，默认用户名 `root`；不是完整的多用户/权限模型。以后可以在 `/home` 下增加各用户主目录。目前 HOME 固定为 `/home/root`，更改登录显示名称不会自动移动已有用户文件。
-
-本地与远程会话各自保留工作目录，开机均进入 `/home/root`。提示符使用账户设置的名称，默认分别为 `root@aurora:~ >` 和 `root@aurora-remote:~ >`，末尾保留 `>`。主目录及其子目录缩写为 `~` 和 `~/docs`；其它位置显示绝对路径，例如 `root@aurora:/usr >`。`/home/rootish` 不会误缩写为主目录。
+本地与远程终端分别登录和保存工作目录。登录后进入对应账户的主目录，提示符如 root@aurora:~ > 或 leowmx@aurora-remote:~/music >。使用 cd 返回自己的主目录。详见[账户和命令](user-commands.md)。
 
 ```text
 pwd

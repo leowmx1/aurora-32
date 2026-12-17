@@ -33,7 +33,7 @@ def compile_source(source, output='native', expected_error=None, image=None, bac
     before=words.copy()
     c=StorageCPU(words); c.until(lambda:c.prompt_count==1)
     c.run_program('-d compiler','Source > ')
-    c.pending.extend('docs/notes.txt\r')
+    c.pending.extend('/home/leowmx/docs/notes.txt\r')
     c.until(lambda:'Output > ' in c.output,limit=8000000)
     n=c.prompt_count; start=len(c.output); c.pending.extend(output+'\r'+background_answer+'\r')
     c.until(lambda:process_exited(c.output[start:],'compiler'),limit=20000000)
@@ -136,7 +136,7 @@ int main() { print(twice(21)); return 0; }''')
     ]:
         compile_source(source,expected_error=error)
     compile_source('int main() { print(1); return 0; }',output='calculator',expected_error='Output already exists')
-    compile_source('int main() { print(1); return 0; }',output='docs/notes.txt',expected_error='Output already exists')
+    compile_source('int main() { print(1); return 0; }',output='/home/leowmx/docs/notes.txt',expected_error='Output already exists')
     print('PASS malformed/unsupported input and output collisions leave storage unchanged',flush=True)
 
     c=compile_source('int main() { print(10/0); return 0; }')

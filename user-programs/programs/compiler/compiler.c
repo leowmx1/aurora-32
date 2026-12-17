@@ -171,7 +171,7 @@ int next() {
 int expect(int t) { if (token != t) return error("Unexpected token."); return next(); }
 int emit(int word) {
     if (problem) return 0;
-    if (count >= 131072) return error("Generated code exceeds 131072 words.");
+    if (count >= 131072) return error("Generated code exceeds 512 KiB.");
     code[count] = word; count = count + 1; return count - 1;
 }
 int op(int opcode, int a, int b, int d) { return emit(opcode + a * 65536 + b * 4096 + d * 256); }
@@ -592,7 +592,19 @@ int background_choice() {
     }
     return 0;
 }
-int file_error(int status) { putstr("File error: "); putint(status); putstr(". Nothing installed.\n"); exit(1); return 0; }
+int file_error(int status) { putstr("File error: "); putint(status);putstr(" - ");
+    if (status == -1) putstr("Invalid argument, path or file type");
+    if (status == -2) putstr("Resource unavailable or in use. Try again");
+    if (status == -3) putstr("Unsupported system call");
+    if (status == -4) putstr("Invalid user buffer or address range");
+    if (status == -5) putstr("Device or filesystem busy. Retry later");
+    if (status == -6) putstr("File or directory not found");
+    if (status == -7) putstr("I/O failed or data verification failed");
+    if (status == -8) putstr("Insufficient storage or file capacity");
+    if (status == -9) putstr("Permission denied or operation restricted");
+    if (status == -10) putstr("Destination already exists");
+    if (status == -11) putstr("File locked. Close the editor or release the lock");
+    putstr(". Nothing installed.\n"); exit(1); return 0; }
 /* The system console may be using storage while this compiler is background.
  * Yield on EBUSY; all other filesystem results retain their usual meaning. */
 int fs_call(int request, int a, int b, int c) {
@@ -609,7 +621,9 @@ int main() {
     if (same(source_path, "q")) return 0;
     int id = fs_call(31, (int)source_path, 0, 0);
     if (id < 0) file_error(id);
-    int status = fs_call(34, id, (int)file_info, 0);
+    int status = fs_call(55, id, 1, 0);
+    if (status < 0) file_error(status);
+    status = fs_call(34, id, (int)file_info, 0);
     if (status < 0) file_error(status);
     if (file_info[1] != 2 || file_info[2] > 65536) { putstr("Expected text, at most 65536 characters.\n"); return 1; }
     source_size = file_info[2]; file_request[0] = id; file_request[1] = 0;
@@ -618,7 +632,7 @@ int main() {
         file_request[3] = source_size - file_request[1];
         if (file_request[3] > 256) file_request[3] = 256;
         file_request[2] = (int)(source + file_request[1]); status = fs_call(32, (int)file_request, 0, 0);
-        if (status != file_request[3]) file_error(status);
+        if (status != file_request[3]) file_error(-7);
         file_request[1] = file_request[1] + status;
         int next_percent = file_request[1] * 100 / source_size / 10 * 10;
         if (next_percent != percent) {
@@ -637,6 +651,7 @@ int main() {
         putstr("Loading: 100%");
     }
     putchar(10);
+    fs_call(55, id, 0, 0);
     source[source_size] = 0; read_line("Output > ", output_path);
     if (same(output_path, "q")) return 0;
     int background_mode = background_choice();
@@ -655,5 +670,13 @@ int main() {
     putstr("Saving executable...\n"); status = fs_call(35, (int)output_path, (int)code, count);
     if (status == -10) { putstr("Output already exists. Choose a new name or remove it in the shell.\n"); return 1; }
     if (status < 0) file_error(status);
-    putstr("Compiled "); putint(count); putstr(" code words. Run: "); putstr(output_path); putchar(10); return 0;
+    putstr("Compiled ");
+    if (count < 256) { putint(count * 4); putstr(" B"); }
+    else {
+        int tenths = (count * 10 + 128) / 256;
+        putint(tenths / 10);
+        if (tenths % 10) { putchar(46); putint(tenths % 10); }
+        putstr(" KiB");
+    }
+    putstr(" of code. Run: "); putstr(output_path); putchar(10); return 0;
 }

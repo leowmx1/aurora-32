@@ -22,8 +22,8 @@ def score(payload=events,checksum=None):
 def start(words=None,bg=False):
     c=StreamCPU(demo_image(score() if words is None else words))
     c.until(lambda:c.prompt_count==1)
-    if bg:c.command_done('music-player /home/root/music/demo.mid &')
-    else:c.run_program('music-player /home/root/music/demo.mid','music > ')
+    if bg:c.command_done('music-player /home/leowmx/music/demo.mid &')
+    else:c.run_program('music-player /home/leowmx/music/demo.mid','music > ')
     c.until(lambda:any(128<v<256 for n,v,t in c.midi_writes),limit=1000000)
     return c
 
@@ -45,7 +45,7 @@ print('PASS incremental checksum error silences active score',flush=True)
 payload=[(20<<18)|60|(90<<7)]+[61|(90<<7)]*256+[(20<<18)|60]
 words=score(payload);words[4]=40
 c=StreamCPU(demo_image(words));c.until(lambda:c.prompt_count==1)
-c.run_program('music-player /home/root/music/demo.mid','music > ')
+c.run_program('music-player /home/leowmx/music/demo.mid','music > ')
 assert 'Error: -1' in c.output and not any(128<v<256 for n,v,t in c.midi_writes),c.output[-500:]
 c.command_done('q')
 print('PASS oversized chord across batch boundary rejected before sound',flush=True)
@@ -67,7 +67,7 @@ print('PASS background command releases terminal without stopping score',flush=T
 
 # Run the densest shipped arrangement across every refill and checksum boundary.
 c=StreamCPU();c.until(lambda:c.prompt_count==1)
-c.run_program('music-player /home/root/music/never-gonna-give-you-up.mid','music > ')
+c.run_program('music-player /home/leowmx/music/never-gonna-give-you-up.mid','music > ')
 a=c.read(0x08000000);r=entry(c,'never-gonna-give-you-up.mid');off=c.image[r+1]
 total=c.image[off+4]
 c.until(lambda:c.read(0x08000000)>=a+total+500,limit=2500000)

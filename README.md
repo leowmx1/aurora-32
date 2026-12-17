@@ -9,7 +9,7 @@ Windows x64 Clang/LLVM 工具快照，以及机内可自举的 Tiny C 编译器�
 > 请使用 `user-programs/` 中的现行示例，不要将旧裸机程序加载到 UROM。
 
 系统命令现在作为用户态可执行文件放在 `/sys/bin`，使用受能力限制的管理接口。
-应用统一放在镜像 `/usr`，系统命令和配置位于 `/sys`，用户文件位于 `/home/root`。
+应用统一放在镜像 `/usr`，系统命令和配置位于 `/sys`，用户文件位于各自的 `/home/用户名`。
 默认 PATH 为 `/sys/bin:/usr`，根目录只包含目录；`cd` 或 `cd ~` 返回主目录。
 本地提示符为 `root@aurora:~ >`，远程为 `root@aurora-remote:~ >`。
 详见[目录、主目录与 PATH](docs/kernel/paths.md)。
@@ -53,7 +53,7 @@ Windows x64 Clang/LLVM 工具快照，以及机内可自举的 Tiny C 编译器�
    普通 `run` 用 LDMA 的 UROM 读回 SUM 验证代码，不再由 CPU 扫描代码源和目标；`quickrun` 跳过校验和比较，详见 [装载行为](docs/kernel/storage.md)。
 4. 将 `circuit/micro-code/kernel/micro_code.hex`、`circuit/micro-code/user/micro_code_user.hex`、
    `circuit/micro-code/hard-int/micro_code_int.hex` 分别用于对应控制单元。
-5. 复位后进入 `/home/root`（`~`），出现 `root@aurora:~ > `。输入 `ls`、`run calculator`、`snake`、`maze`、`gomoku` 等。
+5. 复位后在 Login 提示下输入 root（初始免密）或 leowmx（初始密码 12345678）。输入 passwd 可修改密码。详见[账户和命令](docs/kernel/user-commands.md)。输入 `ls`、`run calculator`、`snake`、`maze`、`gomoku` 等。
 6. 程序正常退出后回到系统终端；用户保护异常显示蓝屏并停机；`halt` 刷黑屏后停机。
 
 新版 `INT 0x00000002` 指向 ROM 中固定的 JMP 跳板，不是 IVT。

@@ -26,7 +26,7 @@ events += [(ch<<14)|60|((10000<<18) if not ch else 0) for ch in range(12)]
 score=[0x32554d41,4,24,0x1e140a00,10000,sum(events)&0xffffffff,0x463c3228,0x6e645a50]+events
 image=demo_image(score)
 c=MusicCPU(image);c.until(lambda:c.prompt_count==1)
-c.run_program('music-player /home/root/music/demo.mid','music > ')
+c.run_program('music-player /home/leowmx/music/demo.mid','music > ')
 assert c.midi_programs==list(range(0,120,10)) and c.midi_active=={ch*128+60 for ch in range(12)}
 command(c,'stop');assert not c.midi_active
 command(c,'speed 80');command(c,'loop','music > ')

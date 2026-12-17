@@ -24,7 +24,7 @@ c.until(lambda:c.output.endswith(PROMPT))
 c.screen_command('console screen'); c.settle()
 c.screen_command('process-demo &'); c.settle()
 before=c.prepare_steps
-c.screen_command('cat docs/notes.txt'); c.settle()
+c.screen_command('cat /home/leowmx/docs/notes.txt'); c.settle()
 check_frame(c,8,12,0xf39a,0x8864)
 cold=c.prepare_steps-before
 for trial in range(2):

@@ -8,7 +8,17 @@ static aurora_status_t kernel_console_write_words(aurora_word_t address,
   /* The caller has already validated the span and suppressed background
    * stdout. Its console is immutable for this syscall, even across ticks.
    * Avoid repeating the process/notice/renderer routing for every character. */
-  if (!user_console && !screen_terminal_enabled) {
+  aurora_word_t port=user_console;
+  if(jobs[port].pid==current_process && jobs[port].capture) {
+    for(aurora_word_t i=0;i<count;++i) pipe_char(port,aurora.Read(address+i)&255u);
+    return count;
+  }
+  if(command_slot && command_child==current_process) {
+    for(unsigned i=0;i<count;++i)capture_char(aurora.Read(address+i)&255u);
+    return count;
+  }
+  if(count) console_last[user_console]=aurora.Read(address+count-1u)&0xffu;
+  if (!user_console) {
     for (aurora_word_t i = 0u; i < count; ++i)
       aurora.io.PutChar(aurora.Read(address + i) & 0xffu);
   } else if (user_console) {
@@ -17,9 +27,6 @@ static aurora_status_t kernel_console_write_words(aurora_word_t address,
       if(c=='\n') kernel_telnet_putchar('\r');
       kernel_telnet_putchar(c);
     }
-  } else {
-    for (aurora_word_t i = 0u; i < count; ++i)
-      screen_terminal_putchar(aurora.Read(address+i)&0xffu);
   }
   return (aurora_status_t)count;
 }

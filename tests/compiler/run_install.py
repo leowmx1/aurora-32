@@ -17,7 +17,7 @@ c=StorageCPU(words); c.until(lambda:c.prompt_count==1); c.command_done('run calc
 assert 'INSTALL CONTRACT PASS' in c.output and 'INSTALL FAIL' not in c.output,c.output[-3000:]
 assert entry(c.image,'invalid') is None
 c.command_done('mount'); assert 'Storage mounted.' in c.output
-run_generated(c,'docs/installed',exit_code=23)
+run_generated(c,'/home/leowmx/docs/installed',exit_code=23)
 print('PASS Install bounds, create-only paths, AEXE layout, text-save protection, readback and execution',flush=True)
 
 # Refuse read-only Storage and leave no visible executable even after remount.

@@ -1,5 +1,8 @@
 #include <aurora.h>
+#define AURORA_PANEL 1
+#define UI_KIND 11
 #include <aurora_system.h>
+#include <aurora_text_frame.h>
 
 AURORA_USER_PROGRAM;
 #define SIZE 5
@@ -63,6 +66,20 @@ static const aurora_word_t font_bitmap[36][24] = {
 /* Single renderer owns this packet; callbacks do not nest. */
 static aurora_graphics_image glyph_packet;
 static aurora_graphics_image piece_packet;
+static const aurora_word_t large_disk[72]={
+  0x1ff80000u,0x0u,0xffffu,0xffffe000u,0xf0000007u,0xfffffu,
+  0xfffffc00u,0xfe00003fu,0x7fffffu,0xffffff00u,0xff8000ffu,0x1ffffffu,
+  0xffffffc0u,0xffe003ffu,0x7ffffffu,0xfffffff0u,0xfff00fffu,0xfffffffu,
+  0xfffffff8u,0xfffc1fffu,0x3fffffffu,0xfffffffcu,0xfffc3fffu,0x3fffffffu,
+  0xfffffffeu,0xfffe7fffu,0x7fffffffu,0xfffffffeu,0xffff7fffu,0xffffffffu,
+  0xffffffffu,0xffffffffu,0xffffffffu,0xffffffffu,0xffffffffu,0xffffffffu,
+  0xffffffffu,0xffffffffu,0xffffffffu,0xffffffffu,0xffffffffu,0xffffffffu,
+  0xffffffffu,0xfffeffffu,0x7fffffffu,0xfffffffeu,0xfffe7fffu,0x7fffffffu,
+  0xfffffffcu,0xfffc3fffu,0x3fffffffu,0xfffffffcu,0xfff83fffu,0x1fffffffu,
+  0xfffffff0u,0xfff00fffu,0xfffffffu,0xffffffe0u,0xffc007ffu,0x3ffffffu,
+  0xffffff80u,0xff0001ffu,0xffffffu,0xfffffe00u,0xfc00007fu,0x3fffffu,
+  0xfffff000u,0xe000000fu,0x7ffffu,0xffff0000u,0x0u,0x1ff8u
+};
 static const aurora_word_t disk[18] = {
   0xc0007e00u,0xffe003ffu,0x0ffff007u,0xfc1ffff8u,0xfffe3fffu,0x7ffffe7fu,0xff7ffffeu,0xffffffffu,0xffffffffu,0xffffffffu,0xffffffffu,0x7ffffeffu,0xfe7ffffeu,0xfffc7fffu,0x1ffff83fu,0xe00ffff0u,0xffc007ffu,0x007e0003u
 };
@@ -73,6 +90,7 @@ static void fail(const char *message) {
 }
 
 static void wait_graphics(void) {
+  if(!graphical) return;
   aurora_word_t start = 0u, timing = 0u;
   for (;;) {
     aurora_status_t busy = system.graphics.Busy();
@@ -88,7 +106,7 @@ static void fill(int x, int y, int w, int h, aurora_word_t color) {
   wait_graphics();
   if(x==0 && y==0 && w==160 && h==100) { w=480; h=240; }
   else { w=(x+w)*12/5-x*12/5; h=(y+h)*12/5-y*12/5; x=48+x*12/5; y=y*12/5; }
-  if (system.graphics.FillRect(x, y, w, h, color) != AURORA_OK)
+  if (canvas_rect(UI_XY(x,y),UI_XY(w,h),color) != AURORA_OK)
     fail("Graphics fill failed.\n");
 }
 
@@ -96,11 +114,12 @@ __attribute__((noinline, optnone)) static void glyph(int x, int y, int c,
                                                        aurora_word_t color) {
   int index = c >= 'A' ? c - 'A' + 10 : c - '0';
   wait_graphics();
-  glyph_packet.x = 49+x*12/5; glyph_packet.y = 2+y*12/5;
-  glyph_packet.width=12; glyph_packet.height=16;
+  unsigned zoom=canvas_scale()>=480?2:1;
+  glyph_packet.x=game_x(49+x*12/5);glyph_packet.y=game_y(2+y*12/5);
+  glyph_packet.width=12*zoom; glyph_packet.height=16*zoom;
   glyph_packet.color = color; glyph_packet.background = BACKGROUND;
   glyph_packet.data=font_bitmap[index]; glyph_packet.words=24u;
-  if (system.graphics.ImageScaled(&glyph_packet,2u) != AURORA_OK)
+  if (system.graphics.ImageScaled(&glyph_packet,zoom==2?1u:2u) != AURORA_OK)
     fail("Graphics bitmap failed.\n");
 }
 
@@ -115,18 +134,20 @@ __attribute__((noinline, optnone)) static void text(int x, int y, const char *s,
 
 __attribute__((noinline)) static void draw_piece(int row, int col, int player) {
   wait_graphics();
-  piece_packet.x = 48+(BX+col*TILE+3)*12/5;
-  piece_packet.y = (BY+row*TILE+3)*12/5;
-  piece_packet.width = piece_packet.height = 24;
+  unsigned size=canvas_scale()>=480?48:24;
+  piece_packet.x=game_x(48+(BX+col*TILE+8)*12/5)-size/2;
+  piece_packet.y=game_y((BY+row*TILE+8)*12/5)-size/2;
+  piece_packet.width=piece_packet.height=size;
   piece_packet.color = player==1?BLACK:WHITE;
   piece_packet.background = BACKGROUND;
-  piece_packet.data = disk; piece_packet.words = 18u;
+  piece_packet.data=size==48?large_disk:disk;piece_packet.words=size==48?72u:18u;
   if (system.graphics.ImageTransparent(&piece_packet)!=AURORA_OK)
     fail("Graphics piece failed.\n");
 }
 
 /* Four one-pixel lines: highlight/restore only existing grid boundaries. */
 __attribute__((noinline, optnone)) static void selection_border(aurora_word_t color) {
+  if(!graphical) return;
   int x = BX, y = BY, w = 81, h = 81;
   if (pending_row >= 0) { y += pending_row * TILE; h = TILE + 1; }
   else if (pending_column >= 0) { x += pending_column * TILE; w = TILE + 1; }
@@ -143,6 +164,18 @@ static void clear_selection(void) {
 }
 
 __attribute__((noinline, optnone)) static void draw_status(int message) {
+  if(!graphical) {
+    frame_begin("GOMOKU   A3 or 3A   Q quit\n  1 2 3 4 5\n");
+    for(int y=0;y<5;++y) {
+      frame_char('A'+y);
+      for(int x=0;x<5;++x) {int v=board[y*5+x];frame_char(' ');frame_char(v==1?'X':v==2?'O':'.');}
+      frame_char(10);
+    }
+    if(message==BAD) frame_text("Invalid coordinates.\n");
+    if(message==OCCUPIED) frame_text("Occupied.\n");
+    if(message<WIN) frame_text(current_player==1?"Player 1 (X) > ":"Player 2 (O) > ");
+    frame_end();return;
+  }
   /* Normal move updates only the 12x16 player digit, never the panel. */
   if (shown_player != current_player) {
     glyph(120, 8, '0' + current_player, current_player == 1 ? BLACK : WHITE);
@@ -196,7 +229,7 @@ __attribute__((noinline, optnone)) static void mark_winning_line(void) {
 }
 
 static void finish(int message) {
-  if (message == WIN) mark_winning_line();
+  if (graphical && message == WIN) mark_winning_line();
   draw_status(message);
   if (message == WIN) {
     system.io.PutString("Player ");
@@ -212,7 +245,7 @@ __attribute__((noinline, optnone)) static void submit_move(int row, int col) {
   if (board[index]) { draw_status(OCCUPIED); return; }
   board[index] = current_player;
   ++move_count;
-  draw_piece(row, col, current_player);
+  if(graphical) draw_piece(row, col, current_player);
   if (has_winning_line(current_player)) { finish(WIN); return; }
   if (move_count == CELLS) { finish(DRAW); return; }
   current_player = 3 - current_player;
@@ -243,10 +276,10 @@ __attribute__((noinline, optnone)) static void process_key(int c) {
   }
   if (pending_row < 0 && pending_column < 0) {
     if (c >= 'A' && c <= 'E') {
-      pending_row = c - 'A'; selection_border(HIGHLIGHT); wait_graphics(); return;
+      pending_row = c - 'A'; selection_border(HIGHLIGHT); if(!graphical) system.io.PutChar(c);wait_graphics(); return;
     }
     if (c >= '1' && c <= '5') {
-      pending_column = c - '1'; selection_border(HIGHLIGHT); wait_graphics(); return;
+      pending_column = c - '1'; selection_border(HIGHLIGHT); if(!graphical) system.io.PutChar(c);wait_graphics(); return;
     }
   } else if (pending_row >= 0 && c >= '1' && c <= '5') {
     int row = pending_row;
@@ -268,18 +301,8 @@ static void keyboard_callback(aurora_word_t event) {
   process_key((int)aurora_event_character(event));
 }
 
-__attribute__((noreturn)) void _start(void) {
-  aurora.SetUpStackPointer();
-  system.DeferEvents();
-  current_player = 1;
-  move_count = 0;
-  shown_player = 0;
-  shown_message = NORMAL;
-  winning_start = -1;
-  winning_step = 0;
-  pending_row = pending_column = -1;
-  for (int i = 0; i < CELLS; ++i) board[i] = 0;
-  if (system.io.Subscribe(keyboard_callback) != AURORA_OK) fail("Keyboard subscription failed.\n");
+static void repaint_board(void){
+  if(graphical) {
   fill(0, 0, 160, 100, BACKGROUND);
   for (int i = 0; i <= SIZE; ++i) {
     fill(BX + i * TILE, BY, 1, 81, INK);
@@ -291,7 +314,33 @@ __attribute__((noreturn)) void _start(void) {
   }
   glyph(112, 8, 'P', INK);
   text(112, 24, "TURN", INK);
-  draw_status(NORMAL);
+  }
+  if(graphical){
+    for(int i=0;i<CELLS;i++)if(board[i])draw_piece(i/SIZE,i%SIZE,board[i]);
+    selection_border(HIGHLIGHT);
+  }
+  int message=shown_message;shown_message=NORMAL;shown_player=0;draw_status(message);
+}
+__attribute__((noreturn)) void _start(void) {
+  aurora.SetUpStackPointer();
+  graphical=ui_begin("Gomoku",1,0,UI_TEAL);
+  system.DeferEvents();
+  current_player = 1;
+  move_count = 0;
+  shown_player = 0;
+  shown_message = NORMAL;
+  winning_start = -1;
+  winning_step = 0;
+  pending_row = pending_column = -1;
+  for (int i = 0; i < CELLS; ++i) board[i] = 0;
+  if (system.io.Subscribe(keyboard_callback) != AURORA_OK) fail("Keyboard subscription failed.\n");
+  repaint_board();
+  unsigned serial=ui_serial;
   system.ResumeEvents();
-  for (;;) system.WaitEvent();
+  for(;;){
+    canvas_wait(0);
+    if(graphical && serial!=ui_serial){
+      system.DeferEvents();serial=ui_serial;repaint_board();system.ResumeEvents();
+    }
+  }
 }

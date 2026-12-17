@@ -1,4 +1,6 @@
-# Aurora-32 Opus 外设
+# Aurora-32 Opus 和鼠标外设
+
+同一个组件库提供 [MouseComponent 鼠标接线与测试](MOUSE.md)。
 
 Digital 组件以宿主机的扬声器时钟播放。CPU 通过 MMIO 将存储中的 Ogg Opus
 原始字节批量写进 Java 组件的 8192 字节 FIFO。组件在后台用 FFmpeg 解码，
@@ -8,7 +10,7 @@ Digital 组件以宿主机的扬声器时钟播放。CPU 通过 MMIO 将存储�
 
 ## 加载和接线
 
-在 Digital 的设置中，将 `build/.work/opus/aurora-opus.jar` 选为 Java library。
+在 Digital 的设置中，将 `build/digital/aurora-opus.jar` 选为 Java library。
 在组件库的 **Aurora-32** 分类中添加 **OpusComponent**。本项目提供的
 `circuit/aurora-32.dig` 仍由电路作者接线。
 

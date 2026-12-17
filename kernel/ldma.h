@@ -26,7 +26,7 @@ ldma_copy(aurora_word_t origin, aurora_word_t target, aurora_word_t words) {
    * Do not read Storage or UROM until status becomes idle. */
   while(aurora.Read(LDMA_STATUS)) {
     if(!reported && aurora.Read(AURORA_TIMER_DEVICE)-start>=2000u) {
-      kernel_boot_put_string("Loading...\n");screen_output_progress();reported=1u;
+      kernel_boot_put_string("Loading...\n");reported=1u;
     }
     if(aurora.Read(AURORA_TIMER_DEVICE)-start>=30000u || ++polls>=1000000u) {
       kernel_boot_put_string("\nLDMA timeout. Reset required.\n");

@@ -11,7 +11,7 @@ class FaultCPU(StreamingCPU):
         super().step()
 for bit in (4,8):
     c=FaultCPU();c.until(lambda:c.prompt_count==1)
-    c.command_done('music-player /home/root/music/night-crusing.opus &')
+    c.command_done('music-player /home/leowmx/music/night-crusing.opus &')
     c.until(lambda:c.started is not None,limit=1000000)
     c.consume_at=None;c.faults=bit
     c.until(lambda:c.player_exited and c.stopped,limit=300000)

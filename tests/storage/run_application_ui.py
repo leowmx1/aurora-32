@@ -20,7 +20,7 @@ assert 'Preparing [' not in out and 'Loading [' not in out,out
 c.command('status','Speed: 100%')
 c.command('help','open PATH | play [PATH]')
 n=c.prompt_count;c.pending.extend('q\r');c.until(lambda:c.prompt_count>n)
-at=len(c.output);c.run_program('editor docs/welcome.txt','editor > ')
+at=len(c.output);c.run_program('editor /home/leowmx/docs/welcome.txt','editor > ')
 out=c.output[at:]
 assert out.index('Loading [==========] 100%')<out.index('Welcome to Aurora-32!')<out.index('editor > '),out
 assert 'Append a line' not in out,out

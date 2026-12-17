@@ -44,11 +44,15 @@ try:
             except queue.Empty: pass
             clean=re.sub(rb'\r?\nHDL cycle=[^\n]*\n',b'',local)
             clean=re.sub(rb'\r?\nPERF cycles=[^\n]*\n',b'',clean)
-            if stage==0 and b'BIOS startup:' in clean and clean.rstrip().endswith(b'>'):
+            if stage==0 and clean.rstrip().endswith(b'Login:'):
+                p.stdin.write(b'root\n');p.stdin.flush();stage=-1
+            if stage==-1 and b'BIOS startup:' in clean and clean.rstrip().endswith(b'>'):
                 p.stdin.write(b'echo HDL_LOCAL_OK\n');p.stdin.flush();stage=1
             if stage==1 and clean.count(b'HDL_LOCAL_OK')>=2 and clean.rstrip().endswith(b'>'):
                 connection=socket.create_connection(('127.0.0.1',args.port),timeout=3);connection.setblocking(False)
-                connection.sendall(b'ls\r\n');stage=2
+                connection.sendall(b'root\r\n');stage=-2
+            if stage==-2 and b'@aurora-remote:' in remote_part and remote_part.rstrip().endswith(b'>'):
+                remote_part.clear();connection.sendall(b'ls\r\n');stage=2
             if connection:
                 try:
                     data=connection.recv(4096)

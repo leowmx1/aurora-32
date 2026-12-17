@@ -30,6 +30,8 @@ class Session:
             except queue.Empty:
                 if self.p.poll() is not None:raise RuntimeError(bytes(data[-2000:]))
                 continue
+            if data.rstrip().endswith(b'Login:') and data.endswith(b' '):
+                self.p.stdin.write(b'root\n');self.p.stdin.flush()
             if data.rstrip().endswith(b'>') and needle.encode() in data:
                 self.log.extend(data)
                 text=re.sub(r'\r?\nPERF cycles=[^\n]*\n','',data.decode('ascii','replace'))
@@ -51,11 +53,11 @@ current=None
 try:
     current=Session('first')
     current.command('touch persisted.txt')
-    current.command('editor persisted.txt','editor >')
+    current.command('editor -c persisted.txt','editor >')
     current.command('append SAVED_BEFORE_RESTART','editor* >')
     current.command('save','Saved.')
     current.command('q')
-    current.command('setting set /console/local/color f39b','Saved.')
+    current.command('setting set /tests/storage/marker f39b','Saved.')
     current.command('verify persisted.txt','File verified.')
     # Opening the same disk a second time must fail without touching it.
     other_env=env.copy();other_env['AURORA_HDL_TELNET_PORT']='8098'
@@ -64,10 +66,10 @@ try:
     current.stop();current=None
     current=Session('second')
     current.command('cat persisted.txt','SAVED_BEFORE_RESTART')
-    current.command('setting get /console/local/color','f39b')
+    current.command('setting get /tests/storage/marker','f39b')
     current.command('verify persisted.txt','File verified.')
     current.command('rename persisted.txt renamed.txt')
-    current.command('editor renamed.txt','editor >')
+    current.command('editor -c renamed.txt','editor >')
     current.command('append SAVED_BEFORE_FORCE_CLOSE','editor* >')
     current.command('save','Saved.');current.command('q')
     # OS-backed data survives process termination without a graceful callback.
@@ -81,7 +83,7 @@ try:
     current=Session('fourth')
     listing=current.command('ls','NAME')
     assert 'renamed.txt' not in listing and 'persisted.txt' not in listing
-    current.command('setting get /console/local/color','f39b')
+    current.command('setting get /tests/storage/marker','f39b')
     current.stop();current=None
     assert hashlib.sha256(seed.read_bytes()).hexdigest()==before,'Build seed was modified'
     assert (out/'saved-storage.bin').stat().st_size==4096+4*(1<<24)

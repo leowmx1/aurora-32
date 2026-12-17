@@ -1,5 +1,5 @@
-param([int]$ClockHz=1000000,[long]$Cycles=1000000000000,[switch]$Unthrottled,[switch]$Headless,[int]$TelnetPort=8082,
-  [string]$StorageFile=(Join-Path $PSScriptRoot '../storage/state/hdl-storage.bin'),[switch]$VolatileStorage)
+param([int]$ClockHz=1000000,[long]$Cycles=1000000000000,[switch]$Unthrottled,[switch]$Verbose,[switch]$Headless,[int]$TelnetPort=8082,
+  [string]$StorageFile=(Join-Path $PSScriptRoot '../storage/state/hdl-storage.bin'),[switch]$VolatileStorage,[switch]$PixelGpu)
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/../build-tools/host-env.ps1"
 if(-not [Environment]::Is64BitOperatingSystem -or -not [Environment]::Is64BitProcess){throw 'Use 64-bit Windows PowerShell on Windows x64.'}
@@ -15,8 +15,14 @@ $exe=Join-Path $AuroraProjectRoot 'build/hdl/aurora-sim.exe'
 if(-not (Test-Path -LiteralPath $exe)){throw 'Run hdl/build-native.ps1 first'}
 $mode=if($Unthrottled){'unthrottled'}else{'realtime'}
 $previousStorageFile=$env:AURORA_HDL_STORAGE_FILE
+$oldGpu=$env:AURORA_HDL_PIXEL_GPU
 try {
+  if($PixelGpu){$env:AURORA_HDL_PIXEL_GPU='1'}
   $env:AURORA_HDL_STORAGE_FILE=if($VolatileStorage){''}else{[IO.Path]::GetFullPath($StorageFile)}
-  & $exe "$Cycles" "$ClockHz" $mode
+  if($Verbose -or $Headless) {
+    & $exe "$Cycles" "$ClockHz" $mode
+  } else {
+    & $exe "$Cycles" "$ClockHz" $mode > $null
+  }
   if($LASTEXITCODE){throw "Native simulation exited with $LASTEXITCODE"}
-} finally { $env:AURORA_HDL_STORAGE_FILE=$previousStorageFile }
+} finally { $env:AURORA_HDL_PIXEL_GPU=$oldGpu; $env:AURORA_HDL_STORAGE_FILE=$previousStorageFile }

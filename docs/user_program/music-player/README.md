@@ -1,8 +1,12 @@
 # Music Player
 
+![播放界面](player.png)
+
+本地默认使用唱片界面。双击 Explorer 中的音乐文件即开始播放。Previous 和 Next 按目录顺序切换曲目，首次无参数启动时从 ~/music 或当前目录查找。Open 输入路径并回车后点 Play。Background 释放窗口并继续播放。中央圆键控制播放和停止，左右圆键切换上一首和下一首。计时从播放开始算起，Opus 的 Buffered 指示缓冲情况，不能拖动定位。终端模式使用 music-player -c。
+
 紧凑二进制曲谱播放器。按要求取消机内音乐编辑和文本曲谱，保留标准 MIDI 原文件供重新导入。程序为普通用户进程，键盘使用内核事件回调，空闲时 WaitEvent；音符由内核 tick 播放，不由输入回调或用户循环计时。
 
-文件后缀统一为 `.mid`，内容为 Aurora AM32 v1/v2/v3/v4，不能交给普通 MIDI 播放器。标准 SMF MIDI 导入仍需下文转换脚本，脚本根据头部解析，不靠后缀猜测。MIDI 曲库包含 X-COOL!、That Girl、东南苦行山、AIR 鸟之诗和 Never Gonna Give You Up。同一个 music-player 也可播放 Ogg Opus 录音。先 `ls /home/root/music` 查看；也可 `cd /home/root/music`，启动 music-player 后用 `open tori-no-uta.mid` 相对路径载入。
+文件后缀统一为 `.mid`，内容为 Aurora AM32 v1/v2/v3/v4，不能交给普通 MIDI 播放器。标准 SMF MIDI 导入仍需下文转换脚本，脚本根据头部解析，不靠后缀猜测。MIDI 曲库包含 X-COOL!、That Girl、东南苦行山、AIR 鸟之诗和 Never Gonna Give You Up。同一个 music-player 也可播放 Ogg Opus 录音。先 `ls /home/leowmx/music` 查看；也可 `cd /home/leowmx/music`，启动 music-player 后用 `open tori-no-uta.mid` 相对路径载入。
 
 《鸟之诗》由本次用户提供的 `[Air]鸟之诗.mid` 转换，原文件保留为 storage/music/source/tori-no-uta.mid。968 个音符、1936 个事件、1942 字，原速 120 BPM、186 秒，默认 100% 为 186 秒。23 处同音高重叠按单声部音高限制合并/重触发，24 PPQ 量化最大误差 0.4 tick（约 8.33 ms）。初始通道音量 104/127 折算进每次 NoteOn 力度；中性 RPN 调音、居中弯音/声像、零效果参数适配为硬件等价设置。
 
@@ -14,7 +18,7 @@
 
 ```text
 music-player
-open /home/root/music/never-gonna-give-you-up.mid
+open /home/leowmx/music/never-gonna-give-you-up.mid
 play
 ```
 
@@ -65,8 +69,8 @@ Opus 成功送入一批数据后立即继续补数，不再为每批重复查询
 ### 后台播放
 
 ```text
-music-player /home/root/music/dongnan-kuxingshan.mid &
-music-player /home/root/music/night-crusing.opus &
+music-player /home/leowmx/music/dongnan-kuxingshan.mid &
+music-player /home/leowmx/music/night-crusing.opus &
 ```
 
 前台播放后也可输入 `background`，交还终端而不中断音乐。后台不订阅键盘、不打印用户提示，正常播放结束后自动退出；用 `ps` 查槽位、`kill SLOT` 停止。后台槽位仍遵循系统每终端一个的限制。
@@ -120,13 +124,13 @@ MIDI 通道，建议属性 1..12。音色通过 PC 明确设置。
 
 ## Opus 录音
 
-《东南苦行山》录音已加入 `/home/root/music/dongnan-kuxingshan.opus`：
+《东南苦行山》录音已加入 `/home/leowmx/music/dongnan-kuxingshan.opus`：
 使用用户提供的 MP3，全长 216.512 秒，不截取，32 kbps 目标 VBR、48 kHz 单声道，
 849248 字节。原有同名 `.mid` 钢琴编曲保留，两者独立。
 播放：`music-player ~/music/dongnan-kuxingshan.opus`；末尾加 `&` 可后台运行。
 
-`music-player /home/root/music/night-crusing.opus` 播放 Night Crusing，
-`music-player /home/root/music/kamin.opus` 播放 Камин（壁炉）。也可直接输入曲目路径，
+`music-player /home/leowmx/music/night-crusing.opus` 播放 Night Crusing，
+`music-player /home/leowmx/music/kamin.opus` 播放 Камин（壁炉）。也可直接输入曲目路径，
 或在播放器内执行 `open PATH`、`play`。Opus 支持 `stop`、`status`、
 `loop` 和 `q`，按录音原速播放。需要 Digital 的 Aurora Opus 外设。
 

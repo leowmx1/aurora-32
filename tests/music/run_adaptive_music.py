@@ -31,7 +31,7 @@ for value in words[8 if words[1]>=3 else 6:]:
     if (value>>7)&127:expected.append(((value&127)|(((value>>14)&{2:3,3:7,4:15}[words[1]])<<7 if words[1]!=1 else 0),128+((value>>7)&127),time))
 c=AdaptiveMusic();c.until(lambda:c.prompt_count==1)
 at=len(c.midi_writes)
-c.run_program('music-player /home/root/music/never-gonna-give-you-up.mid','music > ')
+c.run_program('music-player /home/leowmx/music/never-gonna-give-you-up.mid','music > ')
 assert c.tick_cycles==4096
 c.until(lambda:len([v for n,v,t in c.midi_writes[at:] if 128<v<256])>=40,limit=3000000)
 actual=[(n,v,t*8/120) for n,v,t in c.midi_writes[at:] if 128<v<256][:40]

@@ -1,6 +1,6 @@
 param(
   [string]$KernelObject = (Join-Path $PSScriptRoot '..\build\kernel\kernel.o'),
-  [ValidateSet('all', 'calculator', 'gomoku-screen', 'guess-number', 'snake-screen', 'maze-screen', 'editor', 'tetris', 'compiler', 'process-demo', 'music-player', 'system-commands')]
+  [ValidateSet('all', 'calculator', 'gomoku-screen', 'guess-number', 'snake-screen', 'maze-screen', 'editor', 'tetris', 'compiler', 'process-demo', 'music-player', 'vista', 'life', 'viewer', 'explorer', 'terminal', 'system-commands')]
   [string]$Program = 'all'
 )
 $ErrorActionPreference = 'Stop'
@@ -18,6 +18,11 @@ if (($entryBytes % 4) -ne 0 -or $entryBytes -ge 67108864) { throw 'Invalid kerne
 $entryWord = [uint64]($entryBytes / 4)
 $entryDefine = '-DAURORA_SYSCALL_ENTRY_ADDRESS=0x{0:X8}' -f $entryWord
 $programs = @(
+  @{ Name='terminal'; Directory='terminal'; Source='terminal.c'; Extra=@() },
+  @{ Name='explorer'; Directory='explorer'; Source='explorer.c'; Extra=@() },
+  @{ Name='life'; Directory='life'; Source='life.c'; Extra=@() },
+  @{ Name='viewer'; Directory='viewer'; Source='viewer.c'; Extra=@() },
+  @{ Name='vista'; Directory='vista'; Source='vista.c'; Extra=@() },
   @{ Name='calculator'; Directory='calculator'; Source='calculator.c'; Extra=@() },
   @{ Name='gomoku-screen'; Directory='gomoku-screen'; Source='gomoku_screen.c'; Extra=@() },
   @{ Name='guess-number'; Directory='guess-number'; Source='guess_number.c'; Extra=@() },
@@ -29,8 +34,9 @@ $programs = @(
   @{ Name='compiler'; Directory='compiler'; Source='compiler.c'; Extra=@('-fwrapv','-fno-inline-functions') },
   @{ Name='process-demo'; Directory='process-demo'; Source='process_demo.c'; Extra=@() }
 )
-$commandNames=@('ls','programs','tree','cat','mkdir','touch','rm','rename','mv','stat','verify','df','mount','ps','kill','uptime','echo','about','version','netstat','mem','devices','selftest','clear','halt','setting','help','passwd','color','bgcolor','fontsize','perf')
+$commandNames=@('ls','programs','tree','cat','mkdir','touch','rm','rename','mv','stat','verify','df','mount','ps','kill','uptime','echo','about','version','netstat','mem','devices','selftest','clear','halt','setting','help','passwd','color','bgcolor','fontsize','perf','cp','useradd','chmod','reboot','grep','wc','top')
 for($commandIndex=0;$commandIndex -lt $commandNames.Count;++$commandIndex) {
+  if ($commandIndex -in 28,29,30) {continue}
   $programs += @{ Name=('system-'+$commandNames[$commandIndex]);Directory='system-command';Source='system_command.c';Extra=@('-DAURORA_COMMAND_ID='+($commandIndex+1));SystemCommand=$true }
 }
 foreach ($item in $programs) {

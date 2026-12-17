@@ -57,7 +57,7 @@ def main():
     ap=argparse.ArgumentParser();ap.add_argument('--output',default='tests/scheduling/user-paths-profile.json');ap.add_argument('--music',action='store_true');a=ap.parse_args();
     if a.music:
         c=Detailed(90000);c.until(lambda:c.prompt_count==1)
-        c.command_done('music-player /home/root/music/never-gonna-give-you-up.mid &')
+        c.command_done('music-player /home/leowmx/music/never-gonna-give-you-up.mid &')
         c.until(lambda:bool(c.midi_active),limit=2000000)
         c.user_maps[0]=symbols(ROOT/'build/user/music-player/music-player.o',0x80000000)
         c.user_maps[65536]=symbols(ROOT/'build/user/maze-screen/maze-screen.o',0x80000000)

@@ -15,7 +15,7 @@ for name in names:
     events=c.image[offset+header:offset+words]
     first=next(v for v in events if (v>>7)&127)
     expected=((first&127)|(((first>>14)&{2:3,3:7,4:15}[version])<<7 if version!=1 else 0),128+((first>>7)&127))
-    command(c,'open /home/root/music/'+filename,'music > ')
+    command(c,'open /home/leowmx/music/'+filename,'music > ')
     at=len(c.midi_writes); command(c,'play','music > ')
     # Device model normalizes channel into the voice index n=channel*128+N.
     packed=[c.image[offset+3],c.image[offset+6] if version>=3 else 0,

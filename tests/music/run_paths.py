@@ -14,7 +14,7 @@ c.run_program('music-player','music > ')
 out=command(c,'open music/x-cool.mid','music > ')
 assert 'File not found: music/x-cool.mid' in out,out
 for path in ('x-cool.mid','./x-cool.mid','../music/x-cool.mid',
-             '~/music/x-cool.mid','/home/root/music/x-cool.mid'):
+             '~/music/x-cool.mid','/home/leowmx/music/x-cool.mid'):
     out=command(c,'open '+path+'  ','music > ')
     assert 'Error:' not in out and 'File not found:' not in out,(path,out)
     out=command(c,'status','music > ')

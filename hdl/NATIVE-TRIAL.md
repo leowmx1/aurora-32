@@ -27,7 +27,7 @@ JDK 自带其所需的运行库。镜像用 `aurora-image:文件名` 标识，�
 .\hdl\run-native.ps1
 ```
 
-默认目标频率为 **1 MHz**，替代原来的 500 kHz 限速。终端、480×240 显存和音频
+默认目标频率为 **1 MHz**，替代原来的 500 kHz 限速。终端、864×576 显存和音频
 使用主机窗口/设备；远程终端连接 `127.0.0.1:8082`。系统输入 `halt`，或在启动的
 PowerShell 按 Ctrl+C 退出。正式仿真器在 `build/hdl/aurora-sim.exe`。
 
@@ -47,7 +47,13 @@ PowerShell 按 Ctrl+C 退出。正式仿真器在 `build/hdl/aurora-sim.exe`。
 
 CPU 寄存器、微码、总线、中断控制和 LDMA 来自 `circuit/aurora-32.dig`，不是指令级
 模拟器。Verilator 使用二态优化，不能替代 Digital/Icarus 对 X/Z、短路和竞争的检查。
-快速版本移除导出器额外添加的 ROM 过滤延迟；电路中的 Delay 元件仍然存在。
+原生快速版去掉额外的 ROM 过滤延迟，将一纳秒的 Delay 改为同一仿真时刻的非阻塞更新。
+脉冲宽度和竞争行为可能不同。需要保留元件延迟时，用
+`.\hdl\build-native.ps1 -TimedDelay` 重建。Digital 和 Icarus 继续使用原来的电路时序。
+
+默认图形加速在写入启动寄存器时用宿主 CPU 完成整个绘图命令。模式 3 和 4 按行复制像素，
+批量模式下 busy 不再反映逐像素耗时。`.\hdl\run-native.ps1 -PixelGpu` 可恢复逐像素图形路径。
+请分别检查图形路径和 Delay 时序，两者是独立开关。
 
 ROM 和 Storage 使用 `build/kernel/kernel.hex`、`build/storage/storage.hex` 的内容寻址
 快照，不改写 `.dig` 的内嵌数据。Digital 仍受支持，继续生成 HEX。
@@ -116,7 +122,7 @@ EEPROM 模型在写使能期间保留数据，写结束时提交，避免驱动�
 
 所有测试均说明覆盖范围，不等于完整形式化等价证明。
 
-## 当前实测速率（2026-12-12）
+## 早期版本实测速率（2026-12-12）
 
 请求 1 MHz、无节流运行 500 万周期：含启动平均 749,636 clocks/s，
 后段采样约 772k～832k clocks/s。**实际 1 MHz 目标尚未达到**。

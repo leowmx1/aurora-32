@@ -8749,7 +8749,7 @@ endmodule
 `timescale 1ns/1ps
 module DIG_Delay_1_1(input [0:0] in,output reg [0:0] out=0);
   // Digital delay is measured in propagation rounds; preserve short pulses.
-  always @(in) out <= #(1) in;
+  always @(in) out <= in;
 endmodule
 
 
@@ -8811,7 +8811,7 @@ module DIG_EEPROM_32_24_ROM(input [23:0] A,input CS,WE,OE,input [31:0] Din,outpu
   reg armed=0;
   wire writing=CS && WE;
   reg [63:0] read_value=0;
-  initial memory_id=aurora_mem_new(24,32,"aurora-image:snapshot-e30a600006c915c7a0c4b9ae7db84aeaede807ba23832d5c889dde85805afb79.hex");
+  initial memory_id=aurora_mem_new(24,32,"aurora-image:snapshot-cced785db2f5d07f47aa1bad187c73edc581287be7aab55220c8d66e0752c52e.hex");
   always @(posedge writing) begin write_addr=A; armed=1; end
   // Digital reads inputs before publishing driver changes in a propagation
   // step. Preserve data present during WE, before the bus driver releases on
@@ -8906,12 +8906,12 @@ module DIG_Telnet_8081_1(input [7:0] in,input C,wr,rd,output [7:0] out,output av
 endmodule
 
 
-module DIG_GraphicCard_480_240_32(input [17:0] A,input str,C,ld,B,input [31:0] Din,output [31:0] D);
+module DIG_GraphicCard_864_576_32(input [19:0] A,input str,C,ld,B,input [31:0] Din,output [31:0] D);
   integer memory_id=-1,version=0,ignored;
   reg [63:0] r=0;
   initial begin
-    memory_id=aurora_mem_new(18,32,"");
-    ignored=aurora_io(8,480,240,0,0);
+    memory_id=aurora_mem_new(20,32,"");
+    ignored=aurora_io(8,864,576,0,0);
   end
   always @(posedge C) if(memory_id>=0 && str) begin
     aurora_mem_write(memory_id,A,Din); version<=version+1;
@@ -8936,7 +8936,7 @@ module DIG_EEPROM_32_24_Storage(input [23:0] A,input CS,WE,OE,input [31:0] Din,o
   reg armed=0;
   wire writing=CS && WE;
   reg [63:0] read_value=0;
-  initial memory_id=aurora_mem_new(24,32,"aurora-storage:aurora-image:snapshot-016464ad2cbbf6962838d34199dbded345dd735c167e147c4e37205265b6645f.hex");
+  initial memory_id=aurora_mem_new(24,32,"aurora-storage:aurora-image:snapshot-aa7061fab942af640cb528b31ace1c00c32df428ee6d5df67441c60fe3614107.hex");
   always @(posedge writing) begin write_addr=A; armed=1; end
   // Digital reads inputs before publishing driver changes in a propagation
   // step. Preserve data present during WE, before the bus driver releases on
@@ -8979,10 +8979,10 @@ module DriverInvBus#(
     assign out = (sel == 1'b0)? in : {Bits{1'bz}};
 endmodule
 
-module DIG_RAMDualPort_32_20(input [19:0] A,input [31:0] Din,input str,C,ld,output [31:0] D);
+module DIG_RAMDualPort_32_23(input [22:0] A,input [31:0] Din,input str,C,ld,output [31:0] D);
   integer memory_id=-1,version=0;
   reg [63:0] r=0;
-  initial memory_id=aurora_mem_new(20,32,"");
+  initial memory_id=aurora_mem_new(23,32,"");
   always @(posedge C) if(memory_id>=0 && str===1'b1) begin
     aurora_mem_write(memory_id,A,Din); version<=version+1;
   end
@@ -9127,6 +9127,14 @@ module DIG_OpusComponent (
       read_value = aurora_opus_read(device_id, A);
   end
   assign Dout = (CS && OE && (A == 3 || A == 4)) ? read_value : 32'bz;
+endmodule
+
+// Aurora host mouse. Ordinary D output; gate the shared bus externally.
+module DIG_MouseComponent (input en, input C, output [31:0] D);
+  reg [31:0] sample = 0;
+  always @(posedge en or posedge C)
+    if (en) sample = aurora_io(11,0,0,0,0);
+  assign D = en ? sample : 32'b0;
 endmodule
 
 
@@ -9512,6 +9520,7 @@ module \aurora-32  (
   wire s167;
   wire [3:0] s168;
   wire CS_ROM;
+  wire s169;
   wire CS_Tick;
   wire CS_Timer;
   wire CS_Gr;
@@ -9521,21 +9530,20 @@ module \aurora-32  (
   wire CS_UBB;
   wire CS_Tickfreq;
   wire CS_Opus;
-  wire s169;
-  wire [2:0] s170;
+  wire s170;
+  wire [2:0] s171;
   wire CS_UROM;
   wire CS_URAM;
   wire CS_UStack;
-  wire s171;
   wire s172;
   wire s173;
   wire s174;
   wire s175;
   wire s176;
+  wire s177;
   wire LD_UFP;
   wire [31:0] UFP_temp;
   wire OE_UFP;
-  wire s177;
   wire s178;
   wire s179;
   wire s180;
@@ -9548,214 +9556,215 @@ module \aurora-32  (
   wire s187;
   wire s188;
   wire s189;
-  wire [31:0] s190;
+  wire s190;
   wire [31:0] s191;
-  wire s192;
+  wire [31:0] s192;
   wire s193;
-  wire Kernel_Use_USP;
   wire s194;
+  wire Kernel_Use_USP;
   wire s195;
   wire s196;
   wire s197;
   wire s198;
   wire s199;
-  wire [31:0] s200;
-  wire s201;
+  wire s200;
+  wire [31:0] s201;
   wire s202;
   wire s203;
-  wire [6:0] s204;
-  wire s205;
-  wire [6:0] s206;
-  wire s207;
+  wire s204;
+  wire [6:0] s205;
+  wire s206;
+  wire [6:0] s207;
   wire s208;
   wire s209;
-  wire [17:0] s210;
-  wire s211;
+  wire s210;
+  wire [19:0] s211;
   wire s212;
   wire s213;
-  wire [31:0] s214;
+  wire s214;
   wire [31:0] s215;
-  wire s216;
+  wire [31:0] s216;
   wire s217;
-  wire [31:0] s218;
-  wire s219;
+  wire s218;
+  wire [31:0] s219;
   wire s220;
-  wire [31:0] s221;
+  wire s221;
   wire [31:0] s222;
-  wire s223;
+  wire [31:0] s223;
   wire s224;
-  wire CS_Grw;
   wire s225;
-  wire [31:0] s226;
+  wire CS_Grw;
+  wire s226;
+  wire [31:0] s227;
   wire CS_Grcolor;
-  wire s227;
-  wire [31:0] s228;
+  wire s228;
+  wire [31:0] s229;
   wire CS_Grx;
-  wire s229;
-  wire [31:0] s230;
+  wire s230;
+  wire [31:0] s231;
   wire CS_Gry;
-  wire s231;
-  wire [31:0] s232;
+  wire s232;
+  wire [31:0] s233;
   wire CS_Grh;
-  wire s233;
-  wire [31:0] s234;
-  wire s235;
-  wire [31:0] s236;
-  wire s237;
+  wire s234;
+  wire [31:0] s235;
+  wire s236;
+  wire [31:0] s237;
   wire s238;
-  wire [31:0] s239;
-  wire s240;
-  wire [31:0] s241;
+  wire s239;
+  wire [31:0] s240;
+  wire s241;
   wire [31:0] s242;
-  wire [63:0] s243;
-  wire [31:0] s244;
-  wire s245;
+  wire [31:0] s243;
+  wire [63:0] s244;
+  wire [31:0] s245;
   wire s246;
   wire s247;
   wire s248;
-  wire CS_Grstat;
   wire s249;
-  wire [31:0] s250;
-  wire s251;
-  wire [30:0] s252;
-  wire s253;
+  wire CS_Grstat;
+  wire s250;
+  wire [31:0] s251;
+  wire s252;
+  wire [30:0] s253;
+  wire s254;
   wire [6:0] MIDI_N;
   wire [6:0] MIDI_V;
   wire MIDI_On;
   wire MIDI_PC;
-  wire s254;
   wire s255;
-  wire [3:0] s256;
-  wire s257;
+  wire s256;
+  wire [3:0] s257;
   wire s258;
-  wire [3:0] s259;
+  wire s259;
+  wire [3:0] s260;
   wire CS_Grdata;
-  wire s260;
   wire s261;
-  wire [31:0] s262;
+  wire s262;
+  wire [31:0] s263;
   wire CS_Grbgcolor;
-  wire s263;
-  wire [31:0] s264;
+  wire s264;
+  wire [31:0] s265;
   wire CS_Grmode;
-  wire [63:0] s265;
   wire [63:0] s266;
-  wire [31:0] s267;
+  wire [63:0] s267;
   wire [31:0] s268;
-  wire s269;
-  wire [31:0] s270;
-  wire [4:0] s271;
-  wire [31:0] s272;
-  wire s273;
-  wire [31:0] s274;
+  wire [31:0] s269;
+  wire s270;
+  wire [31:0] s271;
+  wire [4:0] s272;
+  wire [31:0] s273;
+  wire s274;
   wire [31:0] s275;
-  wire s276;
-  wire [31:0] s277;
+  wire [31:0] s276;
+  wire s277;
   wire [31:0] s278;
-  wire s279;
+  wire [31:0] s279;
   wire s280;
   wire s281;
+  wire s282;
   wire CS_Grscale;
   wire CS_GrBufferID;
-  wire s282;
+  wire CS_GrTempRAMbegin;
   wire s283;
   wire s284;
   wire s285;
-  wire [23:0] s286;
-  wire s287;
+  wire s286;
+  wire [23:0] s287;
   wire s288;
   wire s289;
-  wire [31:0] s290;
-  wire s291;
+  wire s290;
+  wire [31:0] s291;
   wire s292;
   wire s293;
-  wire [2:0] s294;
+  wire s294;
+  wire [2:0] s295;
   wire CS_DMAorigin;
   wire CS_DMAtarget;
   wire CS_DMAlen;
   wire CS_DMAstat;
   wire CS_DMAsum;
-  wire s295;
-  wire [31:0] s296;
-  wire s297;
-  wire [31:0] s298;
-  wire s299;
-  wire [31:0] s300;
-  wire s301;
+  wire s296;
+  wire [31:0] s297;
+  wire s298;
+  wire [31:0] s299;
+  wire s300;
+  wire [31:0] s301;
   wire s302;
-  wire [31:0] s303;
-  wire s304;
+  wire s303;
+  wire [31:0] s304;
+  wire s305;
   wire DMAstat;
-  wire [30:0] s305;
-  wire s306;
+  wire [30:0] s306;
   wire s307;
-  wire [31:0] s308;
-  wire s309;
-  wire [31:0] s310;
-  wire s311;
-  wire [31:0] s312;
-  wire [2:0] s313;
+  wire s308;
+  wire [31:0] s309;
+  wire s310;
+  wire [31:0] s311;
+  wire s312;
+  wire [31:0] s313;
   wire [2:0] s314;
   wire [2:0] s315;
-  wire [1:0] s316;
+  wire [2:0] s316;
   wire [1:0] s317;
   wire [1:0] s318;
-  wire s319;
+  wire [1:0] s319;
   wire s320;
   wire s321;
-  wire [23:0] s322;
+  wire s322;
   wire [23:0] s323;
   wire [23:0] s324;
-  wire [31:0] s325;
-  wire s326;
+  wire [23:0] s325;
+  wire [31:0] s326;
   wire s327;
   wire s328;
+  wire s329;
   wire [31:0] Last_Data;
-  wire [31:0] s329;
-  wire s330;
-  wire [31:0] s331;
-  wire s332;
+  wire [31:0] s330;
+  wire s331;
+  wire [31:0] s332;
   wire s333;
   wire s334;
-  wire [31:0] s335;
-  wire s336;
+  wire s335;
+  wire [31:0] s336;
+  wire s337;
   wire [23:0] Last_Addr;
-  wire [23:0] s337;
-  wire s338;
+  wire [23:0] s338;
   wire s339;
-  wire [31:0] s340;
+  wire s340;
+  wire [31:0] s341;
   wire CS_UBBbase;
-  wire s341;
-  wire [23:0] s342;
-  wire s343;
-  wire [19:0] s344;
+  wire s342;
+  wire [23:0] s343;
+  wire s344;
   wire [19:0] s345;
-  wire [31:0] s346;
+  wire [19:0] s346;
   wire [31:0] s347;
   wire [31:0] s348;
-  wire s349;
-  wire [31:0] s350;
+  wire [31:0] s349;
+  wire s350;
   wire [31:0] s351;
-  wire [63:0] s352;
-  wire [31:0] s353;
+  wire [31:0] s352;
+  wire [63:0] s353;
   wire [31:0] s354;
   wire [31:0] s355;
-  wire s356;
-  wire [31:0] s357;
-  wire [63:0] s358;
-  wire [31:0] s359;
+  wire [31:0] s356;
+  wire s357;
+  wire [31:0] s358;
+  wire [63:0] s359;
   wire [31:0] s360;
-  wire [19:0] s361;
-  wire s362;
+  wire [31:0] s361;
+  wire [22:0] s362;
   wire s363;
-  wire [31:0] s364;
+  wire s364;
   wire [31:0] s365;
   wire [31:0] s366;
-  wire s367;
+  wire [31:0] s367;
   wire [31:0] s368;
   wire s369;
   wire [31:0] s370;
   wire s371;
-  wire s372;
+  wire [31:0] s372;
   wire s373;
   wire s374;
   wire s375;
@@ -9769,25 +9778,34 @@ module \aurora-32  (
   wire s383;
   wire s384;
   wire s385;
-  wire [3:0] s386;
-  wire [3:0] s387;
-  wire s388;
-  wire s389;
+  wire s386;
+  wire s387;
+  wire [3:0] s388;
+  wire [3:0] s389;
   wire s390;
   wire s391;
-  wire [2:0] s392;
+  wire s392;
   wire s393;
+  wire [2:0] s394;
+  wire s395;
   wire CS_UBBlimit;
-  wire s394;
-  wire [31:0] s395;
   wire s396;
-  wire [23:0] s397;
+  wire [31:0] s397;
   wire s398;
   wire [23:0] s399;
-  wire [23:0] s400;
-  wire s401;
-  wire UBB_over_limit;
+  wire s400;
+  wire [23:0] s401;
   wire [23:0] s402;
+  wire s403;
+  wire UBB_over_limit;
+  wire [23:0] s404;
+  wire s405;
+  wire CS_Mouse;
+  wire s406;
+  wire [31:0] s407;
+  wire [31:0] s408;
+  wire s409;
+  wire s410;
   assign s2 = 1'b0;
   assign s7 = 1'b0;
   assign s32 = 1'b0;
@@ -9824,52 +9842,53 @@ module \aurora-32  (
   assign s127 = 32'b11000000000000000000000110;
   assign s129 = 32'b11000000000000000000000101;
   assign s128 = 32'b11000000000000000000000100;
-  assign s191 = 32'b1;
-  assign s188 = 1'b1;
+  assign s192 = 32'b1;
+  assign s189 = 1'b1;
   assign s43 = 1'b1;
   assign s162 = 1'b1;
-  assign s196 = 1'b0;
   assign s197 = 1'b0;
-  assign s199 = 1'b0;
-  assign s206 = 7'b0;
-  assign s204 = 7'b11;
+  assign s198 = 1'b0;
+  assign s200 = 1'b0;
+  assign s207 = 7'b0;
+  assign s205 = 7'b11;
   assign s98 = 1'b1;
-  assign s217 = 1'b0;
-  assign s219 = 1'b0;
-  assign s218 = 32'b0;
-  assign s233 = 1'b0;
-  assign s235 = 1'b0;
-  assign s237 = 1'b0;
-  assign s236 = 32'b0;
-  assign s240 = 1'b0;
-  assign s242 = 32'b111100000;
-  assign s245 = 1'b0;
-  assign s252 = 31'b0;
-  assign s253 = 1'b0;
+  assign s218 = 1'b0;
+  assign s220 = 1'b0;
+  assign s219 = 32'b0;
+  assign s234 = 1'b0;
+  assign s236 = 1'b0;
+  assign s238 = 1'b0;
+  assign s237 = 32'b0;
+  assign s241 = 1'b0;
+  assign s243 = 32'b1101100000;
+  assign s246 = 1'b0;
+  assign s253 = 31'b0;
+  assign s254 = 1'b0;
   assign s118 = 1'b0;
-  assign s257 = 1'b0;
   assign s258 = 1'b0;
-  assign s269 = 1'b0;
-  assign s275 = 32'b1;
-  assign s278 = 32'b10;
-  assign s305 = 31'b0;
-  assign s306 = 1'b0;
-  assign s314 = 3'b101;
-  assign s317 = 2'b1;
-  assign s309 = 1'b0;
-  assign s311 = 1'b0;
-  assign s330 = 1'b0;
-  assign s337 = 24'b1;
-  assign s338 = 1'b0;
-  assign s343 = 1'b1;
-  assign s346 = 32'b100000;
-  assign s355 = 32'b0;
-  assign s357 = 32'b1;
-  assign s365 = 32'b11;
-  assign s366 = 32'b100;
-  assign s398 = 1'b0;
-  assign s402 = 24'b0;
+  assign s259 = 1'b0;
+  assign s270 = 1'b0;
+  assign s276 = 32'b1;
+  assign s279 = 32'b10;
+  assign s306 = 31'b0;
+  assign s307 = 1'b0;
+  assign s315 = 3'b101;
+  assign s318 = 2'b1;
+  assign s310 = 1'b0;
+  assign s312 = 1'b0;
+  assign s331 = 1'b0;
+  assign s338 = 24'b1;
+  assign s339 = 1'b0;
+  assign s344 = 1'b1;
+  assign s347 = 32'b100000;
+  assign s356 = 32'b0;
+  assign s358 = 32'b1;
+  assign s366 = 32'b11;
+  assign s368 = 32'b100;
+  assign s400 = 1'b0;
+  assign s404 = 24'b0;
   assign UBB_over_limit = 1'b0;
+  assign s409 = 1'b0;
   DIG_Add #(
     .Bits(32)
   )
@@ -10102,28 +10121,28 @@ module \aurora-32  (
     .Bits(32)
   )
   DIG_Counter_Nbit_i19 (
-    .en( s188 ),
+    .en( s189 ),
     .C( s_clock ),
-    .clr( s189 ),
-    .out( s190 )
+    .clr( s190 ),
+    .out( s191 )
   );
   DriverBus #(
     .Bits(32)
   )
   DriverBus_i20 (
-    .in( s191 ),
-    .sel( s192 ),
+    .in( s192 ),
+    .sel( s193 ),
     .out( s40 )
   );
   DIG_JK_FF_AS #(
     .Default(0)
   )
   DIG_JK_FF_AS_i21 (
-    .Set( s195 ),
-    .J( s196 ),
+    .Set( s196 ),
+    .J( s197 ),
     .C( s_clock ),
     .K( OE_INT_REQ ),
-    .Clr( s197 ),
+    .Clr( s198 ),
     .Q( AV_MEMERR )
   );
   // Timer
@@ -10131,26 +10150,26 @@ module \aurora-32  (
     .Bits(32)
   )
   DIG_Counter_Nbit_i22 (
-    .en( s198 ),
+    .en( s199 ),
     .C( clock_1000hz ),
-    .clr( s199 ),
-    .out( s200 )
+    .clr( s200 ),
+    .out( s201 )
   );
   CompUnsigned #(
     .Bits(7)
   )
   CompUnsigned_i23 (
     .a( s57 ),
-    .b( s204 ),
-    .\= ( s205 )
+    .b( s205 ),
+    .\= ( s206 )
   );
   CompUnsigned #(
     .Bits(7)
   )
   CompUnsigned_i24 (
     .a( s57 ),
-    .b( s206 ),
-    .\= ( s207 )
+    .b( s207 ),
+    .\= ( s208 )
   );
   // Gr_Conx
   DIG_CounterPreset #(
@@ -10158,22 +10177,22 @@ module \aurora-32  (
     .maxValue(0)
   )
   DIG_CounterPreset_i25 (
-    .en( s216 ),
+    .en( s217 ),
     .C( s_clock ),
-    .dir( s217 ),
-    .in( s218 ),
-    .ld( s219 ),
-    .clr( s220 ),
-    .out( s221 )
+    .dir( s218 ),
+    .in( s219 ),
+    .ld( s220 ),
+    .clr( s221 ),
+    .out( s222 )
   );
   DIG_Add #(
     .Bits(32)
   )
   DIG_Add_i26 (
-    .a( s228 ),
-    .b( s221 ),
-    .c_i( s233 ),
-    .s( s234 )
+    .a( s229 ),
+    .b( s222 ),
+    .c_i( s234 ),
+    .s( s235 )
   );
   // Gr_Cony
   DIG_CounterPreset #(
@@ -10181,255 +10200,264 @@ module \aurora-32  (
     .maxValue(0)
   )
   DIG_CounterPreset_i27 (
-    .en( s220 ),
+    .en( s221 ),
     .C( s_clock ),
-    .dir( s235 ),
-    .in( s236 ),
-    .ld( s237 ),
-    .clr( s238 ),
-    .out( s239 )
+    .dir( s236 ),
+    .in( s237 ),
+    .ld( s238 ),
+    .clr( s239 ),
+    .out( s240 )
   );
   DIG_Add #(
     .Bits(32)
   )
   DIG_Add_i28 (
-    .a( s239 ),
-    .b( s230 ),
-    .c_i( s240 ),
-    .s( s241 )
+    .a( s240 ),
+    .b( s231 ),
+    .c_i( s241 ),
+    .s( s242 )
   );
   DIG_Mul_unsigned #(
     .Bits(32)
   )
   DIG_Mul_unsigned_i29 (
-    .a( s242 ),
-    .b( s241 ),
-    .mul( s243 )
+    .a( s243 ),
+    .b( s242 ),
+    .mul( s244 )
   );
   DIG_Add #(
     .Bits(32)
   )
   DIG_Add_i30 (
-    .a( s234 ),
-    .b( s244 ),
-    .c_i( s245 ),
-    .s( s215 )
+    .a( s235 ),
+    .b( s245 ),
+    .c_i( s246 ),
+    .s( s216 )
   );
-  assign s250[0] = s248;
-  assign s250[31:1] = s252;
+  assign s251[0] = s249;
+  assign s251[31:1] = s253;
   DIG_D_FF_AS_1bit #(
     .Default(0)
   )
   DIG_D_FF_AS_1bit_i31 (
-    .Set( s253 ),
-    .D( s247 ),
-    .C( s249 ),
-    .Clr( s238 ),
-    .Q( s248 )
+    .Set( s254 ),
+    .D( s248 ),
+    .C( s250 ),
+    .Clr( s239 ),
+    .Q( s249 )
   );
   DIG_JK_FF_AS #(
     .Default(0)
   )
   DIG_JK_FF_AS_i32 (
-    .Set( s187 ),
-    .J( s257 ),
+    .Set( s188 ),
+    .J( s258 ),
     .C( s_clock ),
     .K( OE_INT_REQ ),
-    .Clr( s258 ),
+    .Clr( s259 ),
     .Q( AV_IInstERR )
   );
   DIG_Add #(
     .Bits(32)
   )
   DIG_Add_i33 (
-    .a( s268 ),
-    .b( s267 ),
-    .c_i( s269 ),
-    .s( s270 )
+    .a( s269 ),
+    .b( s268 ),
+    .c_i( s270 ),
+    .s( s271 )
   );
   CompUnsigned #(
     .Bits(32)
   )
   CompUnsigned_i34 (
-    .a( s275 ),
-    .b( s264 ),
-    .\= ( s276 )
+    .a( s276 ),
+    .b( s265 ),
+    .\= ( s277 )
   );
   CompUnsigned #(
     .Bits(32)
   )
   CompUnsigned_i35 (
-    .a( s278 ),
-    .b( s264 ),
-    .\= ( s279 )
+    .a( s279 ),
+    .b( s265 ),
+    .\= ( s280 )
   );
-  assign s303[0] = DMAstat;
-  assign s303[31:1] = s305;
+  assign s304[0] = DMAstat;
+  assign s304[31:1] = s306;
   DIG_D_FF_AS_1bit #(
     .Default(0)
   )
   DIG_D_FF_AS_1bit_i36 (
-    .Set( s306 ),
-    .D( s301 ),
-    .C( s302 ),
-    .Clr( s307 ),
+    .Set( s307 ),
+    .D( s302 ),
+    .C( s303 ),
+    .Clr( s308 ),
     .Q( DMAstat )
   );
   DIG_Add #(
     .Bits(32)
   )
   DIG_Add_i37 (
-    .a( s298 ),
-    .b( s308 ),
-    .c_i( s309 ),
-    .s( s310 )
+    .a( s299 ),
+    .b( s309 ),
+    .c_i( s310 ),
+    .s( s311 )
   );
   DIG_Add #(
     .Bits(32)
   )
   DIG_Add_i38 (
-    .a( s300 ),
-    .b( s308 ),
-    .c_i( s311 ),
-    .s( s312 )
+    .a( s301 ),
+    .b( s309 ),
+    .c_i( s312 ),
+    .s( s313 )
   );
   Mux_2x1_NBits #(
     .Bits(3)
   )
   Mux_2x1_NBits_i39 (
     .sel( DMAstat ),
-    .in_0( s313 ),
-    .in_1( s314 ),
-    .out( s315 )
+    .in_0( s314 ),
+    .in_1( s315 ),
+    .out( s316 )
   );
   Mux_2x1_NBits #(
     .Bits(2)
   )
   Mux_2x1_NBits_i40 (
     .sel( DMAstat ),
-    .in_0( s316 ),
-    .in_1( s317 ),
-    .out( s318 )
+    .in_0( s317 ),
+    .in_1( s318 ),
+    .out( s319 )
   );
   DIG_Add #(
     .Bits(32)
   )
   DIG_Add_i41 (
     .a( Last_Data ),
-    .b( s329 ),
-    .c_i( s330 ),
-    .s( s331 )
+    .b( s330 ),
+    .c_i( s331 ),
+    .s( s332 )
   );
   DIG_Sub #(
     .Bits(24)
   )
   DIG_Sub_i42 (
-    .a( s323 ),
-    .b( s337 ),
-    .c_i( s338 ),
+    .a( s324 ),
+    .b( s338 ),
+    .c_i( s339 ),
     .s( Last_Addr )
   );
   DIG_RAMDualAccess_32_20 DIG_RAMDualAccess_32_20_i43 (
-    .str( s260 ),
+    .str( s261 ),
     .C( s_clock ),
-    .ld( s343 ),
-    .\1A ( s344 ),
+    .ld( s344 ),
+    .\1A ( s345 ),
     .\1Din ( s40 ),
-    .\2A ( s345 ),
-    .\2D ( s272 )
+    .\2A ( s346 ),
+    .\2D ( s273 )
   );
   DIG_Div_32_0_1 DIG_Div_32_0_1_i44 (
-    .a( s270 ),
-    .b( s346 ),
-    .q( s347 ),
-    .r( s348 )
+    .a( s271 ),
+    .b( s347 ),
+    .q( s348 ),
+    .r( s349 )
   );
   CompUnsigned #(
     .Bits(32)
   )
   CompUnsigned_i45 (
-    .a( s350 ),
-    .b( s355 ),
-    .\= ( s356 )
+    .a( s351 ),
+    .b( s356 ),
+    .\= ( s357 )
   );
   Mux_2x1_NBits #(
     .Bits(32)
   )
   Mux_2x1_NBits_i46 (
-    .sel( s356 ),
-    .in_0( s350 ),
-    .in_1( s357 ),
-    .out( s351 )
+    .sel( s357 ),
+    .in_0( s351 ),
+    .in_1( s358 ),
+    .out( s352 )
   );
   CompUnsigned #(
     .Bits(32)
   )
   CompUnsigned_i47 (
-    .a( s365 ),
-    .b( s264 ),
-    .\= ( s212 )
+    .a( s366 ),
+    .b( s265 ),
+    .\= ( s213 )
   );
   CompUnsigned #(
     .Bits(32)
   )
   CompUnsigned_i48 (
-    .a( s366 ),
-    .b( s264 ),
-    .\= ( s363 )
+    .a( s368 ),
+    .b( s265 ),
+    .\= ( s364 )
   );
   DIG_Add #(
     .Bits(24)
   )
   DIG_Add_i49 (
-    .a( s397 ),
+    .a( s399 ),
     .b( s58 ),
-    .c_i( s398 ),
-    .s( s399 )
+    .c_i( s400 ),
+    .s( s401 )
   );
-  assign s195 = (s202 | UBB_over_limit);
+  assign s196 = (s203 | UBB_over_limit);
   Mux_2x1_NBits #(
     .Bits(24)
   )
   Mux_2x1_NBits_i50 (
-    .sel( s401 ),
-    .in_0( s402 ),
-    .in_1( s399 ),
-    .out( s342 )
+    .sel( s403 ),
+    .in_0( s404 ),
+    .in_1( s401 ),
+    .out( s343 )
   );
-  Mux_2x1 Mux_2x1_i51 (
+  DIG_Add #(
+    .Bits(32)
+  )
+  DIG_Add_i51 (
+    .a( s408 ),
+    .b( s271 ),
+    .c_i( s409 ),
+    .s( s367 )
+  );
+  Mux_2x1 Mux_2x1_i52 (
     .sel( s64 ),
     .in_0( s4 ),
     .in_1( s9 ),
     .out( s65 )
   );
   assign s85 = ~ s84;
-  assign s208 = ~ s207;
-  assign s209 = ~ s205;
-  assign s327 = ~ DMAstat;
+  assign s209 = ~ s208;
+  assign s210 = ~ s206;
+  assign s328 = ~ DMAstat;
   Mux_2x1_NBits #(
     .Bits(32)
   )
-  Mux_2x1_NBits_i52 (
+  Mux_2x1_NBits_i53 (
     .sel( DMAstat ),
     .in_0( s40 ),
-    .in_1( s331 ),
-    .out( s335 )
-  );
-  DIG_Mul_unsigned #(
-    .Bits(32)
-  )
-  DIG_Mul_unsigned_i53 (
-    .a( s221 ),
-    .b( s351 ),
-    .mul( s352 )
+    .in_1( s332 ),
+    .out( s336 )
   );
   DIG_Mul_unsigned #(
     .Bits(32)
   )
   DIG_Mul_unsigned_i54 (
-    .a( s351 ),
-    .b( s351 ),
-    .mul( s358 )
+    .a( s222 ),
+    .b( s352 ),
+    .mul( s353 )
+  );
+  DIG_Mul_unsigned #(
+    .Bits(32)
+  )
+  DIG_Mul_unsigned_i55 (
+    .a( s352 ),
+    .b( s352 ),
+    .mul( s359 )
   );
   assign s101 = s100[34:0];
   assign OE_INT_REQ = s100[35];
@@ -10437,69 +10465,69 @@ module \aurora-32  (
   assign s111 = s40[15:0];
   assign s130 = s40[7:0];
   assign Sign_R = s5[31];
-  assign s185 = s163[35];
+  assign s186 = s163[35];
   assign s164 = s163[34:0];
   assign HALT = s44[36];
   assign Kernel_Use_USP = s44[35];
   assign s165 = s44[34:0];
-  assign s210 = s215[17:0];
-  assign s244 = s243[31:0];
-  assign s247 = s40[0];
+  assign s211 = s216[19:0];
+  assign s245 = s244[31:0];
+  assign s248 = s40[0];
   assign MIDI_V = s40[6:0];
   assign MIDI_On = s40[7];
   assign MIDI_PC = s40[8];
-  assign s256 = s40[12:9];
-  assign s301 = s40[0];
-  assign s287 = s315[0];
-  assign s288 = s315[1];
-  assign s289 = s315[2];
-  assign s320 = s318[0];
-  assign s321 = s318[1];
-  assign s322 = s310[23:0];
-  assign s323 = s312[23:0];
-  assign s271 = s348[4:0];
-  assign s345 = s347[19:0];
-  assign s361 = s270[19:0];
+  assign s257 = s40[12:9];
+  assign s302 = s40[0];
+  assign s288 = s316[0];
+  assign s289 = s316[1];
+  assign s290 = s316[2];
+  assign s321 = s319[0];
+  assign s322 = s319[1];
+  assign s323 = s311[23:0];
+  assign s324 = s313[23:0];
+  assign s272 = s349[4:0];
+  assign s346 = s348[19:0];
+  assign s362 = s367[22:0];
   assign s62 = ~ HALT;
   DriverBus #(
     .Bits(32)
   )
-  DriverBus_i55 (
+  DriverBus_i56 (
     .in( INT_ADDR ),
     .sel( OE_INT_REQ ),
     .out( s6 )
   );
-  assign s198 = ~ HALT;
-  assign s201 = ~ (s208 | s209);
-  BitSel5 BitSel5_i56 (
-    .sel( s271 ),
-    .in( s272 ),
-    .out( s273 )
+  assign s199 = ~ HALT;
+  assign s202 = ~ (s209 | s210);
+  BitSel5 BitSel5_i57 (
+    .sel( s272 ),
+    .in( s273 ),
+    .out( s274 )
   );
-  assign s328 = (s287 & s289 & s327);
-  assign s268 = s352[31:0];
-  assign s354 = s358[31:0];
+  assign s329 = (s288 & s290 & s328);
+  assign s269 = s353[31:0];
+  assign s355 = s359[31:0];
   assign s_clock = (Clock & s62);
   assign s91 = s6[0];
   assign s92 = s6[1];
   assign s93 = s6[2];
   assign Flag_v_Bus = s6[3];
   assign KernelMode_Bus = s6[4];
-  assign s203 = s6[31];
-  assign s181 = ~ KernelMode_Bus;
-  DIG_Delay_1_1 DIG_Delay_1_1_i57 (
-    .in( s203 ),
-    .out( s182 )
+  assign s204 = s6[31];
+  assign s182 = ~ KernelMode_Bus;
+  DIG_Delay_1_1 DIG_Delay_1_1_i58 (
+    .in( s204 ),
+    .out( s183 )
   );
   DriverBus #(
     .Bits(32)
   )
-  DriverBus_i58 (
+  DriverBus_i59 (
     .in( s5 ),
     .sel( OE_ALU ),
     .out( s6 )
   );
-  DIG_Register DIG_Register_i59 (
+  DIG_Register DIG_Register_i60 (
     .D( s29 ),
     .C( s_clock ),
     .en( s30 ),
@@ -10509,20 +10537,20 @@ module \aurora-32  (
   DIG_Register_BUS #(
     .Bits(32)
   )
-  DIG_Register_BUS_i60 (
+  DIG_Register_BUS_i61 (
     .D( s6 ),
     .C( s_clock ),
     .en( LD_MAR ),
     .Q( s33 )
   );
-  DIG_Register DIG_Register_i61 (
+  DIG_Register DIG_Register_i62 (
     .D( s36 ),
     .C( s_clock ),
     .en( s37 ),
     .Q( Flag_z )
   );
   // RAM
-  DIG_RAMSinglePortSel_32_24 DIG_RAMSinglePortSel_32_24_i62 (
+  DIG_RAMSinglePortSel_32_24 DIG_RAMSinglePortSel_32_24_i63 (
     .A( s38 ),
     .CS( s39 ),
     .WE( WE ),
@@ -10534,7 +10562,7 @@ module \aurora-32  (
   DIG_Register_BUS #(
     .Bits(32)
   )
-  DIG_Register_BUS_i63 (
+  DIG_Register_BUS_i64 (
     .D( s6 ),
     .C( s_clock ),
     .en( LD_IR ),
@@ -10544,7 +10572,7 @@ module \aurora-32  (
   DIG_Register_BUS #(
     .Bits(32)
   )
-  DIG_Register_BUS_i64 (
+  DIG_Register_BUS_i65 (
     .D( s40 ),
     .C( s_clock ),
     .en( LD_MDRINT ),
@@ -10554,7 +10582,7 @@ module \aurora-32  (
   DIG_Register_BUS #(
     .Bits(32)
   )
-  DIG_Register_BUS_i65 (
+  DIG_Register_BUS_i66 (
     .D( s6 ),
     .C( s_clock ),
     .en( LD_MDREXT ),
@@ -10563,7 +10591,7 @@ module \aurora-32  (
   assign s42[3:0] = STATE_temp;
   assign s42[11:4] = IR_temp;
   // ROM
-  DIG_EEPROM_32_24_ROM DIG_EEPROM_32_24_ROM_i66 (
+  DIG_EEPROM_32_24_ROM DIG_EEPROM_32_24_ROM_i67 (
     .A( s38 ),
     .CS( s61 ),
     .WE( WE ),
@@ -10576,7 +10604,7 @@ module \aurora-32  (
     .Bits(32),
     .AddrBits(4)
   )
-  DIG_RegisterFile_i67 (
+  DIG_RegisterFile_i68 (
     .Din( s6 ),
     .we( LD_Rw ),
     .Rw( ADDR_Rw ),
@@ -10587,7 +10615,7 @@ module \aurora-32  (
     .Db( s1 )
   );
   // Stack
-  DIG_RAMSinglePortSel_32_24 DIG_RAMSinglePortSel_32_24_i68 (
+  DIG_RAMSinglePortSel_32_24 DIG_RAMSinglePortSel_32_24_i69 (
     .A( s38 ),
     .CS( s67 ),
     .WE( WE ),
@@ -10596,7 +10624,7 @@ module \aurora-32  (
     .D( s40 )
   );
   assign s86 = (s48 & s85);
-  DriverInv DriverInv_i69 (
+  DriverInv DriverInv_i70 (
     .in( s86 ),
     .sel( s89 ),
     .out( s87 )
@@ -10604,18 +10632,18 @@ module \aurora-32  (
   DriverBus #(
     .Bits(32)
   )
-  DriverBus_i70 (
+  DriverBus_i71 (
     .in( KSP_temp ),
     .sel( OE_KSP ),
     .out( s6 )
   );
-  Mux_2x1 Mux_2x1_i71 (
+  Mux_2x1 Mux_2x1_i72 (
     .sel( s94 ),
     .in_0( s92 ),
     .in_1( s65 ),
     .out( s29 )
   );
-  Mux_2x1 Mux_2x1_i72 (
+  Mux_2x1 Mux_2x1_i73 (
     .sel( s95 ),
     .in_0( s91 ),
     .in_1( s35 ),
@@ -10624,12 +10652,12 @@ module \aurora-32  (
   DriverBus #(
     .Bits(32)
   )
-  DriverBus_i73 (
+  DriverBus_i74 (
     .in( s97 ),
     .sel( OE_Rflags ),
     .out( s6 )
   );
-  DIG_RS_FF_0 DIG_RS_FF_0_i74 (
+  DIG_RS_FF_0 DIG_RS_FF_0_i75 (
     .S( s102 ),
     .C( s_clock ),
     .R( INT_RET ),
@@ -10637,13 +10665,13 @@ module \aurora-32  (
   );
   assign s102 = (END_CYCLE & INT_REQ & s103);
   // R_IE
-  DIG_RS_FF_0 DIG_RS_FF_0_i75 (
+  DIG_RS_FF_0 DIG_RS_FF_0_i76 (
     .S( SET_IE ),
     .C( s_clock ),
     .R( CLR_IE ),
     .Q( s103 )
   );
-  DIG_Keyboard DIG_Keyboard_i76 (
+  DIG_Keyboard DIG_Keyboard_i77 (
     .C( s_clock ),
     .en( s104 ),
     .D( s105 ),
@@ -10652,7 +10680,7 @@ module \aurora-32  (
   DriverBus #(
     .Bits(32)
   )
-  DriverBus_i77 (
+  DriverBus_i78 (
     .in( s107 ),
     .sel( s108 ),
     .out( s40 )
@@ -10660,19 +10688,19 @@ module \aurora-32  (
   Mux_2x1_NBits #(
     .Bits(35)
   )
-  Mux_2x1_NBits_i78 (
+  Mux_2x1_NBits_i79 (
     .sel( INT_TAKE ),
     .in_0( s110 ),
     .in_1( s101 ),
     .out( s46 )
   );
-  DIG_Terminal_16 DIG_Terminal_16_i79 (
+  DIG_Terminal_16 DIG_Terminal_16_i80 (
     .D( s111 ),
     .C( s_clock ),
     .en( s112 )
   );
   // IVT
-  DIG_RAMSinglePortSel_32_24 DIG_RAMSinglePortSel_32_24_i80 (
+  DIG_RAMSinglePortSel_32_24 DIG_RAMSinglePortSel_32_24_i81 (
     .A( s38 ),
     .CS( s115 ),
     .WE( WE ),
@@ -10680,7 +10708,7 @@ module \aurora-32  (
     .Din( s40 ),
     .D( s40 )
   );
-  DIG_Telnet_8081_1 DIG_Telnet_8081_1_i81 (
+  DIG_Telnet_8081_1 DIG_Telnet_8081_1_i82 (
     .in( s130 ),
     .C( s_clock ),
     .wr( s131 ),
@@ -10691,7 +10719,7 @@ module \aurora-32  (
   DriverBus #(
     .Bits(32)
   )
-  DriverBus_i82 (
+  DriverBus_i83 (
     .in( s135 ),
     .sel( s136 ),
     .out( s40 )
@@ -10699,7 +10727,7 @@ module \aurora-32  (
   DriverBus #(
     .Bits(32)
   )
-  DriverBus_i83 (
+  DriverBus_i84 (
     .in( PC_temp ),
     .sel( OE_PC ),
     .out( s6 )
@@ -10708,38 +10736,38 @@ module \aurora-32  (
   DIG_Register_BUS #(
     .Bits(32)
   )
-  DIG_Register_BUS_i84 (
+  DIG_Register_BUS_i85 (
     .D( s6 ),
     .C( s_clock ),
     .en( LD_KFP ),
     .Q( KFP_temp )
   );
-  DIG_Register DIG_Register_i85 (
+  DIG_Register DIG_Register_i86 (
     .D( s142 ),
     .C( s_clock ),
     .en( s143 ),
     .Q( Flag_n )
   );
-  Mux_2x1 Mux_2x1_i86 (
+  Mux_2x1 Mux_2x1_i87 (
     .sel( s144 ),
     .in_0( s93 ),
     .in_1( Sign_R ),
     .out( s142 )
   );
   assign s146 = (Sign_A ^ Sign_R);
-  Mux_2x1 Mux_2x1_i87 (
+  Mux_2x1 Mux_2x1_i88 (
     .sel( s64 ),
     .in_0( s147 ),
     .in_1( s148 ),
     .out( s149 )
   );
-  DIG_Register DIG_Register_i88 (
+  DIG_Register DIG_Register_i89 (
     .D( s150 ),
     .C( s_clock ),
     .en( s151 ),
     .Q( Flag_v )
   );
-  Mux_2x1 Mux_2x1_i89 (
+  Mux_2x1 Mux_2x1_i90 (
     .sel( s152 ),
     .in_0( Flag_v_Bus ),
     .in_1( s149 ),
@@ -10749,7 +10777,7 @@ module \aurora-32  (
   DriverBus #(
     .Bits(32)
   )
-  DriverBus_i90 (
+  DriverBus_i91 (
     .in( USP_temp ),
     .sel( OE_USP ),
     .out( s6 )
@@ -10759,25 +10787,25 @@ module \aurora-32  (
   Mux_2x1_NBits #(
     .Bits(35)
   )
-  Mux_2x1_NBits_i91 (
+  Mux_2x1_NBits_i92 (
     .sel( Kernel_Mode ),
     .in_0( s164 ),
     .in_1( s165 ),
     .out( s110 )
   );
   // URAM
-  DIG_RAMSinglePortSel_32_24 DIG_RAMSinglePortSel_32_24_i92 (
+  DIG_RAMSinglePortSel_32_24 DIG_RAMSinglePortSel_32_24_i93 (
     .A( s38 ),
-    .CS( s171 ),
+    .CS( s172 ),
     .WE( WE ),
     .OE( OE ),
     .Din( s40 ),
     .D( s40 )
   );
   // UStack
-  DIG_RAMSinglePortSel_32_24 DIG_RAMSinglePortSel_32_24_i93 (
+  DIG_RAMSinglePortSel_32_24 DIG_RAMSinglePortSel_32_24_i94 (
     .A( s38 ),
-    .CS( s172 ),
+    .CS( s173 ),
     .WE( WE ),
     .OE( OE ),
     .Din( s40 ),
@@ -10787,64 +10815,55 @@ module \aurora-32  (
   DIG_Register_BUS #(
     .Bits(32)
   )
-  DIG_Register_BUS_i94 (
+  DIG_Register_BUS_i95 (
     .D( s6 ),
     .C( s_clock ),
     .en( LD_UFP ),
     .Q( UFP_temp )
   );
   // ~PSR
-  DIG_Register DIG_Register_i95 (
-    .D( s177 ),
+  DIG_Register DIG_Register_i96 (
+    .D( s178 ),
     .C( s_clock ),
-    .en( s178 ),
-    .Q( s179 )
+    .en( s179 ),
+    .Q( s180 )
   );
-  Mux_2x1 Mux_2x1_i96 (
+  Mux_2x1 Mux_2x1_i97 (
     .sel( LD_Rflags_Bus ),
     .in_0( CLR_KernelMode ),
-    .in_1( s181 ),
-    .out( s177 )
+    .in_1( s182 ),
+    .out( s178 )
   );
-  assign s184 = (s182 & s183);
-  assign s187 = (s186 & s185);
-  assign Use_USP = (Kernel_Use_USP | s194);
+  assign s185 = (s183 & s184);
+  assign s188 = (s187 & s186);
+  assign Use_USP = (Kernel_Use_USP | s195);
   DriverBus #(
     .Bits(32)
   )
-  DriverBus_i97 (
-    .in( s200 ),
+  DriverBus_i98 (
+    .in( s201 ),
     .sel( CS_Timer ),
     .out( s40 )
   );
-  assign s202 = (LD_MAR & s201 & s184);
+  assign s203 = (LD_MAR & s202 & s185);
   // Gr
-  DIG_GraphicCard_480_240_32 DIG_GraphicCard_480_240_32_i98 (
-    .A( s210 ),
-    .str( s211 ),
+  DIG_GraphicCard_864_576_32 DIG_GraphicCard_864_576_32_i99 (
+    .A( s211 ),
+    .str( s212 ),
     .C( s_clock ),
-    .ld( s212 ),
-    .B( s213 ),
-    .Din( s214 ),
-    .D( s214 )
+    .ld( s213 ),
+    .B( s214 ),
+    .Din( s215 ),
+    .D( s215 )
   );
   CompUnsigned #(
     .Bits(32)
   )
-  CompUnsigned_i99 (
-    .a( s221 ),
-    .b( s222 ),
-    .\= ( s220 ),
-    .\< ( s223 )
-  );
-  DIG_Register_BUS #(
-    .Bits(32)
-  )
-  DIG_Register_BUS_i100 (
-    .D( s40 ),
-    .C( s_clock ),
-    .en( s224 ),
-    .Q( s222 )
+  CompUnsigned_i100 (
+    .a( s222 ),
+    .b( s223 ),
+    .\= ( s221 ),
+    .\< ( s224 )
   );
   DIG_Register_BUS #(
     .Bits(32)
@@ -10853,7 +10872,7 @@ module \aurora-32  (
     .D( s40 ),
     .C( s_clock ),
     .en( s225 ),
-    .Q( s226 )
+    .Q( s223 )
   );
   DIG_Register_BUS #(
     .Bits(32)
@@ -10861,8 +10880,8 @@ module \aurora-32  (
   DIG_Register_BUS_i102 (
     .D( s40 ),
     .C( s_clock ),
-    .en( s227 ),
-    .Q( s228 )
+    .en( s226 ),
+    .Q( s227 )
   );
   DIG_Register_BUS #(
     .Bits(32)
@@ -10870,8 +10889,8 @@ module \aurora-32  (
   DIG_Register_BUS_i103 (
     .D( s40 ),
     .C( s_clock ),
-    .en( s229 ),
-    .Q( s230 )
+    .en( s228 ),
+    .Q( s229 )
   );
   DIG_Register_BUS #(
     .Bits(32)
@@ -10879,45 +10898,51 @@ module \aurora-32  (
   DIG_Register_BUS_i104 (
     .D( s40 ),
     .C( s_clock ),
-    .en( s231 ),
-    .Q( s232 )
-  );
-  CompUnsigned #(
-    .Bits(32)
-  )
-  CompUnsigned_i105 (
-    .a( s239 ),
-    .b( s232 ),
-    .\= ( s238 ),
-    .\< ( s246 )
-  );
-  assign s216 = (s248 & s223);
-  assign s249 = (s_clock & WE & CS_Grstat);
-  DriverBus #(
-    .Bits(32)
-  )
-  DriverBus_i106 (
-    .in( s250 ),
-    .sel( s251 ),
-    .out( s40 )
-  );
-  // MIDI_4
-  DIG_MIDI_4_1 DIG_MIDI_4_1_i107 (
-    .N( MIDI_N ),
-    .V( MIDI_V ),
-    .OnOff( MIDI_On ),
-    .PC( MIDI_PC ),
-    .en( s254 ),
-    .C( s_clock )
+    .en( s230 ),
+    .Q( s231 )
   );
   DIG_Register_BUS #(
     .Bits(32)
   )
-  DIG_Register_BUS_i108 (
+  DIG_Register_BUS_i105 (
     .D( s40 ),
     .C( s_clock ),
-    .en( s261 ),
-    .Q( s262 )
+    .en( s232 ),
+    .Q( s233 )
+  );
+  CompUnsigned #(
+    .Bits(32)
+  )
+  CompUnsigned_i106 (
+    .a( s240 ),
+    .b( s233 ),
+    .\= ( s239 ),
+    .\< ( s247 )
+  );
+  assign s217 = (s249 & s224);
+  assign s250 = (s_clock & WE & CS_Grstat & !bulk_gr);
+  integer bulk_result;
+  bit bulk_gr;
+  initial bulk_gr=(aurora_io(13,0,0,0,0)!=0);
+  always @(posedge s_clock) if(bulk_gr && WE && CS_Gr)
+    bulk_result=aurora_io(12,s58,s40,0,0);
+
+  DriverBus #(
+    .Bits(32)
+  )
+  DriverBus_i107 (
+    .in( s251 ),
+    .sel( s252 ),
+    .out( s40 )
+  );
+  // MIDI_4
+  DIG_MIDI_4_1 DIG_MIDI_4_1_i108 (
+    .N( MIDI_N ),
+    .V( MIDI_V ),
+    .OnOff( MIDI_On ),
+    .PC( MIDI_PC ),
+    .en( s255 ),
+    .C( s_clock )
   );
   DIG_Register_BUS #(
     .Bits(32)
@@ -10925,59 +10950,59 @@ module \aurora-32  (
   DIG_Register_BUS_i109 (
     .D( s40 ),
     .C( s_clock ),
-    .en( s263 ),
-    .Q( s264 )
+    .en( s262 ),
+    .Q( s263 )
+  );
+  DIG_Register_BUS #(
+    .Bits(32)
+  )
+  DIG_Register_BUS_i110 (
+    .D( s40 ),
+    .C( s_clock ),
+    .en( s264 ),
+    .Q( s265 )
   );
   DIG_Mul_unsigned #(
     .Bits(32)
   )
-  DIG_Mul_unsigned_i110 (
-    .a( s222 ),
-    .b( s239 ),
-    .mul( s265 )
-  );
-  Mux_2x1_NBits #(
-    .Bits(32)
-  )
-  Mux_2x1_NBits_i111 (
-    .sel( s273 ),
-    .in_0( s262 ),
-    .in_1( s226 ),
-    .out( s274 )
+  DIG_Mul_unsigned_i111 (
+    .a( s223 ),
+    .b( s240 ),
+    .mul( s266 )
   );
   Mux_2x1_NBits #(
     .Bits(32)
   )
   Mux_2x1_NBits_i112 (
-    .sel( s276 ),
-    .in_0( s226 ),
-    .in_1( s274 ),
-    .out( s277 )
+    .sel( s274 ),
+    .in_0( s263 ),
+    .in_1( s227 ),
+    .out( s275 )
   );
-  assign s281 = (s280 & s273);
-  Mux_2x1 Mux_2x1_i113 (
-    .sel( s279 ),
-    .in_0( s280 ),
-    .in_1( s281 ),
-    .out( s211 )
-  );
-  // Storage
-  DIG_EEPROM_32_24_Storage DIG_EEPROM_32_24_Storage_i114 (
-    .A( s286 ),
-    .CS( s287 ),
-    .WE( s288 ),
-    .OE( s289 ),
-    .Din( s290 ),
-    .D( s290 )
-  );
-  DIG_Register_BUS #(
+  Mux_2x1_NBits #(
     .Bits(32)
   )
-  DIG_Register_BUS_i115 (
-    .D( s40 ),
-    .C( s_clock ),
-    .en( s295 ),
-    .Q( s296 )
+  Mux_2x1_NBits_i113 (
+    .sel( s277 ),
+    .in_0( s227 ),
+    .in_1( s275 ),
+    .out( s278 )
+  );
+  assign s282 = (s281 & s274);
+  Mux_2x1 Mux_2x1_i114 (
+    .sel( s280 ),
+    .in_0( s281 ),
+    .in_1( s282 ),
+    .out( s212 )
+  );
+  // Storage
+  DIG_EEPROM_32_24_Storage DIG_EEPROM_32_24_Storage_i115 (
+    .A( s287 ),
+    .CS( s288 ),
+    .WE( s289 ),
+    .OE( s290 ),
+    .Din( s291 ),
+    .D( s291 )
   );
   DIG_Register_BUS #(
     .Bits(32)
@@ -10985,8 +11010,8 @@ module \aurora-32  (
   DIG_Register_BUS_i116 (
     .D( s40 ),
     .C( s_clock ),
-    .en( s297 ),
-    .Q( s298 )
+    .en( s296 ),
+    .Q( s297 )
   );
   DIG_Register_BUS #(
     .Bits(32)
@@ -10994,35 +11019,35 @@ module \aurora-32  (
   DIG_Register_BUS_i117 (
     .D( s40 ),
     .C( s_clock ),
-    .en( s299 ),
-    .Q( s300 )
+    .en( s298 ),
+    .Q( s299 )
   );
-  assign s302 = (s_clock & WE & CS_DMAstat);
+  DIG_Register_BUS #(
+    .Bits(32)
+  )
+  DIG_Register_BUS_i118 (
+    .D( s40 ),
+    .C( s_clock ),
+    .en( s300 ),
+    .Q( s301 )
+  );
+  assign s303 = (s_clock & WE & CS_DMAstat);
   DriverBus #(
     .Bits(32)
   )
-  DriverBus_i118 (
-    .in( s303 ),
-    .sel( s304 ),
+  DriverBus_i119 (
+    .in( s304 ),
+    .sel( s305 ),
     .out( s40 )
   );
   DIG_Counter_Nbit #(
     .Bits(32)
   )
-  DIG_Counter_Nbit_i119 (
+  DIG_Counter_Nbit_i120 (
     .en( DMAstat ),
     .C( s_clock ),
-    .clr( s307 ),
-    .out( s308 )
-  );
-  Mux_2x1_NBits #(
-    .Bits(24)
-  )
-  Mux_2x1_NBits_i120 (
-    .sel( DMAstat ),
-    .in_0( s38 ),
-    .in_1( s322 ),
-    .out( s286 )
+    .clr( s308 ),
+    .out( s309 )
   );
   Mux_2x1_NBits #(
     .Bits(24)
@@ -11031,50 +11056,59 @@ module \aurora-32  (
     .sel( DMAstat ),
     .in_0( s38 ),
     .in_1( s323 ),
-    .out( s324 )
+    .out( s287 )
+  );
+  Mux_2x1_NBits #(
+    .Bits(24)
+  )
+  Mux_2x1_NBits_i122 (
+    .sel( DMAstat ),
+    .in_0( s38 ),
+    .in_1( s324 ),
+    .out( s325 )
   );
   Mux_2x1_NBits #(
     .Bits(32)
   )
-  Mux_2x1_NBits_i122 (
+  Mux_2x1_NBits_i123 (
     .sel( DMAstat ),
     .in_0( s40 ),
-    .in_1( s290 ),
-    .out( s325 )
-  );
-  DriverBus #(
-    .Bits(32)
-  )
-  DriverBus_i123 (
-    .in( s290 ),
-    .sel( s328 ),
-    .out( s40 )
+    .in_1( s291 ),
+    .out( s326 )
   );
   DriverBus #(
     .Bits(32)
   )
   DriverBus_i124 (
+    .in( s291 ),
+    .sel( s329 ),
+    .out( s40 )
+  );
+  DriverBus #(
+    .Bits(32)
+  )
+  DriverBus_i125 (
     .in( s40 ),
-    .sel( s334 ),
-    .out( s290 )
+    .sel( s335 ),
+    .out( s291 )
   );
   DIG_Register_BUS #(
     .Bits(32)
   )
-  DIG_Register_BUS_i125 (
-    .D( s335 ),
+  DIG_Register_BUS_i126 (
+    .D( s336 ),
     .C( s_clock ),
-    .en( s336 ),
-    .Q( s329 )
+    .en( s337 ),
+    .Q( s330 )
   );
-  assign s336 = (s333 | DMAstat);
+  assign s337 = (s334 | DMAstat);
   // UROM
-  DIG_RAMDualAccess_32_24 DIG_RAMDualAccess_32_24_i126 (
-    .str( s320 ),
+  DIG_RAMDualAccess_32_24 DIG_RAMDualAccess_32_24_i127 (
+    .str( s321 ),
     .C( s_clock ),
-    .ld( s321 ),
-    .\1A ( s324 ),
-    .\1Din ( s325 ),
+    .ld( s322 ),
+    .\1A ( s325 ),
+    .\1Din ( s326 ),
     .\2A ( Last_Addr ),
     .\1D ( s40 ),
     .\2D ( Last_Data )
@@ -11082,81 +11116,72 @@ module \aurora-32  (
   DIG_Register_BUS #(
     .Bits(32)
   )
-  DIG_Register_BUS_i127 (
+  DIG_Register_BUS_i128 (
     .D( s40 ),
     .C( s_clock ),
-    .en( s339 ),
-    .Q( s340 )
+    .en( s340 ),
+    .Q( s341 )
   );
   Mux_2x1_NBits #(
     .Bits(24)
   )
-  Mux_2x1_NBits_i128 (
+  Mux_2x1_NBits_i129 (
     .sel( Kernel_Mode ),
-    .in_0( s342 ),
+    .in_0( s343 ),
     .in_1( s58 ),
     .out( s38 )
   );
   DIG_Register_BUS #(
     .Bits(32)
   )
-  DIG_Register_BUS_i129 (
+  DIG_Register_BUS_i130 (
     .D( s40 ),
     .C( s_clock ),
-    .en( s349 ),
-    .Q( s350 )
+    .en( s350 ),
+    .Q( s351 )
   );
   DIG_Mul_unsigned #(
     .Bits(32)
   )
-  DIG_Mul_unsigned_i130 (
-    .a( s353 ),
-    .b( s354 ),
-    .mul( s266 )
+  DIG_Mul_unsigned_i131 (
+    .a( s354 ),
+    .b( s355 ),
+    .mul( s267 )
   );
   DriverBus #(
     .Bits(32)
   )
-  DriverBus_i131 (
-    .in( s214 ),
-    .sel( s212 ),
-    .out( s359 )
+  DriverBus_i132 (
+    .in( s215 ),
+    .sel( s213 ),
+    .out( s360 )
   );
   DriverInvBus #(
     .Bits(32)
   )
-  DriverInvBus_i132 (
-    .in( s360 ),
-    .sel( s212 ),
-    .out( s214 )
+  DriverInvBus_i133 (
+    .in( s361 ),
+    .sel( s213 ),
+    .out( s215 )
   );
-  DIG_RAMDualPort_32_20 DIG_RAMDualPort_32_20_i133 (
-    .A( s361 ),
-    .Din( s359 ),
-    .str( s362 ),
+  DIG_RAMDualPort_32_23 DIG_RAMDualPort_32_23_i134 (
+    .A( s362 ),
+    .Din( s360 ),
+    .str( s363 ),
     .C( s_clock ),
-    .ld( s363 ),
-    .D( s364 )
+    .ld( s364 ),
+    .D( s365 )
   );
   Mux_2x1_NBits #(
     .Bits(32)
   )
-  Mux_2x1_NBits_i134 (
-    .sel( s363 ),
-    .in_0( s277 ),
-    .in_1( s364 ),
-    .out( s360 )
+  Mux_2x1_NBits_i135 (
+    .sel( s364 ),
+    .in_0( s278 ),
+    .in_1( s365 ),
+    .out( s361 )
   );
-  assign s362 = (s280 & s212);
-  DIG_Register_BUS #(
-    .Bits(32)
-  )
-  DIG_Register_BUS_i135 (
-    .D( s40 ),
-    .C( s_clock ),
-    .en( s367 ),
-    .Q( s368 )
-  );
+  assign s363 = (s281 & s213);
   DIG_Register_BUS #(
     .Bits(32)
   )
@@ -11166,35 +11191,62 @@ module \aurora-32  (
     .en( s369 ),
     .Q( s370 )
   );
+  DIG_Register_BUS #(
+    .Bits(32)
+  )
+  DIG_Register_BUS_i137 (
+    .D( s40 ),
+    .C( s_clock ),
+    .en( s371 ),
+    .Q( s372 )
+  );
   CompUnsigned #(
     .Bits(32)
   )
-  CompUnsigned_i137 (
-    .a( s370 ),
-    .b( s190 ),
-    .\= ( s193 )
+  CompUnsigned_i138 (
+    .a( s372 ),
+    .b( s191 ),
+    .\= ( s194 )
   );
   Demux4 #(
     .Default(0)
   )
-  Demux4_i138 (
-    .sel( s256 ),
-    .in( s255 ),
-    .out_0( s371 ),
-    .out_1( s372 ),
-    .out_2( s373 ),
-    .out_3( s254 ),
-    .out_4( s374 ),
-    .out_5( s375 ),
-    .out_6( s376 ),
-    .out_7( s377 ),
-    .out_8( s378 ),
-    .out_9( s379 ),
-    .out_10( s380 ),
-    .out_11( s381 )
+  Demux4_i139 (
+    .sel( s257 ),
+    .in( s256 ),
+    .out_0( s373 ),
+    .out_1( s374 ),
+    .out_2( s375 ),
+    .out_3( s255 ),
+    .out_4( s376 ),
+    .out_5( s377 ),
+    .out_6( s378 ),
+    .out_7( s379 ),
+    .out_8( s380 ),
+    .out_9( s381 ),
+    .out_10( s382 ),
+    .out_11( s383 )
   );
   // MIDI_3
-  DIG_MIDI_3_1 DIG_MIDI_3_1_i139 (
+  DIG_MIDI_3_1 DIG_MIDI_3_1_i140 (
+    .N( MIDI_N ),
+    .V( MIDI_V ),
+    .OnOff( MIDI_On ),
+    .PC( MIDI_PC ),
+    .en( s375 ),
+    .C( s_clock )
+  );
+  // MIDI_2
+  DIG_MIDI_2_1 DIG_MIDI_2_1_i141 (
+    .N( MIDI_N ),
+    .V( MIDI_V ),
+    .OnOff( MIDI_On ),
+    .PC( MIDI_PC ),
+    .en( s374 ),
+    .C( s_clock )
+  );
+  // MIDI_1
+  DIG_MIDI_1_1 DIG_MIDI_1_1_i142 (
     .N( MIDI_N ),
     .V( MIDI_V ),
     .OnOff( MIDI_On ),
@@ -11202,44 +11254,8 @@ module \aurora-32  (
     .en( s373 ),
     .C( s_clock )
   );
-  // MIDI_2
-  DIG_MIDI_2_1 DIG_MIDI_2_1_i140 (
-    .N( MIDI_N ),
-    .V( MIDI_V ),
-    .OnOff( MIDI_On ),
-    .PC( MIDI_PC ),
-    .en( s372 ),
-    .C( s_clock )
-  );
-  // MIDI_1
-  DIG_MIDI_1_1 DIG_MIDI_1_1_i141 (
-    .N( MIDI_N ),
-    .V( MIDI_V ),
-    .OnOff( MIDI_On ),
-    .PC( MIDI_PC ),
-    .en( s371 ),
-    .C( s_clock )
-  );
   // MIDI_8
-  DIG_MIDI_8_1 DIG_MIDI_8_1_i142 (
-    .N( MIDI_N ),
-    .V( MIDI_V ),
-    .OnOff( MIDI_On ),
-    .PC( MIDI_PC ),
-    .en( s382 ),
-    .C( s_clock )
-  );
-  // MIDI_7
-  DIG_MIDI_7_1 DIG_MIDI_7_1_i143 (
-    .N( MIDI_N ),
-    .V( MIDI_V ),
-    .OnOff( MIDI_On ),
-    .PC( MIDI_PC ),
-    .en( s383 ),
-    .C( s_clock )
-  );
-  // MIDI_6
-  DIG_MIDI_6_1 DIG_MIDI_6_1_i144 (
+  DIG_MIDI_8_1 DIG_MIDI_8_1_i143 (
     .N( MIDI_N ),
     .V( MIDI_V ),
     .OnOff( MIDI_On ),
@@ -11247,8 +11263,8 @@ module \aurora-32  (
     .en( s384 ),
     .C( s_clock )
   );
-  // MIDI_5
-  DIG_MIDI_5_1 DIG_MIDI_5_1_i145 (
+  // MIDI_7
+  DIG_MIDI_7_1 DIG_MIDI_7_1_i144 (
     .N( MIDI_N ),
     .V( MIDI_V ),
     .OnOff( MIDI_On ),
@@ -11256,26 +11272,26 @@ module \aurora-32  (
     .en( s385 ),
     .C( s_clock )
   );
+  // MIDI_6
+  DIG_MIDI_6_1 DIG_MIDI_6_1_i145 (
+    .N( MIDI_N ),
+    .V( MIDI_V ),
+    .OnOff( MIDI_On ),
+    .PC( MIDI_PC ),
+    .en( s386 ),
+    .C( s_clock )
+  );
+  // MIDI_5
+  DIG_MIDI_5_1 DIG_MIDI_5_1_i146 (
+    .N( MIDI_N ),
+    .V( MIDI_V ),
+    .OnOff( MIDI_On ),
+    .PC( MIDI_PC ),
+    .en( s387 ),
+    .C( s_clock )
+  );
   // MIDI_12
-  DIG_MIDI_12_1 DIG_MIDI_12_1_i146 (
-    .N( MIDI_N ),
-    .V( MIDI_V ),
-    .OnOff( MIDI_On ),
-    .PC( MIDI_PC ),
-    .en( s388 ),
-    .C( s_clock )
-  );
-  // MIDI_11
-  DIG_MIDI_11_1 DIG_MIDI_11_1_i147 (
-    .N( MIDI_N ),
-    .V( MIDI_V ),
-    .OnOff( MIDI_On ),
-    .PC( MIDI_PC ),
-    .en( s389 ),
-    .C( s_clock )
-  );
-  // MIDI_10
-  DIG_MIDI_10_1 DIG_MIDI_10_1_i148 (
+  DIG_MIDI_12_1 DIG_MIDI_12_1_i147 (
     .N( MIDI_N ),
     .V( MIDI_V ),
     .OnOff( MIDI_On ),
@@ -11283,8 +11299,8 @@ module \aurora-32  (
     .en( s390 ),
     .C( s_clock )
   );
-  // MIDI_9
-  DIG_MIDI_9_1 DIG_MIDI_9_1_i149 (
+  // MIDI_11
+  DIG_MIDI_11_1 DIG_MIDI_11_1_i148 (
     .N( MIDI_N ),
     .V( MIDI_V ),
     .OnOff( MIDI_On ),
@@ -11292,8 +11308,26 @@ module \aurora-32  (
     .en( s391 ),
     .C( s_clock )
   );
-  DIG_OpusComponent DIG_OpusComponent_i150 (
-    .A( s392 ),
+  // MIDI_10
+  DIG_MIDI_10_1 DIG_MIDI_10_1_i149 (
+    .N( MIDI_N ),
+    .V( MIDI_V ),
+    .OnOff( MIDI_On ),
+    .PC( MIDI_PC ),
+    .en( s392 ),
+    .C( s_clock )
+  );
+  // MIDI_9
+  DIG_MIDI_9_1 DIG_MIDI_9_1_i150 (
+    .N( MIDI_N ),
+    .V( MIDI_V ),
+    .OnOff( MIDI_On ),
+    .PC( MIDI_PC ),
+    .en( s393 ),
+    .C( s_clock )
+  );
+  DIG_OpusComponent DIG_OpusComponent_i151 (
+    .A( s394 ),
     .Din( s40 ),
     .CS( CS_Opus ),
     .WE( WE ),
@@ -11304,23 +11338,37 @@ module \aurora-32  (
   DIG_Register_BUS #(
     .Bits(32)
   )
-  DIG_Register_BUS_i151 (
+  DIG_Register_BUS_i152 (
     .D( s40 ),
     .C( s_clock ),
-    .en( s394 ),
-    .Q( s395 )
+    .en( s396 ),
+    .Q( s397 )
+  );
+  DIG_MouseComponent DIG_MouseComponent_i153 (
+    .en( s406 ),
+    .C( s_clock ),
+    .D( s407 )
+  );
+  DIG_Register_BUS #(
+    .Bits(32)
+  )
+  DIG_Register_BUS_i154 (
+    .D( s40 ),
+    .C( s_clock ),
+    .en( s410 ),
+    .Q( s408 )
   );
   // Mul_S
   DIG_Mul_signed #(
     .Bits(32)
   )
-  DIG_Mul_signed_i152 (
+  DIG_Mul_signed_i155 (
     .a( s0 ),
     .b( s1 ),
     .mul( s10 )
   );
   // Div_U
-  DIG_Div_32_0_1 DIG_Div_32_0_1_i153 (
+  DIG_Div_32_0_1 DIG_Div_32_0_1_i156 (
     .a( s0 ),
     .b( s1 ),
     .q( s11 ),
@@ -11341,13 +11389,13 @@ module \aurora-32  (
   DIG_Mul_unsigned #(
     .Bits(32)
   )
-  DIG_Mul_unsigned_i154 (
+  DIG_Mul_unsigned_i157 (
     .a( s0 ),
     .b( s1 ),
     .mul( s139 )
   );
   // Div_S
-  DIG_Div_32_1_0 DIG_Div_32_1_0_i155 (
+  DIG_Div_32_1_0 DIG_Div_32_1_0_i158 (
     .a( s0 ),
     .b( s1 ),
     .q( s140 ),
@@ -11355,24 +11403,24 @@ module \aurora-32  (
   );
   assign s77 = (Flag_n ^ Flag_v);
   assign s155 = ~ Flag_z;
-  assign Kernel_Mode = ~ s179;
-  assign s280 = (s216 & s246);
+  assign Kernel_Mode = ~ s180;
+  assign s281 = (s217 & s247);
   CompUnsigned #(
     .Bits(32)
   )
-  CompUnsigned_i156 (
-    .a( s308 ),
-    .b( s296 ),
-    .\> ( s307 )
+  CompUnsigned_i159 (
+    .a( s309 ),
+    .b( s297 ),
+    .\> ( s308 )
   );
-  assign s386[0] = s374;
-  assign s386[1] = s375;
-  assign s386[2] = s376;
-  assign s386[3] = s377;
-  assign s387[0] = s381;
-  assign s387[1] = s380;
-  assign s387[2] = s379;
-  assign s387[3] = s378;
+  assign s388[0] = s376;
+  assign s388[1] = s377;
+  assign s388[2] = s378;
+  assign s388[3] = s379;
+  assign s389[0] = s383;
+  assign s389[1] = s382;
+  assign s389[2] = s381;
+  assign s389[3] = s380;
   assign DN_SP = s46[0];
   assign UP_SP = s46[1];
   assign LD_FP = s46[2];
@@ -11418,15 +11466,15 @@ module \aurora-32  (
   assign Sign_B = s1[31];
   assign s153 = s1[6:0];
   assign MIDI_N = s38[6:0];
-  assign s267 = s266[31:0];
-  assign s344 = s38[19:0];
-  assign s353 = s265[31:0];
-  assign s213 = s368[0];
-  assign s392 = s38[2:0];
-  assign s397 = s340[23:0];
-  assign s400 = s395[23:0];
+  assign s268 = s267[31:0];
+  assign s345 = s38[19:0];
+  assign s354 = s266[31:0];
+  assign s214 = s370[0];
+  assign s394 = s38[2:0];
+  assign s399 = s341[23:0];
+  assign s402 = s397[23:0];
   // Shift_U
-  DIG_Shift_32_1_left_logical DIG_Shift_32_1_left_logical_i157 (
+  DIG_Shift_32_1_left_logical DIG_Shift_32_1_left_logical_i160 (
     .in( s0 ),
     .shift( s13 ),
     .out( s14 )
@@ -11434,7 +11482,7 @@ module \aurora-32  (
   DriverBus #(
     .Bits(32)
   )
-  DriverBus_i158 (
+  DriverBus_i161 (
     .in( s0 ),
     .sel( OE_Ra ),
     .out( s6 )
@@ -11442,7 +11490,7 @@ module \aurora-32  (
   DriverBus #(
     .Bits(32)
   )
-  DriverBus_i159 (
+  DriverBus_i162 (
     .in( s1 ),
     .sel( OE_Rb ),
     .out( s6 )
@@ -11450,7 +11498,7 @@ module \aurora-32  (
   DriverBus #(
     .Bits(32)
   )
-  DriverBus_i160 (
+  DriverBus_i163 (
     .in( s45 ),
     .sel( OE_MDRINT ),
     .out( s6 )
@@ -11458,12 +11506,12 @@ module \aurora-32  (
   DriverBus #(
     .Bits(32)
   )
-  DriverBus_i161 (
+  DriverBus_i164 (
     .in( s50 ),
     .sel( OE_MDREXT ),
     .out( s40 )
   );
-  Decoder1 Decoder1_i162 (
+  Decoder1 Decoder1_i165 (
     .sel( s56 ),
     .out_0( s59 ),
     .out_1( s60 )
@@ -11480,7 +11528,7 @@ module \aurora-32  (
   Mux_2x1_NBits #(
     .Bits(64)
   )
-  Mux_2x1_NBits_i163 (
+  Mux_2x1_NBits_i166 (
     .sel( SignedCalc ),
     .in_0( s139 ),
     .in_1( s10 ),
@@ -11489,7 +11537,7 @@ module \aurora-32  (
   Mux_2x1_NBits #(
     .Bits(32)
   )
-  Mux_2x1_NBits_i164 (
+  Mux_2x1_NBits_i167 (
     .sel( SignedCalc ),
     .in_0( s11 ),
     .in_1( s140 ),
@@ -11498,7 +11546,7 @@ module \aurora-32  (
   Mux_2x1_NBits #(
     .Bits(32)
   )
-  Mux_2x1_NBits_i165 (
+  Mux_2x1_NBits_i168 (
     .sel( SignedCalc ),
     .in_0( s12 ),
     .in_1( s141 ),
@@ -11510,7 +11558,7 @@ module \aurora-32  (
   assign s151 = (LD_Rflags_Bus | LD_RFlags);
   assign s152 = ~ LD_Rflags_Bus;
   // Shift_S
-  DIG_Shift_32_1_left_arithmetic DIG_Shift_32_1_left_arithmetic_i166 (
+  DIG_Shift_32_1_left_arithmetic DIG_Shift_32_1_left_arithmetic_i169 (
     .in( s0 ),
     .shift( s153 ),
     .out( s154 )
@@ -11522,7 +11570,7 @@ module \aurora-32  (
   Demux1 #(
     .Default(0)
   )
-  Demux1_i167 (
+  Demux1_i170 (
     .sel( Use_USP ),
     .in( LD_SP ),
     .out_0( LD_KSP ),
@@ -11531,19 +11579,19 @@ module \aurora-32  (
   Demux1 #(
     .Default(0)
   )
-  Demux1_i168 (
+  Demux1_i171 (
     .sel( Use_USP ),
     .in( OE_SP ),
     .out_0( OE_KSP ),
     .out_1( OE_USP )
   );
   assign s166 = (WE | OE);
-  assign s173 = (WE | OE);
-  assign s175 = (WE | OE);
+  assign s174 = (WE | OE);
+  assign s176 = (WE | OE);
   Demux1 #(
     .Default(0)
   )
-  Demux1_i169 (
+  Demux1_i172 (
     .sel( Use_USP ),
     .in( LD_FP ),
     .out_0( LD_KFP ),
@@ -11552,44 +11600,45 @@ module \aurora-32  (
   Demux1 #(
     .Default(0)
   )
-  Demux1_i170 (
+  Demux1_i173 (
     .sel( Use_USP ),
     .in( OE_FP ),
     .out_0( OE_KFP ),
     .out_1( OE_UFP )
   );
-  assign s180 = (SET_KernelMode ^ CLR_KernelMode);
-  assign s183 = ~ Kernel_Mode;
-  assign s186 = ~ Kernel_Mode;
-  assign s194 = ~ Kernel_Mode;
-  assign s284 = (WE | OE);
-  assign s291 = (WE | OE);
+  assign s181 = (SET_KernelMode ^ CLR_KernelMode);
+  assign s184 = ~ Kernel_Mode;
+  assign s187 = ~ Kernel_Mode;
+  assign s195 = ~ Kernel_Mode;
+  assign s285 = (WE | OE);
+  assign s292 = (WE | OE);
   CompUnsigned #(
     .Bits(24)
   )
-  CompUnsigned_i171 (
+  CompUnsigned_i174 (
     .a( s58 ),
-    .b( s400 ),
-    .\< ( s401 )
+    .b( s402 ),
+    .\< ( s403 )
   );
   assign s168 = s57[3:0];
-  assign s170 = s57[2:0];
-  assign s259 = s58[23:20];
-  assign s294 = s58[2:0];
-  assign s385 = s386[0];
-  assign s384 = s386[1];
-  assign s383 = s386[2];
-  assign s382 = s386[3];
-  assign s391 = s387[0];
-  assign s390 = s387[1];
-  assign s389 = s387[2];
-  assign s388 = s387[3];
-  assign s393 = s58[0];
+  assign s171 = s57[2:0];
+  assign s260 = s58[23:20];
+  assign s295 = s58[2:0];
+  assign s387 = s388[0];
+  assign s386 = s388[1];
+  assign s385 = s388[2];
+  assign s384 = s388[3];
+  assign s393 = s389[0];
+  assign s392 = s389[1];
+  assign s391 = s389[2];
+  assign s390 = s389[3];
+  assign s395 = s58[0];
+  assign s405 = s58[0];
   assign s76 = ~ s73;
   DriverBus #(
     .Bits(32)
   )
-  DriverBus_i172 (
+  DriverBus_i175 (
     .in( KFP_temp ),
     .sel( OE_KFP ),
     .out( s6 )
@@ -11597,7 +11646,7 @@ module \aurora-32  (
   Mux_2x1_NBits #(
     .Bits(32)
   )
-  Mux_2x1_NBits_i173 (
+  Mux_2x1_NBits_i176 (
     .sel( SignedCalc ),
     .in_0( s14 ),
     .in_1( s154 ),
@@ -11609,7 +11658,7 @@ module \aurora-32  (
   Demux1 #(
     .Default(0)
   )
-  Demux1_i174 (
+  Demux1_i177 (
     .sel( Use_USP ),
     .in( s160 ),
     .out_0( EN_KSP ),
@@ -11618,36 +11667,36 @@ module \aurora-32  (
   Demux3 #(
     .Default(0)
   )
-  Demux3_i175 (
-    .sel( s170 ),
+  Demux3_i178 (
+    .sel( s171 ),
     .in( s60 ),
     .out_0( CS_UROM ),
     .out_1( CS_URAM ),
     .out_2( CS_UStack )
   );
-  assign s169 = (s59 & Kernel_Mode);
+  assign s170 = (s59 & Kernel_Mode);
   DriverBus #(
     .Bits(32)
   )
-  DriverBus_i176 (
+  DriverBus_i179 (
     .in( UFP_temp ),
     .sel( OE_UFP ),
     .out( s6 )
   );
-  assign s178 = (s180 | LD_Rflags_Bus);
+  assign s179 = (s181 | LD_Rflags_Bus);
   assign s21 = s51[31:0];
   assign s80 = ~ s79;
   Demux4 #(
     .Default(0)
   )
-  Demux4_i177 (
+  Demux4_i180 (
     .sel( s168 ),
-    .in( s169 ),
+    .in( s170 ),
     .out_0( CS_ROM ),
     .out_1( CS_RAM ),
     .out_2( CS_Stack ),
     .out_3( CS_IVT ),
-    .out_4( CS_KeyBoard ),
+    .out_4( s169 ),
     .out_5( CS_Terminal ),
     .out_6( CS_Telnet ),
     .out_7( CS_Tick ),
@@ -11660,39 +11709,37 @@ module \aurora-32  (
     .out_14( CS_Tickfreq ),
     .out_15( CS_Opus )
   );
-  assign s174 = (CS_URAM & s173);
-  assign s176 = (CS_UStack & s175);
-  assign s282 = (CS_UROM & WE);
-  assign s326 = (CS_UROM & OE);
+  assign s175 = (CS_URAM & s174);
+  assign s177 = (CS_UStack & s176);
+  assign s283 = (CS_UROM & WE);
+  assign s327 = (CS_UROM & OE);
   assign s112 = (CS_Terminal & WE);
-  assign s108 = (CS_KeyBoard & OE);
-  assign s104 = (CS_KeyBoard & OE);
   assign s114 = (CS_IVT & s113);
   assign s136 = (CS_Telnet & OE);
   assign s131 = (CS_Telnet & WE);
   assign s132 = (CS_Telnet & OE);
   assign s138 = (CS_RAM & s137);
   assign s167 = (CS_Stack & s166);
-  DIG_Delay_1_1 DIG_Delay_1_1_i178 (
-    .in( s176 ),
+  DIG_Delay_1_1 DIG_Delay_1_1_i181 (
+    .in( s177 ),
+    .out( s173 )
+  );
+  DIG_Delay_1_1 DIG_Delay_1_1_i182 (
+    .in( s175 ),
     .out( s172 )
   );
-  DIG_Delay_1_1 DIG_Delay_1_1_i179 (
-    .in( s174 ),
-    .out( s171 )
-  );
-  assign s192 = (CS_Tick & OE);
-  DIG_RS_FF_AS_0 DIG_RS_FF_AS_0_i180 (
-    .S( s193 ),
+  assign s193 = (CS_Tick & OE);
+  DIG_RS_FF_AS_0 DIG_RS_FF_AS_0_i183 (
+    .S( s194 ),
     .R( CS_Tick ),
     .Q( AV_Tick )
   );
-  assign s255 = (WE & CS_MIDI);
+  assign s256 = (WE & CS_MIDI);
   Demux4 #(
     .Default(0)
   )
-  Demux4_i181 (
-    .sel( s259 ),
+  Demux4_i184 (
+    .sel( s260 ),
     .in( CS_Gr ),
     .out_0( CS_Grx ),
     .out_1( CS_Gry ),
@@ -11704,19 +11751,20 @@ module \aurora-32  (
     .out_7( CS_Grscale ),
     .out_8( CS_Grmode ),
     .out_9( CS_Grstat ),
-    .out_10( CS_GrBufferID )
+    .out_10( CS_GrBufferID ),
+    .out_11( CS_GrTempRAMbegin )
   );
-  DIG_Delay_1_1 DIG_Delay_1_1_i182 (
-    .in( s282 ),
-    .out( s283 )
+  DIG_Delay_1_1 DIG_Delay_1_1_i185 (
+    .in( s283 ),
+    .out( s284 )
   );
-  assign s285 = (CS_ROM & s284);
-  assign s292 = (CS_Storage & s291);
+  assign s286 = (CS_ROM & s285);
+  assign s293 = (CS_Storage & s292);
   Demux3 #(
     .Default(0)
   )
-  Demux3_i183 (
-    .sel( s294 ),
+  Demux3_i186 (
+    .sel( s295 ),
     .in( CS_DMA ),
     .out_0( CS_DMAorigin ),
     .out_1( CS_DMAtarget ),
@@ -11724,90 +11772,111 @@ module \aurora-32  (
     .out_3( CS_DMAstat ),
     .out_4( CS_DMAsum )
   );
-  DIG_Delay_1_1 DIG_Delay_1_1_i184 (
-    .in( s326 ),
-    .out( s319 )
+  DIG_Delay_1_1 DIG_Delay_1_1_i187 (
+    .in( s327 ),
+    .out( s320 )
   );
-  assign s334 = (CS_Storage & WE);
-  assign s369 = (CS_Tickfreq & WE);
+  assign s335 = (CS_Storage & WE);
+  assign s371 = (CS_Tickfreq & WE);
   Demux1 #(
     .Default(0)
   )
-  Demux1_i185 (
-    .sel( s393 ),
+  Demux1_i188 (
+    .sel( s395 ),
     .in( CS_UBB ),
     .out_0( CS_UBBbase ),
     .out_1( CS_UBBlimit )
   );
-  DIG_Delay_1_1 DIG_Delay_1_1_i186 (
+  Demux1 #(
+    .Default(0)
+  )
+  Demux1_i189 (
+    .sel( s405 ),
+    .in( s169 ),
+    .out_0( CS_KeyBoard ),
+    .out_1( CS_Mouse )
+  );
+  assign s108 = (CS_KeyBoard & OE);
+  assign s104 = (CS_KeyBoard & OE);
+  DIG_Delay_1_1 DIG_Delay_1_1_i190 (
     .in( s114 ),
     .out( s115 )
   );
-  DIG_Delay_1_1 DIG_Delay_1_1_i187 (
+  DIG_Delay_1_1 DIG_Delay_1_1_i191 (
     .in( s167 ),
     .out( s67 )
   );
-  DIG_Delay_1_1 DIG_Delay_1_1_i188 (
+  DIG_Delay_1_1 DIG_Delay_1_1_i192 (
     .in( s138 ),
     .out( s39 )
   );
-  assign s224 = (WE & CS_Grw);
-  assign s225 = (WE & CS_Grcolor);
-  assign s227 = (WE & CS_Grx);
-  assign s229 = (WE & CS_Gry);
-  assign s231 = (WE & CS_Grh);
-  assign s251 = (OE & CS_Grstat);
-  assign s260 = (WE & CS_Grdata);
-  assign s261 = (WE & CS_Grbgcolor);
-  assign s263 = (WE & CS_Grmode);
-  DIG_Delay_1_1 DIG_Delay_1_1_i189 (
-    .in( s285 ),
+  assign s225 = (WE & CS_Grw);
+  assign s226 = (WE & CS_Grcolor);
+  assign s228 = (WE & CS_Grx);
+  assign s230 = (WE & CS_Gry);
+  assign s232 = (WE & CS_Grh);
+  assign s252 = (OE & CS_Grstat);
+  assign s261 = (WE & CS_Grdata);
+  assign s262 = (WE & CS_Grbgcolor);
+  assign s264 = (WE & CS_Grmode);
+  DIG_Delay_1_1 DIG_Delay_1_1_i193 (
+    .in( s286 ),
     .out( s61 )
   );
-  DIG_Delay_1_1 DIG_Delay_1_1_i190 (
-    .in( s292 ),
-    .out( s293 )
+  DIG_Delay_1_1 DIG_Delay_1_1_i194 (
+    .in( s293 ),
+    .out( s294 )
   );
-  assign s295 = (WE & CS_DMAlen);
-  assign s297 = (WE & CS_DMAorigin);
-  assign s299 = (WE & CS_DMAtarget);
-  assign s304 = (OE & CS_DMAstat);
-  assign s316[0] = s283;
-  assign s316[1] = s319;
-  assign s332 = (CS_DMAsum & OE);
-  assign s333 = (WE & CS_DMAsum);
-  assign s339 = (WE & CS_UBBbase);
-  assign s341 = (OE & CS_UBBbase);
-  assign s349 = (WE & CS_Grscale);
-  assign s367 = (WE & CS_GrBufferID);
-  assign s189 = (CS_Tick | s369);
-  assign s394 = (WE & CS_UBBlimit);
-  assign s396 = (OE & CS_UBBlimit);
-  assign s313[0] = s293;
-  assign s313[1] = WE;
-  assign s313[2] = OE;
+  assign s296 = (WE & CS_DMAlen);
+  assign s298 = (WE & CS_DMAorigin);
+  assign s300 = (WE & CS_DMAtarget);
+  assign s305 = (OE & CS_DMAstat);
+  assign s317[0] = s284;
+  assign s317[1] = s320;
+  assign s333 = (CS_DMAsum & OE);
+  assign s334 = (WE & CS_DMAsum);
+  assign s340 = (WE & CS_UBBbase);
+  assign s342 = (OE & CS_UBBbase);
+  assign s350 = (WE & CS_Grscale);
+  assign s369 = (WE & CS_GrBufferID);
+  assign s190 = (CS_Tick | s371);
+  assign s396 = (WE & CS_UBBlimit);
+  assign s398 = (OE & CS_UBBlimit);
+  assign s406 = (CS_Mouse & OE);
+  assign s410 = (WE & CS_GrTempRAMbegin);
+  assign s314[0] = s294;
+  assign s314[1] = WE;
+  assign s314[2] = OE;
   DriverBus #(
     .Bits(32)
   )
-  DriverBus_i191 (
-    .in( s329 ),
-    .sel( s332 ),
+  DriverBus_i195 (
+    .in( s330 ),
+    .sel( s333 ),
     .out( s40 )
   );
   DriverBus #(
     .Bits(32)
   )
-  DriverBus_i192 (
-    .in( s340 ),
-    .sel( s341 ),
+  DriverBus_i196 (
+    .in( s341 ),
+    .sel( s342 ),
     .out( s40 )
   );
   DriverBus #(
     .Bits(32)
   )
-  DriverBus_i193 (
-    .in( s395 ),
-    .sel( s396 ),
+  DriverBus_i197 (
+    .in( s397 ),
+    .sel( s398 ),
+    .out( s40 )
+  );
+  DriverBus #(
+    .Bits(32)
+  )
+  DriverBus_i198 (
+    .in( s407 ),
+    .sel( s406 ),
     .out( s40 )
   );
   assign KSP = KSP_temp;

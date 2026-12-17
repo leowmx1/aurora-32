@@ -1,5 +1,8 @@
 #include <aurora.h>
+#define AURORA_PANEL 1
+#define UI_KIND 12
 #include <aurora_system.h>
+#include <aurora_text_frame.h>
 AURORA_USER_PROGRAM;
 /* Integer-pixel grid: 11x11 cells, 10x10 interiors, 1-pixel gutters.
  * The 110x220 well nearly fills the screen height without changing rules. */
@@ -22,34 +25,36 @@ static const int shapes[7][4]={{4,5,6,7},{1,2,5,6},{1,4,5,6},
   {1,2,4,5},{0,1,5,6},{0,4,5,6},{2,4,5,6}};
 static const unsigned int colors[8]={WELL,0x9f39u,0xff09u,0xd9b8u,
   0xb32du,0xf16du,0xa63bu,0xf648u};
-/* Digits then T E R I S L P N; 24x32 medium HUD master and 48x64 large title master, bit0 top-left. */
-static const aurora_word_t font[18][24] = {
-  {0x00000000u,0x00000000u,0x00000000u,0x80007e00u,0xffc001ffu,0x07c3e003u,0xf00700e0u,0x00700700u,0x0fc0700fu,0x700fe070u,0x7c700ef8u,0x0e3e780eu,0xf00e0ff0u,0x01f00e07u,0x0e00f00eu,0xf00f00f0u,0x81e00700u,0x03c3e007u,0x8003ffc0u,0x7e0001ffu,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* 0 */
-  {0x00000000u,0x00000000u,0x00000000u,0x00003c00u,0x3fc0003fu,0x003bf000u,0x600038e0u,0x38000038u,0x00380000u,0x00003800u,0x38000038u,0x00380000u,0x00003800u,0x38000038u,0x00380000u,0x00003800u,0x38000038u,0x00380000u,0xe00fffe0u,0xffe00fffu,0x0000000fu,0x00000000u,0x00000000u,0x00000000u}, /* 1 */
-  {0x00000000u,0x00000000u,0x00000000u,0xc0007f00u,0xffe000ffu,0x03c0e001u,0x00038040u,0x80000380u,0x03800007u,0x00038000u,0xc0000380u,0x01e00003u,0x0000f000u,0x3c000078u,0x001e0000u,0x80000f00u,0x03c00007u,0x0001e000u,0xe00fffe0u,0xffe00fffu,0x0000000fu,0x00000000u,0x00000000u,0x00000000u}, /* 2 */
-  {0x00000000u,0x00000000u,0x00000000u,0xe0003f80u,0xffe000ffu,0x03c04001u,0x0003c000u,0x80000380u,0x03800003u,0x0003c000u,0xff0001e0u,0x007f0000u,0x0001ff00u,0x800003e0u,0x07000007u,0x00070000u,0x80000700u,0x03c00007u,0xe001ffe0u,0x3fe000ffu,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* 3 */
-  {0x00000000u,0x00000000u,0x00000000u,0x0001f000u,0xf80001f0u,0x01fc0001u,0x0001dc00u,0xcf0001ceu,0x01c70001u,0xc001c380u,0xc1c001c3u,0x01c0e001u,0x7001c0f0u,0xc03801c0u,0x1ffff801u,0xf81ffff8u,0xc0001fffu,0x01c00001u,0x0001c000u,0xc00001c0u,0x00000001u,0x00000000u,0x00000000u,0x00000000u}, /* 4 */
-  {0x00000000u,0x00000000u,0x00000000u,0xe003ffe0u,0xffe003ffu,0x0000e003u,0xe00000e0u,0x00e00000u,0x0000e000u,0xe00000e0u,0xffe0007fu,0x03ffc001u,0x0007c000u,0x00000780u,0x07000007u,0x00070000u,0x80000780u,0x03e00003u,0xe001ffe0u,0x1fe000ffu,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* 5 */
-  {0x00000000u,0x00000000u,0x00000000u,0x0003f000u,0xff0003feu,0x000f8003u,0xc00003c0u,0x00e00001u,0x0000e000u,0xf00000e0u,0xfff000feu,0x07fff003u,0x700780f0u,0x00700f00u,0x0e00f00eu,0xe00e00f0u,0x00e00f00u,0x0781e007u,0x8003ffc0u,0x7e0001ffu,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* 6 */
-  {0x00000000u,0x00000000u,0x00000000u,0xf00ffff0u,0xfff00fffu,0x0700000fu,0x00070000u,0x80000380u,0x01c00003u,0x0001c000u,0xe00001e0u,0x00f00000u,0x00007000u,0x38000078u,0x003c0000u,0x00001c00u,0x0e00001eu,0x000f0000u,0x80000700u,0x03800007u,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* 7 */
-  {0x00000000u,0x00000000u,0x00000000u,0x8000fe00u,0xffc001ffu,0x0781e003u,0xe00700e0u,0x00e00700u,0x0780e007u,0xc00381e0u,0xff8003e7u,0x007f0001u,0xc001ff80u,0xc1e003e7u,0x0700f007u,0x700f00f0u,0x00f00f00u,0x0781f00fu,0xc007ffe0u,0x7f0003ffu,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* 8 */
-  {0x00000000u,0x00000000u,0x00000000u,0x80007e00u,0xffc000ffu,0x03c1e001u,0x700780f0u,0x00700700u,0x07007007u,0xf00f0070u,0x00f00f00u,0x0fffe00fu,0x000fffc0u,0x0000077fu,0x07000007u,0x00078000u,0xc0000380u,0x01f00003u,0xe000ffe0u,0x0fe0003fu,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* 9 */
-  {0x00000000u,0x00000000u,0x00000000u,0xf80ffff8u,0xfff00fffu,0x003c000fu,0x00003c00u,0x3c00003cu,0x003c0000u,0x00003c00u,0x3c00003cu,0x003c0000u,0x00003c00u,0x3c00003cu,0x003c0000u,0x00003c00u,0x3c00003cu,0x003c0000u,0x00003c00u,0x3c00003cu,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* T */
-  {0x00000000u,0x00000000u,0x00000000u,0xe007ffe0u,0xffe007ffu,0x0001e007u,0xe00001e0u,0x01e00001u,0x0001e000u,0xe00001e0u,0xffe003ffu,0x03ffe003u,0xe00001e0u,0x01e00001u,0x0001e000u,0xe00001e0u,0x01e00001u,0x0001e000u,0xe007ffe0u,0xffe007ffu,0x00000007u,0x00000000u,0x00000000u,0x00000000u}, /* E */
-  {0x00000000u,0x00000000u,0x00000000u,0xe0007fe0u,0xffe001ffu,0x03c0e003u,0xe00780e0u,0x80e00780u,0x0780e007u,0xe00380e0u,0xffe003e0u,0x007fe001u,0xe0007fe0u,0xe0e000f0u,0x01e0e001u,0xe003c0e0u,0x80e003c0u,0x0780e003u,0xe00700e0u,0x00e00f00u,0x0000000eu,0x00000000u,0x00000000u,0x00000000u}, /* R */
-  {0x00000000u,0x00000000u,0x00000000u,0xe007ffe0u,0xffe007ffu,0x003c0007u,0x00003c00u,0x3c00003cu,0x003c0000u,0x00003c00u,0x3c00003cu,0x003c0000u,0x00003c00u,0x3c00003cu,0x003c0000u,0x00003c00u,0x3c00003cu,0x003c0000u,0xe007ffe0u,0xffe007ffu,0x00000007u,0x00000000u,0x00000000u,0x00000000u}, /* I */
-  {0x00000000u,0x00000000u,0x00000000u,0x8001fe00u,0xffc003ffu,0x0001e003u,0xf00000f0u,0x00f00000u,0x0000f000u,0xe00001e0u,0x3f800007u,0x00ff0000u,0x0003f800u,0x800003e0u,0x07000007u,0x000f0000u,0x00000700u,0x07801007u,0xf003fff0u,0x7fe001ffu,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* S */
-  {0x00000000u,0x00000000u,0x00000000u,0xc00001c0u,0x01c00001u,0x0001c000u,0xc00001c0u,0x01c00001u,0x0001c000u,0xc00001c0u,0x01c00001u,0x0001c000u,0xc00001c0u,0x01c00001u,0x0001c000u,0xc00001c0u,0x01c00001u,0x0001c000u,0xc007ffc0u,0xffc007ffu,0x00000007u,0x00000000u,0x00000000u,0x00000000u}, /* L */
-  {0x00000000u,0x00000000u,0x00000000u,0xe0007fe0u,0xffe001ffu,0x07c0e003u,0xe00700e0u,0x00e00f00u,0x0e00e00fu,0xe00f00e0u,0x00e00f00u,0x07c0e007u,0xe003ffe0u,0x3fe001ffu,0x0000e000u,0xe00000e0u,0x00e00000u,0x0000e000u,0xe00000e0u,0x00e00000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* P */
-  {0x00000000u,0x00000000u,0x00000000u,0xf00e00f0u,0x01f00e01u,0x0e03f00eu,0x700e03f0u,0x07700e07u,0x0e0f700eu,0x700e0e70u,0x1c700e1eu,0x0e3c700eu,0x700e3870u,0x70700e38u,0x0e70700eu,0x700ee070u,0xe0700ee0u,0x0fc0700fu,0x700fc070u,0x80700f80u,0x0000000fu,0x00000000u,0x00000000u,0x00000000u}, /* N */
+static const unsigned tile10[]={
+  0xdff7fcfeu,0xf7fdff7fu,0xfe7fdfu,0x0u,
 };
-static const aurora_word_t title_font[5][96] = {
-  {0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0xff800000u,0x01ffffffu,0xffffff80u,0xff8001ffu,0x01ffffffu,0xffffff80u,0xff8001ffu,0x01ffffffu,0x07f00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* T */
-  {0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0xf8000000u,0x001fffffu,0xfffff800u,0xf800001fu,0x001fffffu,0xfffff800u,0xf800001fu,0x001fffffu,0x0003f800u,0xf8000000u,0x00000001u,0x0001f800u,0xf8000000u,0x00000001u,0x0001f800u,0xf8000000u,0x00000001u,0x0001f800u,0xf8000000u,0x00000001u,0x0001f800u,0xf8000000u,0x00000001u,0x0001f800u,0xf8000000u,0x00000001u,0x0001f800u,0xf8000000u,0x00000001u,0x0003f800u,0xf8000000u,0x000fffffu,0xfffff800u,0xf800000fu,0x000fffffu,0xfffff800u,0xf800000fu,0x000fffffu,0x0001f800u,0xf8000000u,0x00000001u,0x0001f800u,0xf8000000u,0x00000001u,0x0001f800u,0xf8000000u,0x00000001u,0x0001f800u,0xf8000000u,0x00000001u,0x0001f800u,0xf8000000u,0x00000001u,0x0001f800u,0xf8000000u,0x00000001u,0x0001f800u,0xf8000000u,0x00000001u,0x0001f800u,0xf8000000u,0x00000003u,0xfffff800u,0xf800001fu,0x001fffffu,0xfffff800u,0xf800001fu,0x001fffffu,0xfffff800u,0x0000001fu,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* E */
-  {0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0xfc000000u,0x00000fffu,0x7ffffc00u,0xfc000000u,0x0001ffffu,0xfffffc00u,0xfc000003u,0x0007ffffu,0xff00fc00u,0xfc00000fu,0x000ff000u,0xe000fc00u,0xfc00001fu,0x001fc000u,0xc000fc00u,0xfc00001fu,0x001f8000u,0x8000fc00u,0xfc00003fu,0x001f8000u,0x8000fc00u,0xfc00001fu,0x001f8000u,0xc000fc00u,0xfc00001fu,0x001fc000u,0xe000fc00u,0xfc00000fu,0x0007f800u,0xfe00fc00u,0xfc000007u,0x0003ffffu,0xfffffc00u,0xfc000000u,0x00003fffu,0x0ffffc00u,0xfc000000u,0x00003fffu,0x7f80fc00u,0xfc000000u,0x00007f00u,0xfe00fc00u,0xfc000000u,0x0000fc00u,0xfc00fc00u,0xfc000001u,0x0001f800u,0xf800fc00u,0xfc000003u,0x0003f000u,0xf000fc00u,0xfc000007u,0x0007e000u,0xe000fc00u,0xfc00000fu,0x000fc000u,0xc000fc00u,0xfc00001fu,0x001fc000u,0x8000fc00u,0xfc00003fu,0x003f8000u,0x0000fc00u,0xfc00007fu,0x007f0000u,0x0000fc00u,0xfc0000feu,0x00fe0000u,0x0000fc00u,0x000001fcu,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* R */
-  {0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0xfc000000u,0x003fffffu,0xfffffc00u,0xfc00003fu,0x003fffffu,0xfffffc00u,0xfc00003fu,0x003fffffu,0x07f00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007e0u,0x07e00000u,0x00000000u,0x000007f0u,0xfffffc00u,0xfc00003fu,0x003fffffu,0xfffffc00u,0xfc00003fu,0x003fffffu,0xfffffc00u,0x0000003fu,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* I */
-  {0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0xfff00000u,0x00000000u,0x000ffffeu,0xffff8000u,0xe000000fu,0x000fffffu,0xfffff000u,0xf800000fu,0x000fe07fu,0x0007fc00u,0xfc000008u,0x00000001u,0x0000fe00u,0xfe000000u,0x00000000u,0x00007e00u,0x7e000000u,0x00000000u,0x00007f00u,0x7f000000u,0x00000000u,0x0000fe00u,0xfe000000u,0x00000000u,0x0001fe00u,0xfe000000u,0x00000003u,0x000ffc00u,0xf8000000u,0x0000003fu,0x00fff000u,0xe0000000u,0x000007ffu,0x1fffc000u,0x00000000u,0x00007fffu,0xfffc0000u,0x00000001u,0x0003fff0u,0xffc00000u,0x0000000fu,0x000ffe00u,0xf8000000u,0x0000001fu,0x003fe000u,0xc0000000u,0x0000003fu,0x007f8000u,0x00000000u,0x0000007fu,0x007f0000u,0x00000000u,0x0000007fu,0x007f0000u,0x00000000u,0x0000007fu,0x007f0000u,0x00000000u,0x0000007fu,0x003f8000u,0xc0000000u,0x0700003fu,0x001ff000u,0xff01ff00u,0xff00000fu,0x0007ffffu,0xffffff00u,0xff000003u,0x0001ffffu,0x3fffff00u,0xe0000000u,0x000007ffu,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* S */
+static const unsigned tile12[]={
+  0xff7ff3feu,0xf7ff7ff7u,0x7ff7ff7fu,0xfe7ff7ffu,0x3u,
 };
+static const unsigned tile14[]={
+  0xf7ffcffeu,0xff7ffdffu,0xfff7ffdfu,0xdfff7ffdu,0xfdfff7ffu,0xffe7fu,0x0u,
+};
+static const unsigned tile16[]={
+  0x3ffe1ffcu,0x7fff7fffu,0x7fff7fffu,0x7fff7fffu,0x7fff7fffu,0x7fff7fffu,0x3ffe7fffu,0x1ffcu,
+};
+static const unsigned tile18[]={
+  0xfff87ffcu,0xffdffff3u,0xfdffff7fu,0xdffff7ffu,0xffff7fffu,0xfff7fffdu,0xff7fffdfu,0xf7fffdffu,
+  0x3fff9fffu,0x7ffcu,0x0u,
+};
+static const unsigned tile20[]={
+  0xffe1fffcu,0xf7ffff3fu,0xffff7fffu,0xff7ffff7u,0x7ffff7ffu,0xfff7ffffu,0xf7ffff7fu,0xffff7fffu,
+  0xff7ffff7u,0x7ffff7ffu,0xffe7ffffu,0x1fffc3fu,0x0u,
+};
+static const unsigned tile22[]={
+  0xff87fffcu,0xfffff3ffu,0xff7ffffdu,0xffffdfffu,0xfdfffff7u,0xffff7fffu,0xf7ffffdfu,0xfffdffffu,
+  0xdfffff7fu,0xfff7ffffu,0x7ffffdffu,0xffdfffffu,0xfffff7ffu,0xfc3ffff9u,0x7ffu,0x0u,
+};
+static const unsigned tile24[]={
+  0xfc0ffff8u,0xfffe1fffu,0x7fffff3fu,0xff7fffffu,0xffff7fffu,0x7fffff7fu,0xff7fffffu,0xffff7fffu,
+  0x7fffff7fu,0xff7fffffu,0xffff7fffu,0x7fffff7fu,0xff7fffffu,0xffff7fffu,0x7fffff7fu,0xfc3ffffeu,
+  0xfff81fffu,0xfu,
+};
+static const unsigned *tile(unsigned n){return n==10?tile10:n==12?tile12:n==14?tile14:n==16?tile16:n==18?tile18:n==20?tile20:n==22?tile22:tile24;}
 static aurora_graphics_image glyph_packet;
 
 static void fail(const char *message) { system.io.PutString(message); system.Exit(1); }
@@ -165,65 +170,86 @@ static void wait_graphics(void) {
   }
 }
 /* Packed positions/sizes keep helper calls inside the register ABI. */
-static void fill(unsigned int pos,unsigned int size,unsigned int color) {
-  wait_graphics();
-  /* Keep packed arguments intact: avoid needless unpack/repack and the
-   * current backend's half-word shift legalization on word-addressed RAM. */
-  if(aurora_syscall(AURORA_SYSCALL_GRAPHICS_RECT16,pos,size,color)!=AURORA_OK)
-    fail("Graphics fill failed.\n");
+static unsigned side,left,top,rack;
+static void block(unsigned x,unsigned y,unsigned color){
+  if(!color){UI_BOX(x,y,side,side,WELL);return;}
+  int sx=x+desktop_x,sy=y+desktop_y;
+  if(sx<0 || sx+(int)side>864 || sy+(int)side>548)return;
+  glyph_packet.x=sx;glyph_packet.y=sy;
+  glyph_packet.width=glyph_packet.height=side;
+  glyph_packet.data=tile(side);glyph_packet.words=(side*side+31)/32;
+  glyph_packet.background=WELL;glyph_packet.color=colors[color];
+  while(system.graphics.Image(&glyph_packet)==AURORA_EBUSY)ui_sync();
 }
-__attribute__((noinline,optnone)) static void glyph(int x,int y,int index) {
-  wait_graphics();
-  glyph_packet.x=49+x*12/5; glyph_packet.y=2+y*12/5;
-  glyph_packet.width=12; glyph_packet.height=16;
-  glyph_packet.color=INK; glyph_packet.background=BG;
-  glyph_packet.data=font[index]; glyph_packet.words=24u;
-
-  if(system.graphics.ImageScaled(&glyph_packet,2u)!=AURORA_OK) fail("Graphics bitmap failed.\n");
+static void number(unsigned y,unsigned n,int old){
+  if(n==(unsigned)old)return;
+  unsigned digits[7];digits[6]=0;
+  for(int i=5;i>=0;i--){digits[i]=48+n%10;n/=10;}
+  ui_label(UI_XY(left-110,y),(const char*)digits,UI_WHITE,WELL);
 }
-__attribute__((noinline,optnone)) static void title(int column,int index) {
-  wait_graphics();
-  glyph_packet.x=22+column*26; glyph_packet.y=6;
-  glyph_packet.width=24; glyph_packet.height=32;
-  glyph_packet.color=INK; glyph_packet.background=BG;
-  glyph_packet.data=title_font[index]; glyph_packet.words=96u;
-  if(system.graphics.ImageScaled(&glyph_packet,2u)!=AURORA_OK) fail("Graphics title failed.\n");
-}
-static void number(int y,unsigned int n,int old) {
-  unsigned int d=100000u; n%=1000000u;
-  for(int i=0;i<6;++i) {
-    if(old<0 || n/d%10u!=(unsigned int)old/d%10u) glyph(3+i*7,y,(int)(n/d%10u));
-    d/=10u;
-  }
-}
-static void screen_begin(void) {
-  fill(0u,480u+240u*65536u,BG);
-  fill(183u+8u*65536u,114u+224u*65536u,0xb9d1u);
-  fill(185u+10u*65536u,110u+220u*65536u,WELL);
-  title(0,0); title(1,1); title(2,0);
-  title(3,2); title(4,3); title(5,4);
-  glyph(3,23,14); glyph(3,54,15); glyph(112,8,17); glyph(112,55,16);
+static void screen_begin(void){
+  side=(win_h-44)/40*2;
+  while(side*10+264>win_w)side-=2;
+  left=win_w/2-side*5;top=(win_h+24)/2-side*10;rack=win_w-left+20;
+  UI_BOX(2,24,win_w-4,win_h-26,BG);
+  UI_BOX(left-3,top-3,side*10+6,side*20+6,0x9e96);
+  UI_BOX(left,top,side*10,side*20,WELL);
+  UI_BOX(left-126,top,106,126,WELL);
+  UI_BOX(left-126,top,106,3,UI_TINT);
+  ui_label(UI_XY(left-110,top+14),"SCORE",UI_TINT,WELL);
+  ui_label(UI_XY(left-110,top+74),"LINES",UI_GOLD,WELL);
+  UI_BOX(rack,top,108,128,WELL);
+  UI_BOX(rack,top,108,3,UI_GOLD);
+  ui_label(UI_XY(rack+16,top+14),"NEXT",UI_GOLD,WELL);
+  ui_label(UI_XY(rack,top+146),"SPACE  TURN",UI_WHITE,BG);
+  ui_label(UI_XY(rack,top+166),"A / D  MOVE",UI_WHITE,BG);
+  ui_label(UI_XY(rack,top+186),"W      DROP",UI_WHITE,BG);
 }
 static void draw(void) {
   for(int i=0;i<200;++i) canvas[i]=board[i];
   if(!over) for(int i=0;i<4;++i) {
     int p=cell(kind,rotation,i); canvas[(py+p/4)*W+px+p%4]=kind+1;
   }
+  if(!graphical) {
+    frame_begin("TETRIS   Score ");frame_number(score);frame_text("   Lines ");frame_number(lines);
+    frame_text("\n");
+    for(int y=0;y<20;++y) {
+      frame_char('|');
+      for(int x=0;x<10;++x) frame_text(canvas[y*10+x]?"[]":"  ");
+      frame_char('|');
+      if(y==0) frame_text("   Next");
+      if(y>0 && y<5) {
+        frame_text("   ");
+        for(int x=0;x<4;++x) {
+          int on=0;for(int k=0;k<4;++k) if(cell(next_kind,0,k)==4*(y-1)+x) on=1;
+          frame_text(on?"[]":"  ");
+        }
+      }
+      if(y==6) frame_text(!started?"  SPACE start":paused?"  Paused":"  SPACE rotate");
+      if(y==8) frame_text("  A/D move");
+      if(y==10) frame_text("  W drop  S down");
+      if(y==12) frame_text("  P pause  Q quit");
+      frame_char(10);
+    }
+    frame_end();changed=0;return;
+  }
   for(int i=0;i<200;++i) if(canvas[i]!=painted[i]) {
-    fill((unsigned int)(185+(i%W)*11)+(unsigned int)(10+(i/W)*11)*65536u,
-         10u+10u*65536u,colors[canvas[i]]);
+    block(left+(i%W)*side,top+(i/W)*side,canvas[i]);
     painted[i]=canvas[i];
   }
-  number(36,score,shown_score); shown_score=(int)(score%1000000u);
-  number(67,lines,shown_lines); shown_lines=(int)(lines%1000000u);
-  int state=paused || !started;
-  if(state!=shown_pause) { glyph(122,55,state); shown_pause=state; }
-  if(next_kind!=shown_next) {
-    fill(320u+60u*65536u,44u+44u*65536u,BG);
-    for(int i=0;i<4;++i) {
+  number(top+36,score,shown_score);shown_score=score;
+  number(top+96,lines,shown_lines);shown_lines=lines;
+  int state=!started?0:paused?1:2;
+  if(state!=shown_pause){
+    UI_BOX(left-126,top+150,106,30,UI_TINT);
+    ui_label(UI_XY(left-117,top+159),!started?"SPACE START":paused?"P   RESUME":"  PLAYING",UI_NAV,UI_TINT);
+    shown_pause=state;
+  }
+  if(next_kind!=shown_next){
+    UI_BOX(rack+4,top+30,100,97,WELL);
+    for(int i=0;i<4;i++){
       int p=cell(next_kind,0,i);
-      fill((unsigned int)(320+p%4*11)+(unsigned int)(60+p/4*11)*65536u,
-           10u+10u*65536u,colors[next_kind+1]);
+      block(rack+54-2*side+p%4*side,top+78-2*side+p/4*side,next_kind+1);
     }
     shown_next=next_kind;
   }
@@ -232,16 +258,23 @@ static void draw(void) {
 #ifndef TETRIS_SELFTEST
 __attribute__((noreturn)) void _start(void) {
   aurora.SetUpStackPointer();
+  graphical=ui_begin("Tetris",1,0,UI_TEAL);
   (void)system.Performance(AURORA_PERFORMANCE_REALTIME);
   system.DeferEvents();
   initialize();
   if(system.io.Subscribe(key)!=AURORA_OK) fail("Keyboard subscription failed.\n");
-  system.io.PutString("Screen Tetris - 10 x 20, 11-pixel cells\n"
+  system.io.PutString("Screen Tetris - 10 x 20\n"
     "SPACE start / rotate   A/D move\nW hard drop   S soft drop   P pause   Q quit\n"
     "S=score  L=lines  N=next  P=waiting/paused\n");
-  screen_begin(); draw(); system.ResumeEvents();
+  if(graphical) screen_begin(); draw(); system.ResumeEvents();
+  unsigned serial=ui_serial;
   for(;;) {
     system.DeferEvents();
+    if(graphical && serial!=ui_serial){
+      serial=ui_serial;screen_begin();
+      for(int k=0;k<200;k++)painted[k]=wm_passive?-1:0;
+      shown_score=shown_lines=shown_pause=shown_next=-1;changed=1;
+    }
     if(system.EventDrops()) fail("Input queue overflow. Exiting safely.\n");
     if(quit || over) {
       if(changed && !quit) draw();
@@ -258,7 +291,7 @@ __attribute__((noreturn)) void _start(void) {
     unsigned int elapsed=system.TimeMs()-last_fall;
     unsigned int delay=elapsed<period?period-elapsed:1u;
     system.ResumeEvents();
-    if(waiting) system.WaitEvent(); else system.Sleep(delay);
+    if(waiting) canvas_wait(0); else canvas_wait(delay);
   }
 }
 #endif

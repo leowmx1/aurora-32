@@ -12,7 +12,7 @@ class LowClock(ProfileCPU):
         if not self.kernel_mode and self.memory_bank and self.r[0]==15:self.maze_wait=True
         super().syscall()
 c=LowClock();c.until(lambda:c.prompt_count==1)
-c.command_done('music-player /home/root/music/never-gonna-give-you-up.mid &')
+c.command_done('music-player /home/leowmx/music/never-gonna-give-you-up.mid &')
 c.until(lambda:bool(c.midi_active),limit=2000000)
 n=len(c.midi_writes);start=c.steps;c.pending.extend('maze\r');c.begin()
 c.until(lambda:c.maze_wait,limit=3000000)

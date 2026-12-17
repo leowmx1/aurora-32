@@ -2,6 +2,7 @@
 import struct
 from run_storage import ROOT,StorageCPU,image_words,file_record
 HOME='/home/root'
+DOCS='/home/leowmx/docs'
 LOCAL='root@aurora:'
 REMOTE='root@aurora-remote:'
 
@@ -26,21 +27,21 @@ c=StorageCPU();c.until(lambda:c.prompt_count==1)
 assert c.output.endswith(LOCAL+'~ > ')
 local(c,'pwd',HOME+'\n');local(c,'path','/sys/bin:/usr\n')
 local(c,'ls /','usr');local(c,'ls /usr','music-player');local(c,'programs','compiler')
-local(c,'cd docs',LOCAL+'~/docs > ')
-local(c,'pwd',HOME+'/docs\n');local(c,'cat notes.txt','Aurora-32 notes')
+local(c,'cd '+DOCS,LOCAL+DOCS+' > ')
+local(c,'pwd',DOCS+'\n');local(c,'cat notes.txt','Aurora-32 notes')
 local(c,'ls .','notes.txt');local(c,'tree','welcome.txt')
-remote(c,'pwd',HOME+'\n');remote(c,'cd src',REMOTE+'~/src > ')
-local(c,'pwd',HOME+'/docs\n')
-local(c,'cd ~/music',LOCAL+'~/music > ');local(c,'cd',LOCAL+'~ > ')
+remote(c,'pwd',HOME+'\n');remote(c,'cd /home/leowmx/src',REMOTE+'/home/leowmx/src > ')
+local(c,'pwd',DOCS+'\n')
+local(c,'cd /home/leowmx/music',LOCAL+'/home/leowmx/music > ');local(c,'cd',LOCAL+'~ > ')
 local(c,'calculator 8*3+2','Result: 26')
 local(c,'mkdir bin');local(c,'mv /usr/process-demo ~/bin')
 local(c,'path /sys/bin:/usr:/home/root/bin','PATH saved.')
-local(c,'cd docs',LOCAL+'~/docs > ')
+local(c,'cd '+DOCS,LOCAL+DOCS+' > ')
 local(c,'run -d process-demo &','Started slot=1')
 local(c,'kill 1','Process terminated.')
 local(c,'cat /sys/path','/sys/bin:/usr:/home/root/bin')
 local(c,'path relative','save failed');local(c,'path reload','PATH reloaded.')
-local(c,'cd /missing','Directory not found.');local(c,'pwd',HOME+'/docs\n')
+local(c,'cd /missing','Directory not found.');local(c,'pwd',DOCS+'\n')
 local(c,'mkdir /home/rootish');local(c,'cd /home/rootish',LOCAL+'/home/rootish > ')
 local(c,'cd ~',LOCAL+'~ > ');local(c,'cd /',LOCAL+'/ > ');local(c,'cd',LOCAL+'~ > ')
 d=StorageCPU(c.image.copy());d.until(lambda:d.prompt_count==1)
@@ -55,8 +56,8 @@ words=image_words();at=file_record(words)
 words[at+1]=len(words);words[at+2]=words[at+37]=len(exe);words[at+3]=sum(exe)&0xffffffff
 words.extend(exe);words[3]=len(words)
 c=StorageCPU(words);c.until(lambda:c.prompt_count==1)
-local(c,'cd docs',LOCAL+'~/docs > ')
+local(c,'cd '+DOCS,LOCAL+DOCS+' > ')
 local(c,'run calculator','CWD CONTRACT PASS')
 assert 'CWD FAIL' not in c.output
-local(c,'pwd',HOME+'/docs\n')
+local(c,'pwd',DOCS+'\n')
 print('PASS inherited user cwd, private Chdir/GetCwd, ~ in file syscalls, relative Open/Install and bounds',flush=True)

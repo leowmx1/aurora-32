@@ -26,7 +26,7 @@ c.until(lambda:not c.kernel_mode and c.ie,limit=8000000); start=c.steps
 c.until(lambda:c.output.endswith('editor > '),limit=4000000); startup=c.steps-start
 assert startup<103780,'viewer regressed against pre-optimization baseline'
 assert c.calls[6]==0 and 64 in c.batches,'help should use bounded Write batches'
-n=len(c.batches); editor(c,'open docs/welcome.txt','Welcome to Aurora-32!')
+n=len(c.batches); editor(c,'open /home/leowmx/docs/welcome.txt','Welcome to Aurora-32!')
 assert c.batches[n:].count(64)>=3,'body lost 64-word batching'
 editor(c,'clear'); editor(c,'append bounded-prefix'); editor(c,'show','bounded-prefix\n')
 editor(c,'discard'); n=c.prompt_count; c.pending.extend('q\r'); c.until(lambda:c.prompt_count>n)

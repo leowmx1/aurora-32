@@ -47,7 +47,7 @@ def main():
     print('snake',report['snake'],flush=True)
 
     c=ProfileCPU();c.until(lambda:c.prompt_count==1)
-    c.run_program('music-player /home/root/music/never-gonna-give-you-up.mid','music > ')
+    c.run_program('music-player /home/leowmx/music/never-gonna-give-you-up.mid','music > ')
     c.begin()
     for key in 'stat':
         n=len(c.echo);c.pending.append(key);c.until(lambda:len(c.echo)>n,limit=1000000)

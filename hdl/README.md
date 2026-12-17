@@ -5,6 +5,8 @@
 
 ## 启动与回退
 
+HDL 显存窗口默认无边框全屏。按 F11 切换窗口和全屏，Alt+Tab 可以切换到独立终端。无界面仿真不创建窗口。
+
 项目内启动器为 `circuit/run-digital.ps1 -HdlExporter`，使用
 `build/hdl/Digital-tristate.jar` 和 `build/hdl/aurora-opus-hdl.jar`。
 不带 `-HdlExporter` 启动项目内原版 Digital 与 Opus 插件。原电路文件不被覆盖。

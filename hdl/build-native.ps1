@@ -1,4 +1,4 @@
-param([switch]$BuildHex,[switch]$Reference,[switch]$Train=$true,[switch]$NoPublish,[switch]$FirmwareOnly)
+param([switch]$BuildHex,[switch]$Reference,[switch]$Train=$true,[switch]$NoPublish,[switch]$FirmwareOnly,[switch]$TimedDelay)
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/../build-tools/host-env.ps1"
 $project=$AuroraProjectRoot
@@ -17,6 +17,7 @@ try {
   & "$PSScriptRoot/run-icarus.ps1" -ExportOnly -Headless -TelnetPort 8084
   $options=@()
   if(-not $Reference){$options+='--fast-rom'}
+  if($TimedDelay){$options+='--timed-delay'}
   & python "$PSScriptRoot/verilator/prepare.py" @options
   if($LASTEXITCODE){throw 'Native preparation failed'}
   $out=Join-Path $project $(if($Reference){'build/.work/hdl/verilator'}else{'build/.work/hdl/verilator-fast'})

@@ -1,5 +1,14 @@
 #include <aurora.h>
+#define AURORA_PANEL 1
+#define UI_KIND 4
+#define UI_CHROME 0x948a
+#define UI_CUSTOM 1
+#define UI_PLAYER 1
+#define UI_HIT 1
+#define UI_PAPER 0x904a
+#define UI_TEXT UI_WHITE
 #include <aurora_system.h>
+#include <aurora_size.h>
 AURORA_USER_PROGRAM;
 #define MAX_WORDS 8200u
 static aurora_word_t score[8] __attribute__((section(".noinit")));
@@ -14,8 +23,16 @@ enum { SCORE_AM32=1u, SCORE_OPUS=2u };
 static aurora_word_t midi_file,detached,want_background;
 static aurora_word_t opus_file, opus_total, opus_sent, opus_wrote_at, opus_loop;
 static volatile aurora_word_t ready,opus_progressed;
-static void put(const char *s) { system.io.PutString(s); }
-static void error(int s) { if(detached) system.Exit(1);put("Error: "); system.io.PutInt(s); put("\n"); }
+static unsigned deck_keys[128],folder_mode;
+static volatile unsigned rd,wr;
+static unsigned deck_serial,deck_changed=1,deck_start,deck_seconds,deck_last,deck_info,deck_dir[128],deck_path[128];
+static unsigned deck_meta[48];
+static const char *deck_notice;
+static unsigned deck_error,deck_length=~0u,deck_seen;
+static aurora_fs_info entry;
+static void deck_folder(const unsigned *path);
+static void put(const char *s) { if(!ui_active)system.io.PutString(s); }
+static void error(int s) {deck_error=s;deck_changed=1; if(detached) system.Exit(1);if(ui_active && !playing){wm_alert(aurora_error_text(s));return;}put("Error: "); system.io.PutInt(s); put(" - ");put(aurora_error_text(s));put("\n"); }
 static int equal(const aurora_word_t *s,const char *t) {
   while(*s && *s==*t) { ++s; ++t; } return *s==*t;
 }
@@ -36,9 +53,9 @@ static int tag_equal(aurora_word_t at,const char *s) {
   }return 1;
 }
 static void music_info(void) {
-  if(!loaded) { put("No music loaded.\n");return; }
+  if(!loaded) { deck_notice="No music loaded.";put("No music loaded.\n");return; }
   put("Format: ");put(loaded==SCORE_OPUS?"Ogg Opus\n":"AM32 MIDI\n");
-  put("Size: ");system.io.PutInt((int)(info.words*4u));put(" bytes\n");
+  put("Size: ");put(aurora_size(info.words));put("\n");
   if(loaded!=SCORE_OPUS) {
     put("Events: ");system.io.PutInt((int)score[2]);put("\nDuration: ");system.io.PutInt((int)total_ms);put(" ms at 100%\n");return;
   }
@@ -60,6 +77,9 @@ static void music_info(void) {
         aurora_word_t written=0u;
         for(aurora_word_t j=skip;j<length && j<skip+96u;++j) {
           aurora_word_t c=tag_byte(pos+j);launch_path[written++]=c>=32u && c<=126u?c:'?';
+        }
+        if(ui_active && !deck_meta[0]) {
+          unsigned j=0;while(j<written && j<47){deck_meta[j]=launch_path[j];++j;}deck_meta[j]=0;
         }
         system.io.Write(launch_path,written);
         put("\n");
@@ -86,7 +106,8 @@ static int retry_busy(int status,aurora_word_t began) {
   system.Yield(); return 1;
 }
 static int opus_begin(aurora_word_t loop) {
-  int words=opus(0u,opus_file);
+  unsigned began=system.TimeMs();int words;
+  do {words=opus(0u,opus_file);} while(retry_busy(words,began));
   if(words<0) { error(words); return 0; }
   system.Performance(AURORA_PERFORMANCE_REALTIME);
   opus_total=(aurora_word_t)words;
@@ -94,13 +115,14 @@ static int opus_begin(aurora_word_t loop) {
   opus_loop=loop;
   playing=1u;
   while(opus_sent<2048u && opus_sent<opus_total) {
-    int count=opus(1u,0u);
+    int count;
+    do {count=opus(1u,0u);} while(retry_busy(count,began));
     if(count<=0) { stop();error(count<0?count:AURORA_EIO);return 0; }
     opus_sent+=(aurora_word_t)count;
   }
-  int result=opus(2u,0u);
+  int result;do {result=opus(2u,0u);} while(retry_busy(result,began));
   if(result<0) { stop();error(result);return 0; }
-  opus_wrote_at=system.TimeMs();
+  deck_start=opus_wrote_at=system.TimeMs();
   return 1;
 }
 /* A successful transfer lets the main loop check commands and feed again
@@ -133,8 +155,8 @@ static int opus_service(void) {
     stop();
     if(repeat) return opus_begin(1u);
     put("\nOpus complete: ");
-    system.io.PutInt((int)(opus_sent*4u));
-    put(" bytes, no underrun.\nmusic > ");
+    put(aurora_size(opus_sent));
+    put(", no underrun.\nmusic > ");
     return 0;
   }
   aurora_word_t now=system.TimeMs();
@@ -147,22 +169,26 @@ static int opus_service(void) {
   return 0;
 }
 __attribute__((noinline)) static void load(aurora_word_t *path) {
-  if(playing) { put("Stop before loading.\n"); return; }
+  if(playing) { deck_notice="Stop before loading.";put("Stop before loading.\n"); return; }
   loaded=0u;
   aurora_word_t began=system.TimeMs(); int id,s;
   do { id=system.fs.Open((const char*)path); } while(retry_busy(id,began));
   if(id<0) {
-    if(id==AURORA_ENOENT && !detached) {
+    if(id==AURORA_ENOENT && !detached && !ui_active) {
       put("File not found: ");put((const char*)path);put("\n");
     } else error(id);
     return;
   }
   do { s=system.fs.Info((aurora_word_t)id,&info); } while(retry_busy(s,began));
   if(s<0) { error(s); return; }
-  if(system.fs.Format((aurora_word_t)id)==7 && info.words) {
+  if(ui_active) {deck_folder(path);deck_changed=1;}
+  int format;
+  do {format=system.fs.Format((aurora_word_t)id);} while(retry_busy(format,began));
+  if(format<0){error(format);return;}
+  if(format==7 && info.words) {
     request.id=(aurora_word_t)id;request.offset=0u;request.count=1u;
     request.buffer=(aurora_word_t)(unsigned long)score;
-    s=system.fs.Read(&request);
+    do {s=system.fs.Read(&request);} while(retry_busy(s,began));
     if(s==1 && score[0]==0x5367674fu) {
       opus_file=(aurora_word_t)id;
       loaded=SCORE_OPUS;
@@ -170,7 +196,7 @@ __attribute__((noinline)) static void load(aurora_word_t *path) {
     }
     if(s<0) { error(s);return; }
   }
-  if(info.type!=4u || info.words<8u || info.words>MAX_WORDS) { put("Expected an AM32 score or Ogg Opus file.\n"); return; }
+  if(info.type!=4u || info.words<8u || info.words>MAX_WORDS) { error(AURORA_EINVAL);return; }
   request.id=(aurora_word_t)id;request.offset=0u;request.count=8u;
   request.buffer=(aurora_word_t)(unsigned long)score;
   do { s=system.fs.Read(&request); } while(retry_busy(s,began));
@@ -209,12 +235,12 @@ __attribute__((noinline)) static int prepare_batch(void) {
     }
   }
   if(position!=score[2]) return 0;
-  preparing=0u;
+  preparing=0u;deck_start=system.TimeMs();
   return aurora_syscall(AURORA_SYSCALL_MIDI_TIMED,(aurora_word_t)(unsigned long)config,position,0u);
 }
 
 __attribute__((noinline)) static void play(aurora_word_t loop) {
-  if(!loaded) { put("Open a music file first.\n"); return; }
+  if(!loaded) { deck_notice="Open a music file first.";put("Open a music file first.\n"); return; }
   if(loaded==SCORE_OPUS) {
     if(playing) stop();
     if(opus_begin(loop)) put("Playing Opus.\n");
@@ -237,12 +263,144 @@ __attribute__((noinline)) static void play(aurora_word_t loop) {
   preparing=1u;
   playing=1u;
 }
+__attribute__((noinline,optnone)) static void deck_text(unsigned pos,const char *s,unsigned fg,unsigned n) {
+  const unsigned *p=(const unsigned*)s;
+  while(n && *p) {unsigned c=*p;ui_letter(pos,c,fg,UI_PAPER);++p;pos+=8;--n;}
+}
+#include "controls.h"
+static aurora_graphics_image art;
+static void disc(unsigned pos,unsigned d,const unsigned *bits,unsigned color) {
+  int x=(pos&65535)+desktop_x,y=(pos>>16)+desktop_y;
+  if(x<0 || y<0 || x+(int)d>864 || y+(int)d>548)return;
+  art.x=x;art.y=y;art.width=art.height=d;art.data=bits;art.color=color;art.words=d*d/32;
+  while(system.graphics.ImageTransparent(&art)==AURORA_EBUSY)ui_sync();
+}
+static const unsigned *ui_hit(int x,int y){
+  int mid=win_w/2,cy=win_h-62;
+  if(y>=30 && y<58){
+    if(x<78)return (const unsigned*)"o";
+    if(x<158)return (const unsigned*)"f";
+    if(x>=(int)win_w-116)return (const unsigned*)"b";
+    if(x<218)return (const unsigned*)"i";
+  }
+  if(y>=cy-24 && y<=cy+24){
+    if(x<76)return (const unsigned*)"l";
+    if(x>=mid-24 && x<=mid+24)return (const unsigned*)" ";
+    if(x>=mid-83 && x<=mid-43)return (const unsigned*)"p";
+    if(x>=mid+43 && x<=mid+83)return (const unsigned*)"n";
+    if(x>(int)win_w-72)return (const unsigned*)"+";
+  }
+  return 0;
+}
+static void ui_custom(void) {
+  unsigned mid=win_w/2,cy=win_h-62,x=150,y=(cy-100)/2+28,w=win_w-176;
+  if(deck_serial!=ui_serial) {
+    deck_serial=ui_serial;
+
+    UI_BOX(0,24,win_w,win_h-24,UI_PAPER);
+    deck_text(UI_XY(24,39),"File...",0xfed1,8);
+    deck_text(UI_XY(88,39),"Folder...",0xd33d,9);
+    deck_text(UI_XY(176,39),"Info",0xd33d,5);
+    deck_text(UI_XY(win_w-108,39),"Background",0xd33d,10);
+    UI_BOX(24,y-4,104,104,0x994f);
+    disc(UI_XY(28,y),96,disc_disc,0x8424);
+    disc(UI_XY(60,y+32),32,disc_label,0xfdb0);
+    disc(UI_XY(mid-79,cy-16),32,disc_prev,0xd77e);
+    disc(UI_XY(mid+47,cy-16),32,disc_next,0xd77e);
+    deck_text(UI_XY(24,cy-6),"Loop",0xd33d,4);
+
+    deck_changed=1;
+  }
+  unsigned state=playing+loaded*4+preparing*16;
+  if(state!=deck_seen || deck_changed) {
+    UI_BOX(win_w-70,cy-6,64,12,UI_PAPER);
+    if(loaded==SCORE_AM32){
+      ui_letter(UI_XY(win_w-66,cy-6),speed>=100?48+speed/100:32,UI_TINT,UI_PAPER);
+      ui_letter(UI_XY(win_w-58,cy-6),48+speed/10%10,UI_TINT,UI_PAPER);
+      ui_letter(UI_XY(win_w-50,cy-6),48+speed%10,UI_TINT,UI_PAPER);
+      ui_letter(UI_XY(win_w-42,cy-6),'%',UI_TINT,UI_PAPER);
+    }
+    deck_seen=state;deck_changed=0;deck_length=deck_seconds=~0u;
+    UI_BOX(x,y,w,96,UI_PAPER);
+    deck_text(UI_XY(x,y+3),preparing?"PREPARING":playing?"NOW PLAYING":loaded?"STOPPED":"YOUR LIBRARY",0xfed1,w/8);
+    deck_text(UI_XY(x,y+26),loaded?(const char*)info.name:"Choose a track",UI_WHITE,w/8);
+    deck_text(UI_XY(x,y+44),loaded?(loaded==SCORE_OPUS?"Opus":"MIDI"):"Next to browse",0xc2d8,w/8);
+    if(loaded)deck_text(UI_XY(x+56,y+44),aurora_size(info.words),0xc2d8,w/8-7);
+    UI_BOX(mid-24,cy-24,48,48,UI_PAPER);
+    disc(UI_XY(mid-24,cy-24),48,playing?disc_stop:disc_play,0xfed1);
+  }
+  unsigned sec=playing&&!preparing?(system.TimeMs()-deck_start)/1000u:0;
+  if(sec!=deck_seconds || (preparing && prepare_percent!=deck_last)) {
+    deck_seconds=sec;deck_last=prepare_percent;
+    unsigned t=sec/60;
+    ui_letter(UI_XY(x,y+80),48+t/10%10,UI_WHITE,UI_PAPER);
+    ui_letter(UI_XY(x+8,y+80),48+t%10,UI_WHITE,UI_PAPER);
+    ui_letter(UI_XY(x+16,y+80),':',UI_WHITE,UI_PAPER);
+    ui_letter(UI_XY(x+24,y+80),48+sec/10%6,UI_WHITE,UI_PAPER);
+    ui_letter(UI_XY(x+32,y+80),48+sec%10,UI_WHITE,UI_PAPER);
+    unsigned bar=preparing?w*prepare_percent/10:playing&&loaded==SCORE_AM32&&config[0]?w*((sec*1000u)%config[0])/config[0]:playing&&opus_total?w*opus_sent/opus_total:0;
+    UI_BOX(x,y+67,w,3,0xa532);
+    if(bar)UI_BOX(x,y+67,bar,3,0xfed1);
+    if(loaded==SCORE_OPUS)deck_text(UI_XY(x+w-64,y+80),"Buffered",0xc2d8,8);
+  }
+  if(deck_length!=used){
+    deck_length=used;
+    UI_BOX(18,win_h-25,win_w-36,14,UI_PAPER);
+    const char *msg=deck_error?aurora_error_text((int)deck_error):deck_notice?deck_notice:deck_info && deck_meta[0]?(const char*)deck_meta:loaded?"":"Open a path or use Next";
+
+    deck_text(UI_XY(22,win_h-24),msg,deck_error?UI_GOLD:0xd33d,ui_width-2);
+  }
+}
+static void deck_folder(const unsigned *path) {
+  unsigned end=0;
+  for(unsigned i=0;path[i];++i) if(path[i]=='/') end=i+1;
+  if(!end) {deck_dir[0]='.';deck_dir[1]=0;return;}
+  for(unsigned i=0;i<end;++i) deck_dir[i]=path[i];
+  deck_dir[end>1?end-1:1]=0;
+}
+static void deck_step(int direction) {
+  if(playing) stop();
+  if(!deck_dir[0]) {
+    const unsigned *dir=(const unsigned*)(system.fs.Open("~/music")>=0?"~/music":".");
+    for(unsigned i=0;dir[i];++i) deck_dir[i]=dir[i];
+  }
+  int dir=system.fs.Open((const char*)deck_dir);
+  if(dir<0) {error(dir);return;}
+  int first=-1,last=-1,idx=-1,chosen=-1;
+  for(int i=0;i<128;++i) {
+    int rc=system.fs.List(dir,i,&entry);
+    if(rc<0) {error(rc);return;}
+    if(!rc)break;
+    if(entry.type!=4)continue;
+    int fmt=system.fs.Format(entry.id);
+    if(fmt!=4 && fmt!=7)continue;
+    if(fmt==7) {unsigned end=0;while(entry.name[end])++end;
+      if(end<5 || !equal(entry.name+end-5,".opus"))continue;}
+    if(first<0)first=i;
+    if(direction && loaded && entry.id==info.id) {idx=i;if(direction<0) chosen=last;}
+    else if(direction>0 && idx>=0 && chosen<0) chosen=i;
+    last=i;
+  }
+  if(chosen<0)chosen=direction>=0?first:last;
+  if(chosen<0 || system.fs.List(dir,chosen,&entry)!=1) {error(AURORA_ENOENT);return;}
+  unsigned n=0;
+  while(deck_dir[n]) {deck_path[n]=deck_dir[n];++n;}
+  if(n<127 && deck_path[n-1]!='/') deck_path[n++]='/';
+  for(unsigned i=0;entry.name[i];++i) {
+    if(n>=127) {error(AURORA_EINVAL);return;}
+    deck_path[n++]=entry.name[i];
+  }
+  deck_path[n]=0;load(deck_path);if(loaded) play(0);
+}
 __attribute__((noinline)) static void execute(void) {
+  deck_error=deck_meta[0]=0;deck_notice=0;deck_changed=1;deck_info=0;
   while(used && (line[used-1u]==' ' || line[used-1u]=='\t')) --used;
   line[used]=0u; aurora_word_t *arg=line;
   while(*arg && *arg!=' ') ++arg;
   if(*arg) *arg++=0u; while(*arg==' ') ++arg;
-  if(equal(line,"open")) { if(*arg) load(arg); else put("open PATH\n"); }
+  if(ui_active && equal(line,"next")) deck_step(1);
+  else if(ui_active && equal(line,"prev")) deck_step(-1);
+  else if(equal(line,"open")) { if(*arg) {if(ui_active && playing) stop();load(arg);} else put("open PATH\n"); }
   else if(equal(line,"play")) { if(*arg) { if(playing) stop();load(arg); }play(0u); }
   else if(equal(line,"background")) {
     want_background=1u;
@@ -250,15 +408,15 @@ __attribute__((noinline)) static void execute(void) {
   else if(equal(line,"loop")) play(1u);
   else if(equal(line,"stop")) { stop(); put("Stopped.\n"); }
   else if(equal(line,"speed")) {
-    if(loaded==SCORE_OPUS) { put("Opus plays at its recorded speed.\n");return; }
-    if(playing) { put("Stop before changing speed.\n"); return; }
+    if(loaded==SCORE_OPUS) { deck_notice="Opus plays at its recorded speed.";put("Opus plays at its recorded speed.\n");return; }
+    if(playing) { deck_notice="Stop before changing speed.";put("Stop before changing speed.\n"); return; }
     aurora_word_t value=0u;
     while(*arg>='0' && *arg<='9' && value<=200u) value=value*10u+(*arg++-'0');
-    if(*arg || value<25u || value>200u) { put("speed 25..200 (percent)\n"); return; }
+    if(*arg || value<25u || value>200u) { deck_notice="speed 25..200 (percent)";put("speed 25..200 (percent)\n"); return; }
     speed=value; put("Speed: "); system.io.PutInt((int)speed); put("%\n");
   }
   else if(equal(line,"q") || equal(line,"quit")) { stop(); system.Exit(0); }
-  else if(equal(line,"info")) music_info();
+  else if(equal(line,"info")) {deck_info=1;music_info();}
   else if(equal(line,"status")) {
     put(preparing?"Preparing; ":playing?"Playing; ":"Stopped; ");
     if(loaded==SCORE_OPUS) { put("Opus\n");return; }
@@ -266,10 +424,15 @@ __attribute__((noinline)) static void execute(void) {
     else put("no score\n");
     put("Speed: "); system.io.PutInt((int)speed); put("%\n");
   } else if(equal(line,"help")) put("open PATH | play [PATH] | loop | stop | speed 25..200 | status | info | background | q\nDefault speed: 100%\n");
-  else put("Unknown command. Type help.\n");
+  else {deck_notice="Unknown command";put("Unknown command. Type help.\n");}
 }
 static void key(aurora_word_t event) {
   aurora_word_t c=aurora_event_character(event);
+  if(ui_active){
+    unsigned next=(wr+1)%128;
+    if(next!=rd){deck_keys[wr]=c;wr=next;}
+    return;
+  }
   if(system.EventDrops()) { stop(); put("Input overflow.\n"); system.Exit(1); }
   if(c=='\n' && skip_lf) { skip_lf=0u; return; } skip_lf=c=='\r';
   if(c=='\r' || c=='\n') {
@@ -277,48 +440,93 @@ static void key(aurora_word_t event) {
   }
   if(c==27u) { used=overflow=0u;put("\nmusic > ");return; }
   if(overflow) return;
-  if(c==8u || c==127u) { if(used) { --used; system.io.PutChar('\b'); } return; }
+  if(c==8u || c==127u) { if(used) { line[--used]=0; system.io.PutChar('\b'); } return; }
   if(c<32u || c>126u) return;
   if(used==159u) { overflow=1u; return; }
-  line[used++]=c; system.io.PutChar((char)c);
+  line[used++]=c;line[used]=0; system.io.PutChar((char)c);
+}
+static void deck_action(unsigned c){
+  if(modal){
+    int result=modal_key(c);if(!result)return;
+    deck_changed=1;if(result<0)return;
+    int id=system.fs.Open((const char*)modal_path);
+    if(id<0){error(id);return;}
+    int rc=system.fs.Info(id,&entry);
+    if(rc<0 || entry.type!=(folder_mode?3:4)){error(rc<0?rc:AURORA_EINVAL);return;}
+    if(playing)stop();
+    if(folder_mode){
+      for(unsigned i=0;i<128;i++)if(!(deck_dir[i]=modal_path[i]))break;
+      deck_step(0);
+    }else {load(modal_path);if(loaded)play(0);}
+    return;
+  }
+  /* Close the deck while keeping an active stream available on the taskbar. */
+  if(c==17 && playing){wm_switch(0,1);return;}
+  if(c=='q'||c==17){stop();system.Exit(0);}
+  deck_error=deck_info=deck_meta[0]=0;deck_notice=0;
+  if(c=='o'||c=='f'){
+    folder_mode=c=='f';modal_open(folder_mode?"Open music folder":"Open MIDI or Opus file");return;
+  }
+  deck_changed=1;
+  if(c==2 || c=='p')deck_step(-1);
+  else if(c==6 || c=='n')deck_step(1);
+  else if(c==' '){if(playing)stop();else if(loaded)play(0);else deck_step(1);}
+  else if(c=='l')play(1);
+  else if(c=='i'){deck_info=1;music_info();if(!deck_meta[0] && loaded)deck_notice=loaded==SCORE_OPUS?"Ogg Opus":"AM32 MIDI";}
+  else if(c=='b'){want_background=ready=1;system.DeferEvents();}
+  else if((c=='+'||c=='-') && loaded==SCORE_AM32){
+    if(playing){deck_notice="Stop to change tempo";return;}
+    speed=c=='+'?(speed>=200?25:speed+25):(speed<=25?200:speed-25);
+  }else deck_changed=0;
 }
 __attribute__((noreturn)) void _start(void) {
-  aurora.SetUpStackPointer(); system.DeferEvents();
+  aurora.SetUpStackPointer();
+  ui_begin("Aurora Music",1,0,0xfed1);
+  system.DeferEvents();
   int subscription=system.io.Subscribe(key);
   if(subscription==AURORA_EBUSY) detached=1u;
   else if(subscription!=AURORA_OK) system.Exit(1);
+  detached=aurora_syscall(AURORA_SYSCALL_IS_BACKGROUND,0u,0u,0u)>0;
   int launch=system.LaunchFile(launch_path,128u);
   if(!launch) launch=system.Arguments(launch_path,128u);
   if(launch>0) { load(launch_path);if(loaded) play(0u); }
   if(detached && !playing) system.Exit(1);
-  if(!preparing) put("music > ");
+  if(!preparing && !ui_active) put("music > ");
   system.ResumeEvents();
   for(;;) {
+    if(ui_active && !ready && !preparing) {
+      const unsigned *seq=ui_poll();
+      if(seq)deck_action(*seq);
+      while(rd!=wr && !ready && !preparing){unsigned c=deck_keys[rd];rd=(rd+1)%128;deck_action(c);}
+    }
     if(ready) {
+      detached=0u;
       if(overflow) put("Command too long.\n");else if(used) execute();
       used=overflow=ready=0u;
       system.ResumeEvents();
       if(want_background) {
         want_background=0u;
         int result=system.Background();
-        if(result<0) error(result);else detached=1u;
+        if(result<0) error(result);else {ui_active=0;detached=1u;}
       }
-      if(!detached && !preparing) put("music > ");
+      if(!detached && !preparing && !ui_active) put("music > ");
     }
     if(preparing) {
+      if(ui_active && !win_min && (deck_seen<16 || prepare_percent!=deck_last)) ui_custom();
       int result=prepare_batch();
       if(result<0) { stop();put("\n");error(result);put("music > "); }
       continue;
     }
     if(playing && loaded==SCORE_OPUS) {
-      if(!opus_service() && playing) system.Sleep(100u);
+      if(!opus_service() && playing) system.Sleep(ui_active?32u:100u);
     } else if(playing && loaded==SCORE_AM32) {
       int busy=system.midi.SequenceBusy();
       int fault=busy<0?busy:0;
       if(fault<0) { stop();if(detached) system.Exit(1);error(fault);put("music > "); }
       else if(!busy) playing=0u;
-      if(playing) system.Sleep(100u);
-    } else if(detached) system.Exit(0);
-    else system.WaitEvent();
+      if(playing) system.Sleep(ui_active?32u:100u);
+    } else if(win_min) system.Sleep(100u);
+    else if(aurora_syscall(AURORA_SYSCALL_IS_BACKGROUND,0u,0u,0u)>0) system.Exit(0);
+    else if(ui_active) system.Sleep(24);else system.WaitEvent();
   }
 }

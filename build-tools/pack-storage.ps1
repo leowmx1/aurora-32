@@ -33,7 +33,7 @@ $listing = @()
      if ($paths.ContainsKey($prefix)) {
        if ($p -eq $parts.Length-1 -or $entries[$paths[$prefix]-1].Kind -ne 'Directory') { throw "Duplicate/conflicting path: $prefix" }
      } else {
-       $kind = if ($p -lt $parts.Length-1) { 'Directory' } elseif ($file.Type -in @('Binary','Music','Source','Registry','Config','Text')) { [string]$file.Type } elseif ($file.Hex -and (!$file.Type -or $file.Type -eq 'Executable')) { 'Executable' } else { throw "Unknown type: $path" }
+       $kind = if ($p -lt $parts.Length-1) { 'Directory' } elseif ($file.Type -in @('Binary','Music','Source','Registry','Config','Text','Directory')) { [string]$file.Type } elseif ($file.Hex -and (!$file.Type -or $file.Type -eq 'Executable')) { 'Executable' } else { throw "Unknown type: $path" }
        $entries.Add([pscustomobject]@{Name=$part; Path=$prefix; Parent=$parent; Kind=$kind; Source=$file.Source; Hex=$file.Hex; ReserveWords=$file.ReserveWords; Capabilities=$file.Capabilities})
        $paths[$prefix] = $entries.Count
      }
@@ -88,7 +88,7 @@ foreach ($item in $entries) {
   $exe.AddRange($code)
   [uint32]$caps=0
   foreach($cap in $item.Capabilities) {
-    $caps=$caps -bor $(switch($cap) { 'info' {1} 'files' {2} 'registry' {4} 'process' {8} 'power' {16} default {throw "Unknown capability: $cap"} })
+    $caps=$caps -bor $(switch($cap) { 'info' {1} 'files' {2} 'registry' {4} 'process' {8} 'power' {16} 'create-text' {32} default {throw "Unknown capability: $cap"} })
   }
   $exe[12]=$caps
   $reserve = $exe.Count
@@ -126,17 +126,40 @@ foreach ($item in $entries) {
   $image.AddRange($exe)
   for ($i=$exe.Count; $i -lt $reserve; ++$i) { $image.Add(0) }
 }
+$slot=0
+foreach ($account in $config.Accounts) {
+  $dirId=$paths["home/$($account.Name)"]
+  if (!$dirId -or $entries[$dirId-1].Kind -ne 'Directory' -or $slot -ge 16 -or $dataOffset -lt 7440 -or
+      $account.Salt -cnotmatch '^[a-f0-9]{32}$' -or $account.Hash -cnotmatch '^[a-f0-9]{64}$') { throw 'Invalid ASFS account record' }
+  $at=5136+16*$slot
+  $image[$at]=0x55494431
+  $image[$at+1]=$dirId
+  $record=$account.Salt+$account.Hash
+  for($j=0;$j -lt 12;$j++) { $image[$at+2+$j]=[Convert]::ToUInt32($record.Substring(8*$j,8),16) }
+  $slot++
+}
 $header = @(0x41534653,2,16,$image.Count,$listing.Count,16,40,$dataOffset,3)
 for ($i=0; $i -lt $header.Count; ++$i) { $image[$i] = [uint32]$header[$i] }
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $output) | Out-Null
-$text = New-Object Text.StringBuilder
-[void]$text.Append("v2.0 raw`n")
-for ($i=0; $i -lt $image.Count; ++$i) {
-  [void]$text.Append($image[$i].ToString('X8'))
-  [void]$text.Append($(if (($i % 16) -eq 15 -or $i -eq $image.Count-1) { "`n" } else { ' ' }))
+# Format large audio images in one compiled loop instead of millions of
+# PowerShell method dispatches. The raw HEX layout stays 16 words per row.
+if (-not ('AuroraStorageHex' -as [type])) {
+  Add-Type -TypeDefinition @"
+public static class AuroraStorageHex {
+  public static void Write(string path, System.Collections.Generic.List<uint> words) {
+    using (var writer=new System.IO.StreamWriter(path,false,new System.Text.UTF8Encoding(false))) {
+      writer.Write("v2.0 raw\n");
+      for(int i=0;i<words.Count;i++) {
+        writer.Write(words[i].ToString("X8"));
+        writer.Write((i%16==15 || i==words.Count-1)?'\n':' ');
+      }
+    }
+  }
 }
+"@
+}
+[AuroraStorageHex]::Write($output,$image)
 $utf8 = New-Object Text.UTF8Encoding($false)
-[IO.File]::WriteAllText($output, $text.ToString(), $utf8)
 $report = [ordered]@{ Format='ASFS'; Version=2; BaseAddress='0x0B000000'; Words=$image.Count;
   SHA256=(Get-FileHash -LiteralPath $output -Algorithm SHA256).Hash; Files=$listing }
 [IO.File]::WriteAllText([IO.Path]::ChangeExtension($output, '.json'), ($report | ConvertTo-Json -Depth 5) + "`n", $utf8)

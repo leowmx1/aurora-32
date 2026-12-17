@@ -1,6 +1,6 @@
 #ifndef AURORA_KERNEL_CONSOLE_SCREEN_H
 #define AURORA_KERNEL_CONSOLE_SCREEN_H
-/* Kernel-owned 480x240 console wallpaper. 48x64 large master glyphs drawn at scale=2 (24x32).
+/* Kernel-owned 864x576 console wallpaper. 48x64 large master glyphs drawn at scale=2 (24x32).
  * No active user is runnable while this renderer owns the graphics device. */
 enum { LOGO_BACKGROUND = 0x98e8u, LOGO_TEXT = 0xf39au, LOGO_ACCENT = 0xb6d6u };
 static const aurora_word_t logo_glyphs[9][96] = {
@@ -33,13 +33,13 @@ static int console_screen_rect(aurora_word_t pos, aurora_word_t size, aurora_wor
   aurora.EnableInterrupt(); return result == AURORA_OK;
 }
 static void console_screen_draw_logo(void) {
-  if (!console_screen_rect(0u, 480u + 65536u * 240u, LOGO_BACKGROUND)) return;
+  if (!console_screen_rect(0u, 864u + 65536u * 576u, LOGO_BACKGROUND)) return;
   for (aurora_word_t i = 0; i < 9u; ++i) {
     if (!console_screen_wait()) return;
     aurora.DisableInterrupt();
     aurora.Write(AURORA_GRAPHICS_STATUS_DEVICE, 0u);
-    aurora.Write(AURORA_GRAPHICS_X_DEVICE, 108u + i * 30u);
-    aurora.Write(AURORA_GRAPHICS_Y_DEVICE, 96u);
+    aurora.Write(AURORA_GRAPHICS_X_DEVICE, 300u + i * 30u);
+    aurora.Write(AURORA_GRAPHICS_Y_DEVICE, 160u);
     aurora.Write(AURORA_GRAPHICS_W_DEVICE, 24u);
     aurora.Write(AURORA_GRAPHICS_H_DEVICE, 32u);
     aurora.Write(AURORA_GRAPHICS_COLOR_DEVICE, LOGO_TEXT);
@@ -51,7 +51,7 @@ static void console_screen_draw_logo(void) {
     aurora.Write(AURORA_GRAPHICS_STATUS_DEVICE, 1u);
     aurora.EnableInterrupt();
   }
-  if (!console_screen_rect(108u + 65536u * 143u, 264u + 65536u * 2u, LOGO_ACCENT)) return;
+  if (!console_screen_rect(300u + 65536u * 207u, 264u + 65536u * 2u, LOGO_ACCENT)) return;
   (void)console_screen_wait();
 }
 static void console_screen_logo(void) {

@@ -4,8 +4,32 @@
 #include "aurora_user.h"
 #include "aurora_fs.h"
 
+#ifdef AURORA_PANEL
+static volatile int ui_active;
+static void ui_emit(unsigned c);
+static void ui_int(int n);
+static int ui_write(const unsigned *text,unsigned n);
+#endif
+static inline const char *aurora_error_text(int status) {
+  if(status==AURORA_EINVAL) return "Invalid argument, path or file type";
+  if(status==AURORA_EAGAIN) return "Resource unavailable or in use. Try again";
+  if(status==AURORA_ENOSYS) return "Unsupported system call";
+  if(status==AURORA_EFAULT) return "Invalid user buffer or address range";
+  if(status==AURORA_EBUSY) return "Device or filesystem busy. Retry later";
+  if(status==AURORA_ENOENT) return "File or directory not found";
+  if(status==AURORA_EIO) return "I/O failed or data verification failed";
+  if(status==AURORA_ENOSPC) return "Insufficient storage or file capacity";
+  if(status==AURORA_EPERM) return "Permission denied or operation restricted";
+  if(status==AURORA_EEXIST) return "Destination already exists";
+  if(status==AURORA_ELOCKED) return "File locked. Close the editor or release the lock";
+  return "Unexpected system result";
+}
+
 static __inline__ __attribute__((always_inline)) aurora_status_t
 __aurora_system_put_char(char character) {
+#ifdef AURORA_PANEL
+  if(ui_active) {ui_emit(character);return 0;}
+#endif
   return aurora_syscall(AURORA_SYSCALL_CONSOLE_PUTCHAR,
                         (aurora_word_t)(unsigned int)character, 0, 0);
 }
@@ -18,12 +42,18 @@ __aurora_system_get_char(void) {
 
 static __inline__ __attribute__((always_inline)) aurora_status_t
 __aurora_system_put_int(int value) {
+#ifdef AURORA_PANEL
+  if(ui_active) {ui_int(value);return 0;}
+#endif
   return aurora_syscall(AURORA_SYSCALL_CONSOLE_PUTINT,
                         (aurora_word_t)value, 0, 0);
 }
 
 static __inline__ __attribute__((always_inline)) aurora_status_t
 __aurora_system_put_string(const char *text) {
+#ifdef AURORA_PANEL
+  if(ui_active) {ui_write((const unsigned*)text,0xffffffffu);return 0;}
+#endif
   return aurora_syscall(AURORA_SYSCALL_CONSOLE_PUTSTRING,
                         (aurora_word_t)(unsigned long)text, 0, 0);
 }
@@ -38,6 +68,9 @@ __aurora_system_exit(int exit_code) {
  * Splitting a frame into chunks allows interrupts between system calls. */
 static __inline__ __attribute__((always_inline)) aurora_status_t
 __aurora_system_write(const aurora_word_t *text, aurora_word_t count) {
+#ifdef AURORA_PANEL
+  if(ui_active) return ui_write(text,count);
+#endif
   return aurora_syscall(AURORA_SYSCALL_CONSOLE_WRITE,
                         (aurora_word_t)(unsigned long)text, count, 0);
 }
@@ -256,7 +289,12 @@ typedef struct aurora_system_io_api {
   aurora_status_t (*Write)(const aurora_word_t *text, aurora_word_t count);
   aurora_system_buffer_api buffer;
   aurora_status_t (*Subscribe)(aurora_keyboard_callback_t callback);
+  /* Foreground text stream. 0=EOF, negative status if not redirected. */
+  aurora_status_t (*ReadInput)(aurora_word_t *,aurora_word_t);
 } aurora_system_io_api;
+static inline aurora_status_t __aurora_read_input(aurora_word_t *dst,aurora_word_t n) {
+  return aurora_syscall(AURORA_SYSCALL_STDIN,(aurora_word_t)(unsigned long)dst,n,0u);
+}
 
 /* Reserved legacy ABI: the remote system console owns this device. All four
  * raw operations return EBUSY. Remote applications use system.io instead. */
@@ -267,6 +305,25 @@ typedef struct aurora_system_telnet_api {
   aurora_status_t (*Subscribe)(aurora_telnet_callback_t callback);
 } aurora_system_telnet_api;
 
+/* One poll returns a coherent sample; never decode a negative status. */
+enum { AURORA_MOUSE_LEFT=1u, AURORA_MOUSE_RIGHT=2u, AURORA_MOUSE_MIDDLE=4u };
+typedef struct { aurora_word_t x,y,buttons,valid; } aurora_mouse_state;
+static inline aurora_status_t __aurora_mouse_read(aurora_mouse_state *p) {
+  if(!p) return AURORA_EINVAL;
+  int status=aurora_syscall(AURORA_SYSCALL_MOUSE,0,0,0);
+  unsigned v=status<0?0u:(unsigned)status;
+  p->x=v&1023u;p->y=(v>>10)&1023u;p->buttons=(v>>20)&7u;p->valid=(v>>23)&1u;
+  return status<0?status:AURORA_OK;
+}
+static inline aurora_status_t __aurora_open_on_exit(const char *path,unsigned id) {
+  return __aurora_fs_call(AURORA_SYSCALL_OPEN_ON_EXIT,(unsigned)(unsigned long)path,id,0);
+}
+static int __aurora_begin_gui(unsigned panel) {
+  int rc;
+  while((rc=aurora_syscall(AURORA_SYSCALL_GUI,panel,0,0))==AURORA_EBUSY)
+    aurora_syscall(AURORA_SYSCALL_YIELD,0,0,0);
+  return rc==1;
+}
 typedef struct aurora_system_api {
   aurora_system_io_api io;
   void (*Exit)(int exit_code);
@@ -287,6 +344,9 @@ typedef struct aurora_system_api {
   aurora_status_t (*Admin)(aurora_word_t,aurora_word_t,aurora_word_t);
   aurora_status_t (*Performance)(aurora_word_t hint);
   aurora_word_t (*TickCycles)(void);
+  struct { aurora_status_t (*Read)(aurora_mouse_state *); } mouse;
+  aurora_status_t (*OpenOnExit)(const char *,aurora_word_t);
+  int (*BeginGui)(unsigned panel);
 } aurora_system_api;
 static __inline__ __attribute__((always_inline)) aurora_status_t
 __aurora_performance(aurora_word_t hint) {
@@ -316,7 +376,7 @@ static const aurora_system_api system = {{
     __aurora_system_write,
     {__aurora_buffer_begin, __aurora_buffer_char, __aurora_buffer_string,
      __aurora_buffer_unsigned, __aurora_buffer_flush, __aurora_buffer_report_error},
-    aurora_keyboard_subscribe,
+    aurora_keyboard_subscribe, __aurora_read_input,
 }, __aurora_system_exit, __aurora_system_time_ms,
 {__aurora_telnet_putchar, __aurora_telnet_getchar, __aurora_telnet_write, aurora_telnet_subscribe},
 __aurora_wait_event, __aurora_yield, __aurora_event_drops,
@@ -328,8 +388,11 @@ __aurora_defer_events, __aurora_resume_events,
 {__aurora_midi_note_on, __aurora_midi_note_off,
  __aurora_midi_program, __aurora_midi_all_notes_off,
  __aurora_midi_sequence, __aurora_midi_sequence_busy, __aurora_midi_batch, __aurora_midi_play, __aurora_midi_play_progress, __aurora_midi_note_on_channel, __aurora_midi_note_off_channel, __aurora_midi_program_channel, __aurora_midi_batch_channel, __aurora_midi_stream, __aurora_midi_stream_status}, __aurora_sleep,
- {__aurora_fs_open,__aurora_fs_list,__aurora_fs_info,__aurora_fs_read,__aurora_fs_save,__aurora_fs_install,__aurora_fs_chdir,__aurora_fs_getcwd,__aurora_fs_format},
+ {__aurora_fs_open,__aurora_fs_list,__aurora_fs_info,__aurora_fs_read,__aurora_fs_save,__aurora_fs_install,__aurora_fs_chdir,__aurora_fs_getcwd,__aurora_fs_format,__aurora_fs_lock,__aurora_fs_shared,__aurora_fs_unlock},
  __aurora_background,__aurora_launch_file,__aurora_arguments,__aurora_admin,
- __aurora_performance,__aurora_tick_cycles};
+ __aurora_performance,__aurora_tick_cycles,{__aurora_mouse_read},__aurora_open_on_exit,__aurora_begin_gui};
+#ifdef AURORA_PANEL
+#include "aurora_panel.h"
+#endif
 
 #endif

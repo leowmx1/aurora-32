@@ -1,12 +1,32 @@
 # 用户程序总览
 
 这里的示例运行于用户态，依赖同一版本的 `kernel/kernel.c` 和用户 ABI。
-当前有十个应用程序，另有 `system-commands` 目标生成 32 个用户态系统命令：
+## 显示模式
+
+本地前台应用优先使用图形界面。Telnet、屏幕被其他用户进程占用、管道和后台任务走终端路径。需要键盘的程序仍要求前台。使用 `calculator -c`、`run -c editor notes.txt` 或 `maze -c` 可直接选择终端。普通系统命令不变。
+
+文件浏览器、计算器、文本编辑器、音乐播放器、猜数字、图形终端和进程演示共用窗口控件。点击标题栏右上角的下划线、方框和叉号可最小化、最大化或还原、关闭。拖动标题栏移动，拖动右下角调整尺寸，松开后生效。窗口允许部分移出屏幕，点击任务栏中的当前应用可找回移出的窗口。游戏和图片查看器使用相同的窗口控件，随客户区大小调整画面。Tiny C 编译器在终端中运行。
+
+本地有七个窗口槽位。桌面 Explorer 占一个，剩余六个可供应用使用。点击任务栏图标切换实例，文件夹和终端快捷图标分别开启新实例。失焦时保留画面，重新激活后恢复，只有前台窗口可绘图。普通交互应用失焦后休眠，播放器和进程演示可继续执行。默认不在显存上绘制软件指针。
+
+窗口按钮和键盘共用应用逻辑。编辑器用 Prev / Next 阅读文档，点 Set line 后输入行号和新内容，点 Enter 提交，再点 Save 保存。播放器可从 [Explorer](explorer/README.md) 打开曲目或通过 Open 输入路径。
+
+## 内核和硬件
+
+系统调用 59 在应用读取参数前协商显示模式。系统调用 60 保留 16×16 指针区域。系统调用 61 管理窗口登记、截图、恢复和焦点。GrOffset 位于 0x09B00000，以像素字为单位。窗口快照偏移为槽号乘以 524288，槽 8 保存壁纸，显存页 0 留给登录画面。
+
+共享文本框按 8×12 像素显示字符。滚动时，mode 3 截取保留行，mode 4 向上复制，再清空底部并补画变化的字符。连续多行输出可在一次刷新中搬移。当前窗口滚动临时复用自己的截图槽，失焦时重新保存完整可见区域。文本框超出屏幕、没有可复用的行或搬移失败时，回退到字符差异刷新。
+
+## 应用列表
 
 | 构建名称 | 源文件（相对根目录） | 交互与结束方式 |
 |---|---|---|
 | `system-commands` | `user-programs/programs/system-command/system_command.c` | 文件、设置、进程和系统命令；[说明](system-command/README.md) |
-| `calculator` | `user-programs/programs/calculator/calculator.c` | 表达式、回车求值，大写 Q 立即退出 |
+| terminal | user-programs/programs/terminal/terminal.c | [图形终端](terminal/README.md) |
+| `explorer` | `user-programs/programs/explorer/explorer.c` | 鼠标与键盘操作的图形文件浏览器。[说明](explorer/README.md) |
+| `life` | `user-programs/programs/life/life.c` | 康威生命游戏，支持单步和手动布置细胞。[说明](life/README.md) |
+| `viewer` | `user-programs/programs/viewer/viewer.c` | AIMG 图片查看器。[说明](viewer/README.md) |
+| `calculator` | `user-programs/programs/calculator/calculator.c` | 表达式、回车求值，输入 q 并回车退出 |
 | `gomoku-screen` | `user-programs/programs/gomoku-screen/gomoku_screen.c` | 屏幕 5×5 五子棋，A3/3A 坐标输入；[说明](gomoku-screen/README.md) |
 | `guess-number` | `user-programs/programs/guess-number/guess_number.c` | 自定义含负数范围，回车提交，猜中或 Q 退出 |
 | `snake-screen` | `user-programs/programs/snake-screen/snake_screen.c` | 同规则显存版，差量矩形绘图；[说明](snake-screen/README.md) |

@@ -47,10 +47,17 @@ def remote_command(text):
             print(reply.decode('ascii','replace'),flush=True);return bytes(reply)
     raise TimeoutError(bytes(reply))
 try:
-    wait_local(0,'BIOS startup:')
-    local_command('music-player /home/root/music/night-crusing.opus','Playing Opus.')
+    wait_local(0,'Login:',False);local_command('root','root@aurora:')
+    local_command('music-player -c /home/leowmx/music/night-crusing.opus','Playing Opus.')
+    remote_socket=socket.create_connection(('127.0.0.1',8084));remote_socket.settimeout(.2);remote_command('root')
+    # Editing a different inode or remounting an unchanged image must
+    # not invalidate the stream. Give the FIFO time to request more data.
+    for cmd in ('ls','touch audio-check.txt','rm audio-check.txt','mount'):
+        remote_command(cmd)
+        time.sleep(.7)
+        status=local_command('status','music >')
+        assert b'Playing; Opus' in status, (cmd,status)
     local_command('background','root@aurora:')
-    remote_socket=socket.create_connection(('127.0.0.1',8084));remote_socket.settimeout(.2)
     result=remote_command('ps');assert re.search(rb'1\s+.*bg.*music-player',result)
     # A graphically active foreground user while audio remains in slot 1.
     at=len(local);send('maze\n');time.sleep(3)
@@ -69,17 +76,17 @@ try:
     result=remote_command('ps');assert re.search(rb'1\s+.*bg.*(?:running|waiting|sleeping).*music-player',result)
     remote_command('kill 1')
     # MIDI uses the same real Java MIDI device as the original Digital plugin.
-    local_command('music-player /home/root/music/x-cool.mid','music >')
+    local_command('music-player -c /home/leowmx/music/x-cool.mid','music >')
     time.sleep(5)
     result=local_command('status','music >');assert b'Playing;' in result
     local_command('q','root@aurora:')
-    local_command('calculator 8*(3+2)','Result: 40')
-    local_command('setting set /console/local/color f39a','Saved.')
+    local_command('calculator -c 8*(3+2)','Result: 40')
+    local_command('setting set /tests/storage/marker f39a','Saved.')
     # Enter graphics console, then restore device using the local keyboard.
-    send('console screen\n');time.sleep(2)
+    send('terminal\n');time.sleep(2)
     result=remote_command('echo REMOTE_WHILE_SCREEN');assert result.count(b'REMOTE_WHILE_SCREEN')>=2
     send('echo SCREEN_OK\n');time.sleep(1)
-    at=len(local);send('console device\n');wait_local(at,'root@aurora:')
+    at=len(local);send('q\n');wait_local(at,'root@aurora:')
     remote_socket.sendall(b'halt\r\n');p.wait(timeout=30)
     assert p.returncode==0
     text=clean(local)

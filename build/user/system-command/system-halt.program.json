@@ -5,9 +5,9 @@
   "SyscallGateway": 2,
   "Startup": "compiler-init",
   "MemoryLayout": 2,
-  "UserDataWords": 237,
+  "UserDataWords": 816,
   "UserStackWords": 65536,
   "UserMemoryWords": 65536,
-  "Words": 1205,
-  "HexSHA256": "19B6C64E864E5F0105576CB33FF1649F66C797AE6A31F070D37FAB36EBD7475A"
+  "Words": 3634,
+  "HexSHA256": "1CF501CA6946C50E154AEC3C7A2D48A6C7A90625DC35C40664EA43320B63AACA"
 }

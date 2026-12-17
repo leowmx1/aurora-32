@@ -66,11 +66,10 @@ static void registry_defaults(registry_state *r) {
   r->count=0u;
   #define REG_DEFAULT(k,v) (void)registry_put(r,(const aurora_word_t*)k,(const aurora_word_t*)v)
   REG_DEFAULT("account/name","root");
-  REG_DEFAULT("security/login/local","off");REG_DEFAULT("security/login/remote","off");
+  REG_DEFAULT("security/login/local","on");REG_DEFAULT("security/login/remote","on");
   REG_DEFAULT("security/password/salt","00000000000000000000000000000000");
   REG_DEFAULT("security/password/sha256","0000000000000000000000000000000000000000000000000000000000000000");
-  REG_DEFAULT("console/local/output","device");REG_DEFAULT("console/local/font","medium");
-  REG_DEFAULT("console/local/color","f39a");REG_DEFAULT("console/local/bgcolor","8864");
+  REG_DEFAULT("filetypes/image/handler","/usr/viewer");REG_DEFAULT("filetypes/extensions/aimg","image");
   REG_DEFAULT("filetypes/text/handler","/usr/editor");REG_DEFAULT("filetypes/source/handler","/usr/editor");
   REG_DEFAULT("filetypes/music/handler","/usr/music-player");REG_DEFAULT("filetypes/config/handler","/usr/editor");
   REG_DEFAULT("filetypes/registry/handler","/sys/bin/setting");

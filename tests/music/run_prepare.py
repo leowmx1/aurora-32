@@ -35,7 +35,7 @@ print('PASS prepare: invalid pointers/span/count/header/program/speed/checksum/t
 c=PrepareCPU();c.until(lambda:c.prompt_count==1);c.run_program('music-player','music > ')
 baseline={'dongnan-kuxingshan':456891,'never-gonna-give-you-up':550970}
 for name,old in baseline.items():
-    command(c,'open /home/root/music/'+name+'.mid','music > ')
+    command(c,'open /home/leowmx/music/'+name+'.mid','music > ')
     for speed in (100,80):
         command(c,'speed '+str(speed));command(c,'play','music > ')
         elapsed,result=c.prepares[-1]
