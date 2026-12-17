@@ -98,7 +98,9 @@ static int setting_key(const aurora_word_t *input,aurora_word_t *key) {
   aurora_word_t i=0u;while(absolute[i+1u] && i<63u) { key[i]=absolute[i+1u];++i; }
   key[i]=0u;return !absolute[i+1u];
 }
-static int registry_under(const aurora_word_t *key,const aurora_word_t *dir) {
+/* Each character occupies a whole Aurora word. Avoid folding a literal
+ * prefix into a host-packed 32-bit load (e.g. four characters in one). */
+__attribute__((noinline)) static int registry_under(const aurora_word_t *key,const volatile aurora_word_t *dir) {
   aurora_word_t i=0u;while(dir[i] && dir[i]==key[i]) ++i;
   if(dir[i] || (i && key[i]!='/')) return -1;
   return (int)(i?i+1u:0u);
@@ -135,6 +137,56 @@ static int settings_change(const aurora_word_t *input,const aurora_word_t *value
   if(!registry_flush()) { settings_last_status=AURORA_EIO;kernel_boot_put_string("Settings save failed; active values unchanged.\n");return 1; }
   settings_copy(&settings,&settings_next);settings_invalid=0u;
   kernel_boot_put_string("Saved.\n");return 1;
+}
+
+/* Expose a logical settings view. The storage namespace is never accepted
+ * from a caller, even if it supplies an absolute path. */
+static int preference_path(unsigned *out,const unsigned *key) {
+  unsigned uid=active_uid(),n=9;
+  reg_copy_text(out,(const unsigned*)"users/00/");
+  out[6]+=uid/10;out[7]+=uid%10;
+  while(*key && n<63)out[n++]=*key++;
+  out[n]=0;return !*key;
+}
+static int preferred_type(const unsigned *key){
+  unsigned path[64];
+  if(preference_path(path,key)){
+    int idx=registry_find(&registry,path);
+    if(idx>=0)return idx;
+  }
+  return registry_find(&registry,key);
+}
+static const unsigned *setting_value(const unsigned *key) {
+  unsigned uid=active_uid(),path[64];
+  if(shell_equal(key,"account/name"))return uid?user_home[uid]+6:settings.account;
+  if(shell_equal(key,"account/password"))return (const unsigned*)"[hidden]";
+  if(registry_under(key,(const unsigned*)"users")>=0 ||
+     registry_under(key,(const unsigned*)"security/password")>=0)return 0;
+  int idx;
+  if(registry_under(key,(const unsigned*)"apps")>=0){
+    if(!preference_path(path,key))return 0;
+    idx=registry_find(&registry,path);
+  }else if(registry_under(key,(const unsigned*)"filetypes")>=0)idx=preferred_type(key);
+  else idx=registry_find(&registry,key);
+  return idx<0?0:registry.values[idx];
+}
+static int preference_write(const unsigned *input,const unsigned *value){
+  const unsigned *key=*input=='/'?input+1:input;
+  unsigned path[64];
+  if(!registry_key_valid(key))return AURORA_EINVAL;
+  if(registry_under(key,(const unsigned*)"filetypes")>=0 ||
+     registry_under(key,(const unsigned*)"apps")>=0){
+    if(settings_invalid || !preference_path(path,key) || !*value)return AURORA_EINVAL;
+    int index=registry_find(&registry,path);
+    if(index<0 && registry_find(&registry,key)<0)return AURORA_ENOENT;
+    if(index>=0 && reg_equal(registry.values[index],value))return AURORA_OK;
+    registry_copy(&registry_next,&registry);
+    if(!registry_put(&registry_next,path,value))return AURORA_ENOSPC;
+    return registry_flush()?AURORA_OK:AURORA_EIO;
+  }
+  if(active_uid() || registry_under(key,(const unsigned*)"users")>=0 ||
+     shell_equal(key,"account/password"))return AURORA_EPERM;
+  return settings_change(input,value)?settings_last_status:AURORA_EINVAL;
 }
 /* Shared schema/persistence operation; interaction lives in user space. */
 static aurora_status_t settings_reset_defaults(void) {

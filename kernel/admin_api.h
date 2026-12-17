@@ -62,7 +62,7 @@ static aurora_status_t kernel_admin_inner(aurora_word_t op,aurora_word_t a,auror
   aurora_word_t need=op<=5u || op==18u?2u:(op>=9u && op<=12u) || op==19u || op==20u?4u:op==8u?8u:op==14u?16u:1u;
   if(op==23u || op==24u || op==26u || op==27u) need=2u;
   if(op==25u) need=4u;
-  if(active_uid() && (op==10u || op==12u || op==14u || op==18u || op==25u)) return AURORA_EPERM;
+  if(active_uid() && (op==12u || op==14u || op==18u || op==25u)) return AURORA_EPERM;
   /* Explorer supplies the enumerated ID and name. Resolve both under
    * the same filesystem lock as the mutation. Never follow a replaced name. */
   unsigned expected=0u;
@@ -192,11 +192,17 @@ static aurora_status_t kernel_admin_inner(aurora_word_t op,aurora_word_t a,auror
   if(op==9u) {
     if(a>=registry.count) return 0;
     if(!fs_user_span(b,192u,1)) return AURORA_EFAULT;
-    b=user_physical(b);aurora_word_t i=0u;
-    do { aurora.Write(b+i,registry.keys[a][i]); }while(registry.keys[a][i++]);
-    const aurora_word_t *v=registry_under(registry.keys[a],(const aurora_word_t*)"security/password")>=0?
-      (const aurora_word_t*)"[hidden]":registry.values[a];i=0u;
-    do { aurora.Write(b+64u+i,v[i]); }while(v[i++]);
+    const unsigned *key=registry.keys[a];
+    if(shell_equal(key,"security/password/salt"))key=(const unsigned*)"account/password";
+    else if(registry_under(key,(const unsigned*)"users")>=0){
+      unsigned prefix[64];preference_path(prefix,(const unsigned*)"apps");
+      if(registry_under(key,prefix)<0)return 2;
+      key+=9;
+    }
+    const unsigned *v=setting_value(key);if(!v)return 2;
+    b=user_physical(b);unsigned i=0;
+    do {aurora.Write(b+i,key[i]);}while(key[i++]);
+    i=0;do {aurora.Write(b+64+i,v[i]);}while(v[i++]);
     return 1;
   }
   if(op==10u) {
@@ -204,14 +210,12 @@ static aurora_status_t kernel_admin_inner(aurora_word_t op,aurora_word_t a,auror
     s=admin_string(b,value,128u);if(s<0) return s;
     /* Schema, login/password policy and read-back checked persistence stay
      * in the kernel; command parsing and interactive UI live in user space. */
-    return settings_change(key,value)?settings_last_status:AURORA_EINVAL;
+    return preference_write(key,value);
   }
   if(op==11u) {
     aurora_word_t key[64],value[128];aurora_status_t s=admin_string(a,key,64u);if(s<0) return s;
     if(key[0]=='/') { for(aurora_word_t i=0u;i<63u;++i) { key[i]=key[i+1u];if(!key[i]) break; } }
-    int n=registry_find(&registry,key);if(n<0) return AURORA_ENOENT;
-    const aurora_word_t *v=registry_under(key,(const aurora_word_t*)"security/password")>=0?
-      (const aurora_word_t*)"[hidden]":registry.values[n];
+    const unsigned *v=setting_value(key);if(!v)return AURORA_ENOENT;
     aurora_word_t i=0u;for(;v[i];++i) value[i]=v[i];value[i++]=0u;
     return admin_words(b,value,i);
   }

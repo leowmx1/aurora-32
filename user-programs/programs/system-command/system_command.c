@@ -219,8 +219,8 @@ static volatile aurora_word_t ready,skip_lf,input_overflow;
 static aurora_word_t input_hidden,previous_password[64],new_password[64];
 static int reg_snapshot(void) {
   reg_count=0u;
-  while(reg_count<48u) {
-    int s=admin(9u,reg_count,address(packet));if(s<0) return s;if(!s) return 0;
+  for(unsigned i=0;i<48u;i++) {
+    int s=admin(9u,i,address(packet));if(s<0) return s;if(!s) return 0;if(s==2)continue;
     for(aurora_word_t j=0u;;++j) { reg_rows[reg_count][j]=packet[j];if(!packet[j]) break; }
     for(aurora_word_t j=64u;;++j) { reg_rows[reg_count][j]=packet[j];if(!packet[j]) break; }
     ++reg_count;

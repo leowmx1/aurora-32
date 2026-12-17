@@ -2,8 +2,8 @@
   "Format": "ASFS",
   "Version": 2,
   "BaseAddress": "0x0B000000",
-  "Words": 2280932,
-  "SHA256": "4A937DC1EE75A7FA9E0DD1B4DDF2C3257C73C33368268BB54D793DABFA8A1A80",
+  "Words": 2283026,
+  "SHA256": "CEAA83C0010DC8A9CEEB8FC69561B4D78287E96569C94F8160A13D7849581C58",
   "Files": [
     {
       "Name": "usr",
@@ -711,16 +711,16 @@
       "ID": 71,
       "Parent": 44,
       "OffsetWords": 2097167,
-      "Words": 23619,
-      "CapacityWords": 23619,
-      "Checksum": "D9F64837"
+      "Words": 25713,
+      "CapacityWords": 25713,
+      "Checksum": "D67FC711"
     },
     {
       "Name": "sys/bin/help",
       "Type": "Executable",
       "ID": 72,
       "Parent": 44,
-      "OffsetWords": 2120786,
+      "OffsetWords": 2122880,
       "Words": 5515,
       "CapacityWords": 5515,
       "Checksum": "F698BE15"
@@ -730,7 +730,7 @@
       "Type": "Executable",
       "ID": 73,
       "Parent": 44,
-      "OffsetWords": 2126301,
+      "OffsetWords": 2128395,
       "Words": 5544,
       "CapacityWords": 5544,
       "Checksum": "4DF0112E"
@@ -740,7 +740,7 @@
       "Type": "Executable",
       "ID": 74,
       "Parent": 44,
-      "OffsetWords": 2131845,
+      "OffsetWords": 2133939,
       "Words": 8675,
       "CapacityWords": 8675,
       "Checksum": "E8AF13C2"
@@ -750,7 +750,7 @@
       "Type": "Executable",
       "ID": 75,
       "Parent": 1,
-      "OffsetWords": 2140520,
+      "OffsetWords": 2142614,
       "Words": 21112,
       "CapacityWords": 21112,
       "Checksum": "C58DE457"
@@ -760,7 +760,7 @@
       "Type": "Executable",
       "ID": 76,
       "Parent": 44,
-      "OffsetWords": 2161632,
+      "OffsetWords": 2163726,
       "Words": 3876,
       "CapacityWords": 3876,
       "Checksum": "18A68267"
@@ -770,7 +770,7 @@
       "Type": "Executable",
       "ID": 77,
       "Parent": 44,
-      "OffsetWords": 2165508,
+      "OffsetWords": 2167602,
       "Words": 5529,
       "CapacityWords": 5529,
       "Checksum": "98C435AD"
@@ -780,7 +780,7 @@
       "Type": "Executable",
       "ID": 78,
       "Parent": 44,
-      "OffsetWords": 2171037,
+      "OffsetWords": 2173131,
       "Words": 4540,
       "CapacityWords": 4540,
       "Checksum": "016F402F"
@@ -790,7 +790,7 @@
       "Type": "Executable",
       "ID": 79,
       "Parent": 44,
-      "OffsetWords": 2175577,
+      "OffsetWords": 2177671,
       "Words": 5064,
       "CapacityWords": 5064,
       "Checksum": "27B45702"
@@ -800,7 +800,7 @@
       "Type": "Executable",
       "ID": 80,
       "Parent": 44,
-      "OffsetWords": 2180641,
+      "OffsetWords": 2182735,
       "Words": 4486,
       "CapacityWords": 4486,
       "Checksum": "E8C26449"
@@ -810,7 +810,7 @@
       "Type": "Executable",
       "ID": 81,
       "Parent": 44,
-      "OffsetWords": 2185127,
+      "OffsetWords": 2187221,
       "Words": 6186,
       "CapacityWords": 6186,
       "Checksum": "5013A4E3"
@@ -820,7 +820,7 @@
       "Type": "Executable",
       "ID": 82,
       "Parent": 1,
-      "OffsetWords": 2191313,
+      "OffsetWords": 2193407,
       "Words": 18353,
       "CapacityWords": 18353,
       "Checksum": "ECDB387A"
@@ -830,7 +830,7 @@
       "Type": "Executable",
       "ID": 83,
       "Parent": 1,
-      "OffsetWords": 2209666,
+      "OffsetWords": 2211760,
       "Words": 17499,
       "CapacityWords": 17499,
       "Checksum": "0F8E56C5"
@@ -850,7 +850,7 @@
       "Type": "Binary",
       "ID": 85,
       "Parent": 84,
-      "OffsetWords": 2227165,
+      "OffsetWords": 2229259,
       "Words": 1543,
       "CapacityWords": 1543,
       "Checksum": "19E78E1C"
@@ -860,7 +860,7 @@
       "Type": "Binary",
       "ID": 86,
       "Parent": 84,
-      "OffsetWords": 2228708,
+      "OffsetWords": 2230802,
       "Words": 1900,
       "CapacityWords": 1900,
       "Checksum": "F119E2A7"
@@ -870,7 +870,7 @@
       "Type": "Executable",
       "ID": 87,
       "Parent": 1,
-      "OffsetWords": 2230608,
+      "OffsetWords": 2232702,
       "Words": 17518,
       "CapacityWords": 17518,
       "Checksum": "C4117B12"
@@ -880,7 +880,7 @@
       "Type": "Executable",
       "ID": 88,
       "Parent": 1,
-      "OffsetWords": 2248126,
+      "OffsetWords": 2250220,
       "Words": 32806,
       "CapacityWords": 32806,
       "Checksum": "5269FBF0"

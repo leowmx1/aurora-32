@@ -26,6 +26,61 @@ static void snapshot(void){
   }
   if(cat>=cats)cat=0;
 }
+
+/* Keep only stars in the shared field, including on mouse reposition. */
+static unsigned password_stage,changed_password;
+static unsigned secret[3][64];
+static void clear_passwords(void){
+  volatile unsigned *wipe;
+  for(unsigned i=0;i<3;i++){
+    wipe=secret[i];for(unsigned k=0;k<64;k++)wipe[k]=0;
+  }
+  password_stage=0;
+}
+static void password_page(unsigned step){
+  password_stage=step;
+  if(!modal_open(step==1?"Current password":step==2?"New password (8-63 characters)":"Confirm new password")){
+    clear_passwords();return;
+  }
+  field_max=63;
+  if(step<3){
+    absolute_draw=1;
+    ui_label(UI_XY(modal_x+256,modal_y+78),"Next",UI_WHITE,UI_TEAL);
+    absolute_draw=0;
+  }
+}
+static void password_input(unsigned c){
+  if(c==27 || c==17){modal_key(c);clear_passwords();return;}
+  unsigned *entry=secret[password_stage-1];
+  if(c!=10 && c!=13){
+    field_buf=entry;field_edit(c);field_buf=modal_path;
+    for(unsigned j=0;j<field_len;j++)modal_path[j]='*';
+    modal_path[field_len]=0;absolute_draw=1;field_draw();absolute_draw=0;return;
+  }
+  if(!field_len)return;
+  modal_key(c);
+  int status=0;
+  const char *problem=0;
+  if(password_stage==1){
+    status=admin(19,address(secret[0]),0);
+    if(status==AURORA_EPERM)problem="Incorrect current password.";
+  }else if(password_stage==2 && field_len<8)problem="Use at least 8 characters.";
+  else if(password_stage==3){
+    unsigned diff=0;
+    for(unsigned j=0;j<64;j++){
+      diff|=secret[1][j]^secret[2][j];
+      if(!secret[1][j] || !secret[2][j])break;
+    }
+    if(diff)problem="The new passwords do not match.";
+    else status=admin(20,address(secret[1]),address(secret[0]));
+  }
+  if(problem || status<0){
+    clear_passwords();wm_alert(problem?problem:aurora_error_text(status));return;
+  }
+  if(password_stage<3){password_page(password_stage+1);return;}
+  clear_passwords();changed_password=1;
+}
+
 static unsigned page_size,count;
 static void settings_page(void){
   UI_BOX(0,24,win_w,win_h-24,0xf7bd);
@@ -50,8 +105,10 @@ static void settings_page(void){
     int skip=reg_prefix(key,category[cat]);
     UI_BOX(130,y,win_w-138,32,UI_WHITE);
     clipped(UI_XY(138,y+10),key+(skip<0?0:skip),(win_w-296)/8,UI_INK,UI_WHITE);
-    clipped(UI_XY(win_w-150,y+10),key+64,14,UI_TEAL,UI_WHITE);
-    ui_label(UI_XY(win_w-26,y+10),">",UI_DIM,UI_WHITE);
+    if(equal(key,"account/password"))
+      ui_label(UI_XY(win_w-150,y+10),changed_password?"Changed":"Change...",UI_TEAL,UI_WHITE);
+    else clipped(UI_XY(win_w-150,y+10),key+64,14,UI_TEAL,UI_WHITE);
+    if(!equal(key,"account/name"))ui_label(UI_XY(win_w-26,y+10),">",UI_DIM,UI_WHITE);
   }
   if(offset)ui_label(UI_XY(140,win_h-25),"< Prev",UI_TEAL,0xf7bd);
   if(offset+page_size<count)ui_label(UI_XY(win_w-76,win_h-25),"Next >",UI_TEAL,0xf7bd);
@@ -66,7 +123,13 @@ static void settings_gui(void){
     if(win_min || win_drag){system.Sleep(32);continue;}
     if(serial!=ui_serial){settings_page();serial=ui_serial;}
     unsigned c=action?*action:0;
-    if(!c && qout!=qin){c=keyq[qout];qout=(qout+1)%64;}
+    if(!c && qout!=qin){c=keyq[qout];keyq[qout]=0;qout=(qout+1)%64;}
+    if(password_stage){
+      if(c)password_input(c);
+      if(!password_stage)serial=0;
+      if(qin==qout)system.Sleep(26);
+      continue;
+    }
     if(modal){
       if(c && modal_key(c)==1){
         int rc=admin(10,address(reg_rows[selection]),address(modal_path));
@@ -91,7 +154,12 @@ static void settings_gui(void){
       }else if(y>=60 && (y-60)/36<page_size && offset+(y-60)/36<count){
         selection=members[offset+(y-60)/36];
         unsigned *v=reg_rows[selection]+64;
-        if(equal(v,"[hidden]"))wm_alert("Use passwd to change the password.");
+        if(equal(reg_rows[selection],"account/name"))continue;
+        if(equal(reg_rows[selection],"account/password")){
+          int current=admin(19,0,0);
+          if(current<0)wm_alert(aurora_error_text(current));
+          else{clear_passwords();changed_password=0;password_page(current?1:2);}
+        }
         else if(modal_open("Edit setting")){
           while(field_len<127 && v[field_len]){modal_path[field_len]=v[field_len];field_len++;}
           modal_path[field_len]=0;field_pos=field_len;

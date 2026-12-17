@@ -214,13 +214,13 @@ static void shell_open_file(const aurora_word_t *name,const kernel_file *file,au
   const aurora_word_t *kind=(const aurora_word_t*)shell_format_class(fs_format(file));
   if(dot<128u) {
     aurora_word_t j=dot;while(name[j] && n<63u) key[n++]=name[j++];key[n]=0u;
-    int i=registry_find(&registry,key);if(i>=0 && registry.values[i][0]) kind=registry.values[i];
+    int i=preferred_type(key);if(i>=0 && registry.values[i][0]) kind=registry.values[i];
   }
   n=0u;prefix="filetypes/";while(*prefix) key[n++]=*prefix++;
   aurora_word_t i=0u;while(kind[i] && n<53u) key[n++]=kind[i++];
   if(kind[i]) { shell_error("Invalid file class.\n");return; }
   prefix="/handler";while(*prefix) key[n++]=*prefix++;key[n]=0u;
-  int index=registry_find(&registry,key);
+  int index=preferred_type(key);
   if(index<0 || !registry.values[index][0]) { shell_error("No application associated with this format.\n");return; }
   const aurora_word_t *handler=registry.values[index];
   kernel_file app;
