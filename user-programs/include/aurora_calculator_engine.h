@@ -210,12 +210,19 @@ static void print_error(void) {
   for(int i=0;i<calc_error_column && i<255;++i) app_char(' ');app_text("^\n");
 }
 static void print_base(calc_word v) {
-  app_text("signed   ");print_signed((int)v);app_text("\nunsigned ");app_unsigned(v);app_text("\nhex      0x");
+  /* The graphical pad places translated labels beside the value rows. */
+  int labels=1;
+#ifdef AURORA_PANEL
+  labels=!ui_active;
+#endif
+  if(labels)app_text("signed   ");
+  print_signed((int)v);app_text(labels?"\nunsigned ":"\n");app_unsigned(v);
+  app_text(labels?"\nhex      0x":"\n0x");
   volatile calc_word divisor=0x10000000u;
   for(int i=0;i<8;++i) { calc_word digit=v/divisor%16u;app_char((int)(digit<10u?'0'+digit:'A'+digit-10u));divisor/=16u; }
-  app_text("\nbinary   0b");divisor=0x80000000u;
+  app_text(labels?"\nbinary   0b":"\n0b");divisor=0x80000000u;
   for(int i=0;i<32;++i) { app_char((int)('0'+v/divisor%2u));if(i%4==3 && i!=31) app_char(' ');divisor/=2u; }
-  app_text("\noctal    0o");divisor=0x40000000u;
+  app_text(labels?"\noctal    0o":"\n0o");divisor=0x40000000u;
   for(int i=0;i<11;++i) { app_char((int)('0'+v/divisor%8u));divisor/=8u; }app_char('\n');
 }
 #endif

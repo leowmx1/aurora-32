@@ -19,6 +19,7 @@ static aurora_word_t midi_stream_active, timed_count, timed_group;
 static aurora_status_t midi_stream_error;
 static aurora_word_t midi_stream_deadline;
 static void kernel_midi_stream_tick(void);
+static unsigned midi_attenuation;
 static volatile aurora_word_t score_count,score_index,score_start,score_total,score_loop;
 static aurora_word_t score_touched[1536],score_mark[1536],score_velocity[1536];
 
@@ -116,6 +117,7 @@ __attribute__((noinline)) static void kernel_score_dispatch(aurora_word_t now,au
   for(aurora_word_t i=0u;i<touched;++i) {
     aurora_word_t note=score_touched[i],velocity=score_velocity[note];
     if(midi_active[note]) aurora.Write(AURORA_MIDI_DEVICE+(note&127u),(note>>7u)<<9u);
+    if(midi_attenuation)velocity=velocity*(100-midi_attenuation)/100;
     if(velocity) aurora.Write(AURORA_MIDI_DEVICE+(note&127u),((note>>7u)<<9u)|128u|velocity);
     midi_active[note]=velocity; score_mark[note]=0u;
   }

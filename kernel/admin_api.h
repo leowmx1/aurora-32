@@ -40,6 +40,20 @@ static aurora_status_t remove_tree(const kernel_file *file) {
 }
 static aurora_status_t kernel_admin_inner(aurora_word_t op,aurora_word_t a,aurora_word_t b) {
   volatile aurora_process_context *u=&process_table[current_process];
+  if(op==35){
+    if(!(u->capabilities&32u))return AURORA_EPERM;
+    unsigned path[128],absolute[128];
+    if(admin_string(a,path,128)<0 || !fs_resolve(u->cwd,path,absolute) || !fs_user_span(b,4,0))return AURORA_EINVAL;
+    unsigned start=user_physical(b),n=aurora.Read(start+3);
+    if(n>4096 || !fs_user_span(b,4+3*n,0) || aurora.Read(start)!=0x474d4941 ||
+       aurora.Read(start+1)!=2 || aurora.Read(start+2)>65535)return AURORA_EINVAL;
+    for(unsigned j=0;j<n;j++){
+      unsigned ptr=start+4+j*3,xy=aurora.Read(ptr),wh=aurora.Read(ptr+1);
+      if(!(wh%65536) || !(wh>>16) || xy%65536+wh%65536>864 ||
+         (xy>>16)+(wh>>16)>548 || aurora.Read(ptr+2)>65535)return AURORA_EINVAL;
+    }
+    return fs_create_content(absolute,4,start,4+3*n);
+  }
   if(op==33 || op==34) {
     /* Key is derived from the authenticated UID and executable ID. */
     if(!u->executable_id || u->executable_id>128 || active_uid()>16)return AURORA_EPERM;
@@ -72,8 +86,25 @@ static aurora_status_t kernel_admin_inner(aurora_word_t op,aurora_word_t a,auror
     if(!expected || expected>FS_MAX_FILES) return AURORA_EINVAL;
     ++b;need=2u;op=op==30u?3u:op==31u?4u:23u;
   }
-  if(!op || op>29u) return AURORA_ENOSYS;
+  if(!op || (op>29u && op!=36 && op!=37 && op!=38)) return AURORA_ENOSYS;
   if(!(u->capabilities&need) && !(op==2u && (u->capabilities&32u))) return AURORA_EPERM;
+  if(op==38)return a<PROCESS_COUNT && process_table[a].valid?(int)task_generation[a]:0;
+  if(op==36){
+    unsigned stat[6];
+    stat[0]=aurora.Read(AURORA_TIMER_DEVICE);stat[1]=perf_cycles;
+    stat[2]=perf_calls;stat[3]=perf_draws;stat[4]=tick_cycles_current;
+    stat[5]=perf_dispatches;
+    return admin_words(a,stat,6);
+  }
+  if(op==37){
+    unsigned totals[5];for(unsigned i=0;i<5;i++)totals[i]=0;
+    kernel_file f;
+    for(unsigned j=1;j<=fs_count;j++)if(fs_get(j,&f) && f.type!=3){
+      unsigned format=fs_format(&f);
+      totals[f.type==1?0:f.type==2?1:format==4?2:f.words && storage_read(f.offset)==0x5367674fu?3:4]+=f.words;
+    }
+    return admin_words(a,totals,5);
+  }
   if(op==29u) {
     if(!fs_user_span(a,PROCESS_COUNT*2u+1u,1)) return AURORA_EFAULT;
     a=user_physical(a);aurora.DisableInterrupt();aurora.Write(a,perf_ticks);
@@ -185,15 +216,17 @@ static aurora_status_t kernel_admin_inner(aurora_word_t op,aurora_word_t a,auror
   }
   if(op==8u) {
     aurora.DisableInterrupt();
-    if(!a || a>=PROCESS_COUNT || a==current_process || !process_table[a].valid) return AURORA_EINVAL;
+    if(!a || a>=PROCESS_COUNT || a==current_process || (desktop_slot && windows[desktop_slot].pid==a) || !process_table[a].valid) return AURORA_EINVAL;
+    if(b && b!=task_generation[a])return AURORA_EINVAL;
     if(active_uid() && active_uid()!=process_uid[a]) return AURORA_EPERM;
     finish_process_exit(a,137u);return AURORA_OK;
   }
   if(op==9u) {
-    if(a>=registry.count) return 0;
+    if(a>=registry.count+SHORTCUTS) return 0;
     if(!fs_user_span(b,192u,1)) return AURORA_EFAULT;
-    const unsigned *key=registry.keys[a];
+    const unsigned *key=a<registry.count?registry.keys[a]:shortcut_key(a-registry.count);
     if(shell_equal(key,"security/password/salt"))key=(const unsigned*)"account/password";
+    else if(shell_equal(key,"security/password/sha256"))key=(const unsigned*)"account/language";
     else if(registry_under(key,(const unsigned*)"users")>=0){
       unsigned prefix[64];preference_path(prefix,(const unsigned*)"apps");
       if(registry_under(key,prefix)<0)return 2;

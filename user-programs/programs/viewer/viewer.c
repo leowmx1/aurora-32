@@ -96,9 +96,9 @@ __attribute__((noreturn)) void _start(void) {
   int which=0;
   while(!quit) {
     change=0;
-    int s=show(path[0]?(const char*)path:which?"/home/leowmx/images/aurora.aimg":"/home/leowmx/images/dusk.aimg");
+    int s=show(path[0]?(const char*)path:which?"/sys/wallpapers/aurora.aimg":(system.fs.Open("~/图片/dusk.aimg")>0?"~/图片/dusk.aimg":"/sys/wallpapers/aurora.aimg"));
     if(s<0) {
-      if(graphical)wm_alert(s==AURORA_EINVAL?"Invalid AIMG image":aurora_error_text(s));
+      if(graphical)app_notice(s==AURORA_EINVAL?Z_INVALID_AIMG_IMAGE:aurora_error_text(s));
       system.io.PutString(s==AURORA_EINVAL?"Invalid AIMG image":aurora_error_text(s));
       system.io.PutString("\n");system.Exit(1);
     }

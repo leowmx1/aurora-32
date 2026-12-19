@@ -216,28 +216,28 @@ static void puzzle_card(void){
   unsigned mid=win_w/2;
   UI_BOX(12,28,win_w-24,win_h-36,0xffbc);
   UI_BOX(20,40,mid-25,32,0xd3bb);UI_BOX(mid+5,40,mid-25,32,0xfec8);
-  ui_label(UI_XY(28,50),"LOW",UI_INK,UI_TINT);
-  ui_label(UI_XY(mid+12,50),"HIGH",UI_INK,UI_GOLD);
+  ui_label(UI_XY(28,50),Z_LOW,UI_INK,UI_TINT);
+  ui_label(UI_XY(mid+12,50),Z_HIGH,UI_INK,UI_GOLD);
   ui_clear();
   if(phase)ui_int(lower_bound);else ui_emit('?');
   ui_label(UI_XY(64,50),(const char*)ui_lines[0],UI_INK,UI_TINT);
   ui_clear();
   if(phase==2)ui_int(upper_bound);else ui_emit('?');
   ui_label(UI_XY(mid+54,50),(const char*)ui_lines[0],UI_INK,UI_GOLD);
-  ui_label(UI_XY(24,89),solved?"SOLVED":phase==0?"Set the minimum":phase==1?"Set the maximum":"Your guess",UI_CHROME,0xffbc);
+  ui_label(UI_XY(24,89),solved?Z_SOLVED:phase==0?Z_SET_THE_MINIMUM:phase==1?Z_SET_THE_MAXIMUM:Z_YOUR_GUESS,UI_CHROME,0xffbc);
   UI_BOX(mid,84,mid-24,26,UI_WHITE);
   field_xy=UI_XY(mid+6,91);field_cols=(mid-36)/8;field_fg=UI_INK;field_bg=UI_WHITE;
   for(unsigned j=0;j<UI_COLS;j++)field_seen[j]=0;
   if(hint)ui_label(UI_XY(24,123),hint,UI_CHROME,0xffbc);
   if(phase==2 && win_h>=230){
     ui_clear();ui_int(attempts);
-    ui_label(UI_XY(24,151),"Attempts",UI_DIM,0xffbc);
+    ui_label(UI_XY(24,151),Z_ATTEMPTS,UI_DIM,0xffbc);
     ui_label(UI_XY(100,151),(const char*)ui_lines[0],UI_INK,0xffbc);
     for(unsigned j=0;j<12;j++)UI_BOX(mid+10*j,152,7,9,j<attempts?UI_CHROME:UI_TINT);
   }
   UI_BOX(20,win_h-47,96,28,UI_NAV);UI_BOX(121,win_h-47,win_w-141,28,UI_CHROME);
-  ui_label(UI_XY(42,win_h-39),"Reset",UI_WHITE,UI_NAV);
-  ui_label(UI_XY(mid+16,win_h-39),solved?"Play again":phase==2?"Check":"Next",UI_WHITE,UI_CHROME);
+  UI_CENTER(20,win_h-39,96,Z_RESET,UI_WHITE,UI_NAV);
+  UI_CENTER(121,win_h-39,win_w-141,solved?Z_PLAY_AGAIN:phase==2?Z_CHECK:Z_NEXT_MORE,UI_WHITE,UI_CHROME);
   puzzle_serial=ui_serial;
 }
 static void puzzle_action(unsigned c){
@@ -251,16 +251,16 @@ static void puzzle_action(unsigned c){
   }else if(c==10 || c==13){
     int v;
     hint=0;
-    if(!parse_integer(line,&v))hint="Type a signed integer";
+    if(!parse_integer(line,&v))hint=Z_TYPE_A_SIGNED_INTEGER;
     else if(!phase){lower_bound=v;phase=1;}
     else if(phase==1){
-      if(v<lower_bound)hint="Maximum is below minimum";
+      if(v<lower_bound)hint=Z_MAXIMUM_IS_BELOW_MINIMUM;
       else{upper_bound=v;phase=2;attempts=0;random_state^=system.TimeMs();secret=choose_secret(lower_bound,upper_bound);}
-    }else if(v<lower_bound || v>upper_bound)hint="Outside your range";
+    }else if(v<lower_bound || v>upper_bound)hint=Z_OUTSIDE_YOUR_RANGE;
     else{
       ++attempts;
-      if(v==secret){hint="Correct!";solved=1;}
-      else hint=v<secret?"Higher  +":"Lower  -";
+      if(v==secret){hint=Z_CORRECT;solved=1;}
+      else hint=v<secret?Z_HIGHER:Z_LOWER;
     }
   }else{
     if(!solved && ((c>='0' && c<='9') || c=='-' || c<32 || c==127))field_edit(c);
@@ -281,7 +281,7 @@ static void puzzle(void){
       if(puzzle_serial!=ui_serial){puzzle_card();changed=1;}
       if(changed)field_draw();
     }
-    system.Sleep(24);
+    if(qin==qout)ui_idle();
   }
 }
 __attribute__((noreturn)) void _start(void) {

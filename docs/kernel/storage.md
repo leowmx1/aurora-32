@@ -6,6 +6,10 @@
 
 ## 硬件接线与加载
 
+正式构建在打包成功后一次性同步两片 EEPROM。单独运行 `kernel/build.ps1` 或 `build-tools/pack-storage.ps1` 时只更新对应器件。自定义输出、非默认清单、非标准容量、DirectBoot、单独编译用户程序均不自动写入电路。正式构建可加 `-SkipDigitalSync` 跳过同步。
+
+同步脚本按 EEPROM 标签、地址位宽和数据位宽定位，检查镜像头、容量及临时文件中的解码结果，再原子替换电路文件。数据一致时保留原文件。手动重新同步可运行 `./build-tools/sync-digital.ps1`，支持 `-Image Kernel`、`-Image Storage` 和只读的 `-CheckOnly`。电路编辑器已打开的副本需要重新打开。
+
 - EEPROM 接 `0x0B000000` 段，地址低位选择存储字；数据宽度 32 位。所有偏移、长度都以字计，不乘 4。
 - ROM 加载 `build/kernel/kernel.hex`，复位 PC=0。
 - 存储 EEPROM 加载 `build/storage/storage.hex`，从器件本地地址 0 开始。
@@ -73,7 +77,7 @@ SUM 保持到下次显式写入清零；普通 CPU Storage/UROM 读取不应改�
 ```
 
 清单 `storage/programs.json` 使用 Version=2、DataOffsetWords、Files；EXE 项为 Name/Hex，TXT 项为 Name/Type/Source/ReserveWords。
-文件名 1..31 个小写 ASCII 字母、数字、点、下划线或连字符，不能重复或使用 shell 保留命令名。
+文件名最多 31 个 UTF-8 字节，允许非 ASCII 文字、小写 ASCII 字母、数字、点、下划线和连字符。不能重复或使用 shell 保留命令名。
 每个 HEX 必须伴随编译器构建流程生成的同名 `.program.json`；脚本核对 SHA-256、长度、入口、
 ABI 和固定 INT 跳板，拒绝旧地址镜像或被手改后未重建的 HEX。支持 v2.0 raw 的字和十进制重复计数。
 构建不依赖 Python；模型测试需要 Python。
@@ -114,7 +118,7 @@ ASFS2 已加入写入和子目录，`file_api.h` 提供用户接口；其他介�
 
 ## ASFS v1 磁盘格式（旧镜像只读兼容）
 
-所有字段是 32 位字。HEX 每个八位十六进制 token 表示一个字；名字每字一个 ASCII 字符。
+所有字段是 32 位字。HEX 每个八位十六进制 token 表示一个字；名字每字一个 UTF-8 字节。
 文件偏移相对镜像开头，段文件偏移相对 AEXE 开头，均不是 CPU 绝对地址。
 
 16 字超级块：

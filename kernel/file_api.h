@@ -114,12 +114,13 @@ static aurora_status_t kernel_fs_save(aurora_word_t id,aurora_word_t data,aurora
   if(!fs_user_span(data,length,0)) return AURORA_EFAULT;
   data=user_physical(data);
   if(!user_file_refs[id]) user_file_refs[id]=1u;
-  aurora_word_t sum=0u;
+  aurora_word_t sum=0u;utf8_state utf;utf.left=0;
   for(aurora_word_t j=0;j<length;++j) {
     aurora_word_t c=aurora.Read(data+j);
-    if(c!=9u && c!=10u && c!=13u && (c<32u || c>126u)) return AURORA_EINVAL;
+    if(utf8_step(&utf,c)<0)return AURORA_EINVAL;
     sum+=c;
   }
+  if(utf.left)return AURORA_EINVAL;
   for(aurora_word_t j=0;j<length;++j) if(!fs_store(f.offset+j,aurora.Read(data+j))) return AURORA_EIO;
   if(!fs_store(fs_at(id)+3u,sum)||!fs_store(fs_at(id)+2u,length)) return AURORA_EIO;
   return length;

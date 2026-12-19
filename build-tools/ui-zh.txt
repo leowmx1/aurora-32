@@ -1,0 +1,277 @@
+Files|文件
+Terminal|终端
+Calculator|计算器
+Music|音乐
+Editor|编辑器
+Power|电源
+Shut down|关机
+Restart|重启
+Sign out|注销
+Switch user|切换用户
+Explorer|文件管理器
+Text editor|文本编辑器
+Aurora Music|音乐播放器
+Guess the number|猜数字
+Settings|设置
+Process monitor|进程监视器
+Snake|贪吃蛇
+Maze|迷宫
+Gomoku|五子棋
+Tetris|俄罗斯方块
+Vista|立体迷宫
+Life|生命游戏
+Viewer|图片查看器
+Home|主目录
+Root|根目录
+Apps|应用
+Parent|上一级
+Refresh|刷新
+Quit|退出
+Open|打开
+Desktop|桌面
+Wallpaper|壁纸
+Empty folder|空文件夹
+items|项目
+Delete this item?|确认删除该项目?
+New name|新名称
+Copy to name or path|复制到名称或路径
+Files or empty folders only.|仅限文件或空目录
+Cancel|取消
+Delete|删除
+Rename|重命名
+Copy|复制
+Set wallpaper|设为壁纸
+Delete...|删除...
+Rename...|重命名...
+Copy to...|复制到...
+Run|运行
+Select image + B or right-click|选择图片后按 B 或点击右键
+Save|保存
+Create|新建
+Open...|打开...
+New...|新建...
+New text file|新建文本文件
+Open text file|打开文本文件
+New or Open to start editing|新建或打开文件开始编辑
+READ ONLY|只读
+PLAIN TEXT|纯文本
+File...|文件...
+Folder...|目录...
+Info|信息
+Background|转到后台
+Loop|循环
+PREPARING|准备中
+NOW PLAYING|正在播放
+STOPPED|已停止
+YOUR LIBRARY|音乐库
+Choose a track|选择歌曲
+Next to browse|下一首可选曲
+Buffered|已缓冲
+Open a path or use Next|打开文件或点击下一首
+Open music folder|打开音乐目录
+Open MIDI or Opus file|打开 MIDI 或 Opus 文件
+PREFERENCES|偏好设置
+KEY|设置项
+VALUE|当前值
+Changed|已更改
+Change...|修改...
+< Prev|< 上页
+Next >|下页 >
+Next|下一步
+Edit setting|修改设置
+Current password|当前密码
+New password (8-63 characters)|新密码 (8-63 个字符)
+Confirm new password|确认新密码
+Incorrect current password.|当前密码错误
+Account|账户
+Security|安全
+File types|文件类型
+Name|用户名
+Password|密码
+Language|语言
+Chinese|简体中文
+English|英文
+Sign in again for desktop changes|重新登录以更新整个桌面
+OK|确定
+Aurora  /  Error|系统错误
+Science|科学
+Base|进制
+Stats|统计
+Units|单位
+SCORE|分数
+LINES|行数
+NEXT|下一个
+SPACE  TURN|空格 旋转
+A / D  MOVE|A/D 移动
+W      DROP|W 落下
+SPACE START|空格 开始
+SPACE  START|空格 开始
+P   RESUME|P 继续
+  PLAYING|游戏中
+   PLAYING|游戏中
+LOW|下限
+HIGH|上限
+SOLVED|猜对了
+Set the minimum|设置下限
+Set the maximum|设置上限
+Your guess|输入猜测
+Attempts|次数
+Reset|重置
+Play again|再来一局
+Check|确认
+SCHEDULER   /   60 SECOND RUN|调度测试 / 60 秒
+Stack guard   OK|栈保护正常
+Username|用户名
+Administrator password|管理员密码
+Continue|继续
+Sign in|登录
+Sign-in failed. Wait 3 seconds.|登录失败，请等待三秒
+Enter to continue|按回车继续
+Enter to sign in   Esc to go back|回车登录   Esc 返回
+Signed in|已登录
+Desktop unavailable. Use the console.|桌面不可用，请使用终端
+Login language|登录页语言
+Local login|本地登录
+Remote login|远程登录
+Enabled|已启用
+Use at least 8 characters.|请至少输入八个字符
+The new passwords do not match.|两次输入的新密码不一致
+Invalid argument, path or file type|参数、路径或文件类型无效
+Resource unavailable or in use. Try again|资源忙，请稍后重试
+Unsupported system call|不支持的系统调用
+Invalid user buffer or address range|缓冲区或地址范围无效
+Device or filesystem busy. Retry later|设备或文件系统忙，请稍后重试
+File or directory not found|找不到文件或目录
+I/O failed or data verification failed|读写或数据校验失败
+Insufficient storage or file capacity|存储空间或文件容量不足
+Permission denied or operation restricted|权限不足或操作受限
+Destination already exists|目标已存在
+File locked. Close the editor or release the lock|文件已锁定，请关闭编辑器或释放锁
+Unexpected system result|未知系统错误
+Permission denied. Administrator required.|权限不足，需要管理员权限
+Invalid AIMG image|图片格式错误
+Cannot open file. Check path and permissions.|无法打开文件，请检查路径和权限
+Unsaved. Quit again to discard.|尚未保存，再次退出将放弃更改
+Save this draft before opening another file.|请先保存当前文件
+Open a text file to edit.|请先打开文本文件
+Read only|只读文件
+Saved|已保存
+Incomplete save|保存未完成
+File capacity reached|文件容量不足
+Could not open file|打开文件失败
+Input queue full|输入队列已满
+Invalid UTF-8 text|文件内容不是有效的 UTF-8 文本
+Type a signed integer|请输入有符号整数
+Maximum is below minimum|上限不能小于下限
+Outside your range|超出设定范围
+Correct!|猜对了!
+Higher  +|猜小了，请增大
+Lower  -|猜大了，请减小
+No music loaded.|未加载音乐
+Stop before loading.|请先停止播放
+Open a music file first.|请先打开音乐文件
+Opus plays at its recorded speed.|Opus 仅支持原速播放
+Stop before changing speed.|请先停止播放再调速
+speed 25..200 (percent)|速度范围 25% 到 200%
+Unknown command|未知命令
+Stop to change tempo|请先停止播放再调整速度
+Clear|清空
+Back|退格
+Median|中位数
+Undo|撤销
+Decimal|小数
+Exact|精确
+Value too long|数值过长
+BAD|无效
+TAKEN|已有棋子
+WIN|获胜
+DRAW|平局
+TURN|轮到
+File|文件
+Folder|目录
+Application|程序
+Text|文本
+Binary|数据
+Input method|输入法
+Pinyin|拼音
+No match|无候选
+Directory|目录
+Extensions|扩展名
+Handler|打开方式
+Image|图片
+Source|源码
+Config|配置
+Registry|注册表
+System|系统
+Permission denied.|权限不足
+Command or file not found.|找不到命令或文件
+All user process slots are busy (32).|所有进程槽位均已占用
+No application associated with this format.|没有关联的应用程序
+Associated application not found.|找不到关联的应用程序
+Cannot read file associations.|无法读取文件关联
+Path too long.|路径过长
+Load failed: format/ABI/checksum/range or UROM write verification.|程序格式、地址或校验错误
+Terminal slot busy. Use ps or kill SLOT.|终端正忙，请稍后重试
+Shortcuts|快捷键
+Open with|默认应用
+Login screen|登录界面
+App settings|应用偏好
+Action|操作
+Shortcut|快捷键
+Choose a key|选择快捷键
+Off|禁用
+Already assigned. Disable the old binding first.|已占用，请先禁用原快捷键
+F1 to F10, click a row to change|点击操作设置快捷键
+Applies to this account|只对当前账户生效
+Login defaults for all users|适用于所有用户的登录设置
+Choose the app to open each file type|选择打开文件的应用程序
+Map file extensions to file types|为扩展名指定文件类型
+Application preferences|各应用的个人设置
+Sign out now?|确认注销吗？
+Unsaved work may be lost|未保存的更改可能丢失
+File type|文件类型
+Extension|扩展名
+Default app|默认应用
+Disabled|已禁用
+Administrator approval|管理员授权
+Enter the root password|请输入 root 密码
+Confirm this action?|确认执行此操作吗？
+Confirm|确认
+Signed|有符号
+Unsigned|无符号
+Hex|十六进制
+Bin|二进制
+Octal|八进制
+Incorrect root password. Wait 3 seconds.|root 密码错误，请等待 3 秒
+Try again in 3 seconds.|请等待 3 秒后重试
+Authorize|授权
+Paint|画图
+Task manager|任务管理器
+Notifications|通知中心
+Signed in|已登录
+Finished|已完成
+Playback|正在播放
+Pin toggle|固定或移除
+Disk usage|磁盘用量
+File picker|选择文件
+Select folder|选择目录
+Save as|另存为
+Clipboard full|剪贴板容量不足
+Copied|已复制
+Mark start|已标记起点
+Brush|画笔
+Segment|直线
+Rectangle|矩形
+Flood|填充
+End task|结束任务
+Processes|进程
+Performance|性能
+Volume|音量
+Queue|队列
+No tracks|暂无曲目
+Unused|未用空间
+Allocated|已分配
+Gaps|碎片空间
+Slack|预留空间
+Programs|程序
+Other|其他

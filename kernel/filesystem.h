@@ -101,6 +101,12 @@ static aurora_word_t fs_checks[FS_MAX_FILES][5] __attribute__((section(".noinit"
 static aurora_word_t fs_check_count,fs_check_version,fs_check_words,fs_check_data;
 /* Avoid a variable shift here: Aurora lowers it to a counted loop. */
 static const aurora_word_t fs_name_char[128]={0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0};
+static int fs_name_byte(utf8_state *utf,unsigned c){
+  if(c<128u)return !utf->left && fs_name_char[c];
+  int cp=utf8_step(utf,c);
+  return cp==0 || (cp>=160 && cp!=0xfeff && !(cp>=0x2028 && cp<=0x202e) && !(cp>=0x2066 && cp<=0x2069));
+}
+
 __attribute__((noinline)) static int fs_check_entry(aurora_word_t index) {
   const aurora_word_t *e=fs_mount_cache+index*40u;
   aurora_word_t type=e[0],off=e[1],size=e[2],cap=fs_check_version==2u?e[37]:size;
@@ -113,12 +119,13 @@ __attribute__((noinline)) static int fs_check_entry(aurora_word_t index) {
   else if(off<fs_check_data || size>cap || off>fs_check_words || cap>fs_check_words-off ||
           (type==1u && (size<16u || cap!=size)) ||
           (type==4u && (!size || cap!=size)) || (type==2u && (!cap || cap>65536u))) return 0;
+  utf8_state utf;utf.left=0;
   while(length<32u && e[4u+length]) {
     aurora_word_t c=e[4u+length];
-    if(c>127u || !fs_name_char[c]) return 0;
+    if(!fs_name_byte(&utf,c)) return 0;
     hash=hash*33u+c;++length;
   }
-  if(!length || length==32u || (e[4u]=='.' && (length==1u || (length==2u && e[5u]=='.')))) return 0;
+  if(utf.left || !length || length==32u || (e[4u]=='.' && (length==1u || (length==2u && e[5u]=='.')))) return 0;
   for(aurora_word_t j=length;j<32u;++j) if(e[4u+j]) return 0;
   aurora_word_t format=fs_check_version==2u?e[38]:0u;
   if(format>8u || (format==1u && type!=1u) || (format==8u && type!=3u) ||
@@ -281,11 +288,9 @@ static int fs_store(aurora_word_t off,aurora_word_t value) {
   fs_words=fs_count=0u; return 0;
 }
 static int fs_valid_name(const aurora_word_t *name) {
-  aurora_word_t n=0u;
-  while(n<32u && name[n]) { aurora_word_t c=name[n++];
-    if(!((c>='a'&&c<='z')||(c>='0'&&c<='9')||c=='-'||c=='_'||c=='.')) return 0;
-  }
-  return n && n<32u && !(name[0]=='.' && (n==1u || (n==2u && name[1]=='.')));
+  aurora_word_t n=0u;utf8_state utf;utf.left=0;
+  while(n<32u && name[n])if(!fs_name_byte(&utf,name[n++]))return 0;
+  return !utf.left && n && n<32u && !(name[0]=='.' && (n==1u || (n==2u && name[1]=='.')));
 }
 static int fs_sibling(aurora_word_t parent,const aurora_word_t *name) {
   kernel_file f; for(aurora_word_t id=1;id<=fs_count;++id) if(fs_get(id,&f)&&f.parent==parent) {
@@ -320,7 +325,7 @@ fs_publish(const aurora_word_t *path,aurora_word_t type,
   if(!fs_words || fs_version!=2u) return AURORA_EPERM;
   aurora_word_t split=0u,n=0u,parent_path[128]; kernel_file p;
   while(n<127u && path[n]) { parent_path[n]=path[n]; if(path[n]=='/') split=n+1u; ++n; }
-  if(n==127u || !fs_valid_name(path+split)) return AURORA_EINVAL;
+  if((n==127u && path[n]) || !fs_valid_name(path+split)) return AURORA_EINVAL;
   parent_path[split]=0u;
   if(!fs_open(parent_path,&p) || p.type!=3u) return AURORA_ENOENT;
   if(!fs_allowed(&p,1)) return AURORA_EPERM;
@@ -329,6 +334,7 @@ fs_publish(const aurora_word_t *path,aurora_word_t type,
   aurora_word_t id=1u; for(;id<=fs_count;++id) if(!storage_read(fs_at(id))) break;
   if(id>FS_MAX_FILES || !storage_range(fs_directory,id*fs_entry_words,fs_data)) return AURORA_ENOSPC;
   aurora_word_t cap=type==1u?22u+code_words:(type==2u?(settings_internal_write || code_words==8192u?8192u:2048u):0u);
+  if(type==4u)cap=code_words;
   if(src) cap=src->capacity;
   aurora_word_t at=fs_at(id), off=cap?fs_allocate(cap):0u, sum=0u;
   if(cap && !off) return AURORA_ENOSPC;
@@ -339,6 +345,12 @@ fs_publish(const aurora_word_t *path,aurora_word_t type,
       sum+=value;
     }
     if(sum!=src->checksum) return AURORA_EIO;
+  } else if(type==4u) {
+    for(unsigned j=0;j<cap;j++){
+      unsigned value=aurora.Read(code+j);
+      if(!fs_store(off+j,value))return AURORA_EIO;
+      sum+=value;
+    }
   } else if(type==1u) {
     for(aurora_word_t j=0u;j<cap;++j) {
       aurora_word_t value=0u;
@@ -362,7 +374,7 @@ fs_publish(const aurora_word_t *path,aurora_word_t type,
   if(!fs_store(at+1u,cap?off:0u)||!fs_store(at+36u,p.id)||!fs_store(at+37u,cap)) return AURORA_EIO;
   if(src && (!fs_store(at+2u,src->words) || !fs_store(at+3u,sum) ||
      !fs_store(at+38u,fs_format(src)))) return AURORA_EIO;
-  if(!src && type==1u && (!fs_store(at+2u,cap)||!fs_store(at+3u,sum))) return AURORA_EIO;
+  if(!src && (type==1u || type==4u) && (!fs_store(at+2u,cap)||!fs_store(at+3u,sum))) return AURORA_EIO;
   for(aurora_word_t j=0;path[split+j];++j) if(!fs_store(at+4u+j,path[split+j])) return AURORA_EIO;
   if(acl_layout()) for(aurora_word_t u=1u;u<=16u;++u) if(!fs_store(acl_at(id,u),0u)) return AURORA_EIO;
   if(!fs_store(at,type)) return AURORA_EIO;
@@ -429,7 +441,7 @@ static aurora_status_t fs_move(const kernel_file *f,const aurora_word_t *path) {
     for(aurora_word_t j=0;j<32u;++j) name[j]=storage_read(fs_at(f->id)+4u+j);
   } else {
     while(n<127u && path[n]) { parent_path[n]=path[n]; if(path[n]=='/') split=n+1u; ++n; }
-    if(n==127u || !fs_valid_name(path+split)) return AURORA_EINVAL;
+    if((n==127u && path[n]) || !fs_valid_name(path+split)) return AURORA_EINVAL;
     parent_path[split]=0u;
     if(!fs_open(parent_path,&dest)||dest.type!=3u) return AURORA_ENOENT;
     for(aurora_word_t j=0;j<32u;++j) name[j]=j<n-split?path[split+j]:0u;

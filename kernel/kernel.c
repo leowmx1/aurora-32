@@ -1,5 +1,6 @@
 #include <aurora.h>
 #include "../user-programs/include/aurora_syscall.h"
+#include "../user-programs/include/aurora_utf8.h"
 
 AURORA_KERNEL_PROGRAM;
 
@@ -13,6 +14,9 @@ __asm__(
     ".globl aurora_syscall_gateway\n"
     "aurora_syscall_gateway:\n"
     "  jmp aurora_syscall_entry\n"
+    /* ROM word 4: the two 8x12 halves of each Han glyph. The reset
+     * jump skips this read-only table without copying it into RAM. */
+#include "fonts/han12.inc"
     "aurora_reset_entry:\n"
     "  ldi r14, 0x02000000\n"
     "  lsp r14\n"
@@ -155,15 +159,34 @@ static volatile struct {
   unsigned pid,kind,order,hidden,xy,wh,token,canvas,refresh;
 } windows[8];
 static volatile unsigned wm_live_xy,wm_live_wh,wm_damage_xy,wm_damage_wh;
+static unsigned language_zh[17];
 static volatile unsigned wm_stage,wm_scene,wm_repair,wm_edit,wm_key,wm_pending,wm_order,wm_generation;
 static unsigned wm_find(unsigned);
 static volatile unsigned wm_alert_pid,wm_ack;
+/* Password bytes never enter a window callback or user RAM. */
+static volatile unsigned elevation_pid,elevation_action,elevation_len,elevation_end;
+static volatile unsigned elevation_password[64];
+static void elevation_clear(void){
+  elevation_pid=elevation_len=elevation_action=elevation_end=0;
+  for(unsigned k=0;k<64;k++)elevation_password[k]=0;
+}
+static void elevation_key(unsigned ch){
+  if(elevation_end)return;
+  if(ch==27)elevation_end=256;
+  else if(ch==10 || ch==13)elevation_end=128;
+  else if(ch==8 || ch==127){
+    if(elevation_len)elevation_password[--elevation_len]=0;
+  }else if(ch==21){
+    while(elevation_len)elevation_password[--elevation_len]=0;
+  }else if(ch>=32 && ch<127 && elevation_len<63)elevation_password[elevation_len++]=ch;
+}
 static unsigned wm_overlay,wm_block,wm_passive_slot;
 static int wm_visible(unsigned,unsigned,unsigned,unsigned);
 /* Bind the pending press to the focused client. Keep the initial
  * coordinates until it polls, then deliver current motion/release. */
 static volatile unsigned mouse_client,mouse_buttons,mouse_pending;
 static unsigned desktop_slot,desktop_idle,desktop_click,desktop_ready,desktop_pressed;
+static unsigned shortcut_action(unsigned key);
 static unsigned process_session[PROCESS_COUNT],process_token[PROCESS_COUNT];
 static int window_prompt(unsigned,unsigned);
 static volatile unsigned command_slot,command_ready,command_child,command_power,wallpaper_uid;
@@ -172,7 +195,12 @@ static unsigned terminal_renderer(unsigned pid){
 }
 static unsigned command_output[8][8192] __attribute__((section(".noinit")));
 static const unsigned *wm_launch_error;
-static unsigned wm_error_uid;
+static unsigned wm_error_uid,task_generation[PROCESS_COUNT];
+static volatile unsigned mouse_last,perf_cycles,perf_calls,perf_draws;
+static unsigned wm_clip_size,news_tail,news_count;
+static unsigned wm_clip[2048] __attribute__((section(".noinit")));
+static unsigned desktop_news[8*24],links[5*128];
+static void desktop_notify(unsigned pid,unsigned kind,unsigned value);
 static unsigned command_size[8],command_pos[8],command_line[64],command_fresh[8];
 static void capture_char(unsigned c) {
   unsigned i=command_slot;
@@ -346,7 +374,7 @@ static void mark_user_not_runnable(aurora_word_t pid) {
   if(command_child==pid)command_child=0;
   wm_drop(pid);
   if(opus_owner==pid) kernel_opus_stop();
-  if(midi_owner==pid) { kernel_midi_all_notes_off(); midi_owner=0u; }
+  if(midi_owner==pid) { midi_attenuation=0;kernel_midi_all_notes_off(); midi_owner=0u; }
   /* Cancel outstanding asynchronous drawing before the next program. */
   if(graphics_owner==pid) {
     aurora.Write(0x09900000u, 0u); graphics_owner=0u; graphics_logo_needed=1u;
@@ -397,6 +425,7 @@ finish_process_exit(aurora_word_t pid, aurora_word_t exit_code) {
   }
   user_exit_code = exit_code;
   user->exit_code = exit_code;
+  if(user->background && !wm_find(pid))desktop_notify(pid,1,exit_code);
   mark_user_not_runnable(pid);
   if(!user->debug_launch) {
     if(!user->background) console_banner[user->console]=0u;
@@ -644,8 +673,24 @@ handle_keyboard_interrupt(aurora_word_t character, aurora_word_t interrupted_top
   __asm__ volatile("and %0, %1, %0" : "+r"(character) : "r"(mask) : "memory");
   if(input_swallow_lf[0]) { input_swallow_lf[0]=0u; if(character=='\n') return 0u; }
   aurora_word_t pid=foreground[0];
+  if(pid && pid==elevation_pid){elevation_key(character);return 0;}
   if(pid && pid==wm_alert_pid){
     if(character==10 || character==13 || character==27)wm_ack=1;
+    return 0;
+  }
+  /* F1..F10 are keyboard-only bytes outside UTF-8. Never inject a
+   * shortcut into a password field, background session or terminal child. */
+  if(character==192 || character==193){
+    if(pid && pid==graphics_owner && process_table[pid].window_callback && !wm_stage)
+      enqueue_user_event(pid,0xa7500000u+(character-192));
+    return 0;
+  }
+  if(character>=245 && character<=254){
+    if(!pid && desktop_idle){enqueue_keyboard_word(character);return 0;}
+    if(!pid || pid!=graphics_owner || !process_table[pid].window_callback ||
+       wm_stage || wm_overlay || command_slot)return 0;
+    unsigned action=shortcut_action(character-244);
+    if(action)enqueue_user_event(pid,0xa7400000u+action);
     return 0;
   }
   if(pid && character==26u && pid!=kernel_admin_owner && !wm_find(pid)) { detach_console(pid);return 0u; }
@@ -785,10 +830,12 @@ static void initialize_user_process(aurora_word_t pid, aurora_word_t entry,
   }
   user_fault_vector = user_exit_code = 0u;
   user->valid = 1u;
+  ++task_generation[pid];
   if(pid>=process_scan_end) process_scan_end=pid+1u;
   if(pid>=process_report_end) process_report_end=pid+1u;
 }
 
+static aurora_status_t admin_string(aurora_word_t,aurora_word_t *,aurora_word_t);
 #include "shell.h"
 #include "file_api.h"
 #include "opus.h"
@@ -844,10 +891,16 @@ aurora_schedule_from_tick(aurora_word_t stack_top, aurora_word_t tick,aurora_wor
    * loop does not poll timer or reschedule a blocked user. Unsigned subtraction
    * handles the millisecond timer wrapping through zero. */
   if(tick) {
-    ++perf_ticks;++tick_samples[current_process];
+    ++perf_ticks;++tick_samples[current_process];perf_cycles+=tick_cycles_current;
     if(mouse_client && mouse_client==graphics_owner && !mouse_pending){
       unsigned sample=aurora.Read(0x04000001u);
       unsigned buttons=sample&0x700000u;
+      if(sample!=mouse_last){
+        mouse_last=sample;
+        volatile aurora_process_context *dst=&process_table[mouse_client];
+        if(dst->waiting && dst->sleep_ms){dst->sleep_ms=dst->waiting=0;tick_policy_dirty=1;}
+        else if(buttons&~mouse_buttons)dst->wake_pending=1;
+      }
       if((sample&0x800000u) && (buttons&~mouse_buttons)){
         unsigned x=sample%1024,y=sample/1024%1024,left=wm_live_xy%1024,top=wm_live_xy/1024;
         volatile aurora_process_context *client=&process_table[mouse_client];
@@ -1230,6 +1283,7 @@ aurora_status_t kernel_syscall_dispatch(aurora_word_t request,
                                         aurora_word_t arg1,
                                         aurora_word_t arg2) {
   volatile aurora_process_context *user = &process_table[current_process];
+  ++perf_calls;
   /* All resource ownership decisions and syscalls execute with IE clear. */
   if(request==AURORA_SYSCALL_WINDOW) {
     if(arg0==36)return command_slot && command_child==current_process;
@@ -1394,7 +1448,7 @@ aurora_status_t kernel_syscall_dispatch(aurora_word_t request,
       point=mouse_pending;mouse_pending=0;
     }else{
       point=aurora.Read(0x04000001u);
-      mouse_buttons=point&0x700000u;
+      mouse_last=point;mouse_buttons=point&0x700000u;
       mouse_client=current_process;mouse_pending=0;
     }
     if(!(point&0x800000u) || (point&1023u)>=864u || ((point>>10)&1023u)>=576u) return 0;
@@ -1571,19 +1625,21 @@ __attribute__((noinline,used)) static aurora_status_t kernel_fast_putchar(aurora
  * Every C callee restores KFP under the normal ABI; IRQs remain masked. */
 __attribute__((noinline,used)) static aurora_status_t
 kernel_fast_syscall(aurora_word_t request, aurora_word_t a, aurora_word_t b, aurora_word_t c) {
+  ++perf_calls;
   if(request==AURORA_SYSCALL_WINDOW){
     unsigned pid=current_process;
     if(pid && process_table[pid].background && a==21 && wm_live_client(pid))return wm_call(a,b,c);
     if(!pid || graphics_owner!=pid || user_console || (foreground[0]!=pid && !terminal_renderer(pid)) ||
        display_mode[pid]!=2 || session_uid[9]!=process_uid[pid] || !wm_find(pid) || a!=21)
       return AURORA_EPERM;
-    return wm_text(b,c);
+    ++perf_draws;return wm_text(b,c);
   }
   if(request==AURORA_SYSCALL_CONSOLE_WRITE)
     return kernel_console_write(a,b,process_table[current_process].background);
   /* First acquisition/handoff and denied accesses use the original checks.
    * Once owned, retain all descriptor/span/device bounds in the same helpers. */
-  if(!current_process || graphics_owner!=current_process || user_console) return kernel_syscall_dispatch(request,a,b,c);
+  if(!current_process || graphics_owner!=current_process || user_console){--perf_calls;return kernel_syscall_dispatch(request,a,b,c);}
+  if(request!=AURORA_SYSCALL_GRAPHICS_BUSY)++perf_draws;
   if(request==AURORA_SYSCALL_GRAPHICS_BUSY) return aurora.Read(AURORA_GRAPHICS_STATUS_DEVICE)!=0u;
   if(request==AURORA_SYSCALL_GRAPHICS_RECT16) return kernel_graphics_fill_rect(a,b,c);
   return kernel_graphics_bitmap(a,b,c,request==AURORA_SYSCALL_GRAPHICS_IMAGE?1u:2u);

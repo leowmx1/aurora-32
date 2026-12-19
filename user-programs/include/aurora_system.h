@@ -5,12 +5,29 @@
 #include "aurora_fs.h"
 
 #ifdef AURORA_PANEL
+#include "aurora_zh.h"
 static volatile int ui_active;
 static void ui_emit(unsigned c);
 static void ui_int(int n);
 static int ui_write(const unsigned *text,unsigned n);
 #endif
 static inline const char *aurora_error_text(int status) {
+#ifdef AURORA_PANEL
+  if(ui_active && ui_chinese){
+  if(status==AURORA_EINVAL) return Z_INVALID_ARGUMENT_PATH_OR_FILE_TYPE;
+  if(status==AURORA_EAGAIN) return Z_RESOURCE_UNAVAILABLE_OR_IN_USE_TRY_AGAIN;
+  if(status==AURORA_ENOSYS) return Z_UNSUPPORTED_SYSTEM_CALL;
+  if(status==AURORA_EFAULT) return Z_INVALID_USER_BUFFER_OR_ADDRESS_RANGE;
+  if(status==AURORA_EBUSY) return Z_DEVICE_OR_FILESYSTEM_BUSY_RETRY_LATER;
+  if(status==AURORA_ENOENT) return Z_FILE_OR_DIRECTORY_NOT_FOUND;
+  if(status==AURORA_EIO) return Z_I_O_FAILED_OR_DATA_VERIFICATION_FAILED;
+  if(status==AURORA_ENOSPC) return Z_INSUFFICIENT_STORAGE_OR_FILE_CAPACITY;
+  if(status==AURORA_EPERM) return Z_PERMISSION_DENIED_OR_OPERATION_RESTRICTED;
+  if(status==AURORA_EEXIST) return Z_DESTINATION_ALREADY_EXISTS;
+  if(status==AURORA_ELOCKED) return Z_FILE_LOCKED_CLOSE_THE_EDITOR_OR_RELEASE_THE_LOCK;
+  return Z_UNEXPECTED_SYSTEM_RESULT;
+  }
+#endif
   if(status==AURORA_EINVAL) return "Invalid argument, path or file type";
   if(status==AURORA_EAGAIN) return "Resource unavailable or in use. Try again";
   if(status==AURORA_ENOSYS) return "Unsupported system call";

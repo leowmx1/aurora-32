@@ -2012,7 +2012,7 @@ list:                                   ; @list
 	pushfp
 	stf
 	osp	r14
-	ldi	r15, 0x00000018
+	ldi	r15, 0x0000001d
 	add	r14, r15, r14
 	lsp	r14
 	ofp	r14
@@ -2038,28 +2038,32 @@ list:                                   ; @list
 	ofp	r14
 	ist	r9, r14                         ; 4-byte Folded Spill
 	ldi	r1, 0x81000231
-	ldi	r5, 0x00000000
+	ldi	r6, 0x00000000
 	ldi	r0, 0x0000001f
-	mov	r5, r2
-	mov	r5, r3
+	mov	r6, r2
+	mov	r6, r3
+	ofp	r14
+	ldi	r15, 0x0000000d
+	add	r14, r15, r14
+	ist	r0, r14                         ; 4-byte Folded Spill
 	;APP
 	int	0x00000002
 
 	;NO_APP
-	mov	r0, r6
+	mov	r0, r7
 	ldi	r0, 0xfffffffb
 	ofp	r14
 	ldi	r15, 0x00000009
 	add	r14, r15, r14
 	ist	r0, r14                         ; 4-byte Folded Spill
-	push	r6
+	push	r7
 	push	r0
-	cmp	r6, r0
-	ldi	r0, 0x0000ea60
+	cmp	r7, r0
+	ldi	r8, 0x0000ea60
 	ofp	r14
-	ldi	r15, 0x00000006
+	ldi	r15, 0x0000000a
 	add	r14, r15, r14
-	ist	r0, r14                         ; 4-byte Folded Spill
+	ist	r8, r14                         ; 4-byte Folded Spill
 	pop	r15
 	pop	r14
 	cmp	r14, r15
@@ -2078,7 +2082,7 @@ list:                                   ; @list
 	ldi	r12, 0x00000004
 	ldi	r13, 0x81000231
 	ldi	r4, 0x0000001f
-	ldi	r7, 0xfffffffb
+	ldi	r5, 0xfffffffb
 .LBB3_2:                                ; =>This Inner Loop Header: Depth=1
 	mov	r2, r1
 	mov	r2, r3
@@ -2093,8 +2097,8 @@ list:                                   ; @list
 	int	0x00000002
 
 	;NO_APP
-	mov	r0, r6
-	cmp	r6, r7
+	mov	r0, r7
+	cmp	r7, r5
 	jcc	nz, .LBB3_5+8589934592
 ; %bb.3:                                ;   in Loop: Header=BB3_2 Depth=1
 	mov	r2, r1
@@ -2105,27 +2109,31 @@ list:                                   ; @list
 
 	;NO_APP
 	sub	r0, r11, r0
-	ofp	r14
-	ldi	r15, 0x00000006
-	ldo	r14, r15, r1                    ; 4-byte Folded Reload
-	cmp	r0, r1
+	cmp	r0, r8
 	jcc	c, .LBB3_2+8589934592
 ; %bb.4:
-	mov	r7, r6
+	mov	r5, r7
 .LBB3_5:
-	mov	r6, r0
+	mov	r7, r0
 	call	error+8589934592
-	cmp	r0, r5
-	jcc	nz, .LBB3_108+8589934592
+	cmp	r0, r6
+	ofp	r14
+	ldi	r15, 0x0000000d
+	ldo	r14, r15, r11                   ; 4-byte Folded Reload
+	jcc	nz, .LBB3_123+8589934592
 ; %bb.6:
 	ldi	r1, 0x00000004
-	ldi	r9, 0x810002c7
+	ldi	r5, 0x810002c7
 	ldi	r0, 0x00000025
 	ofp	r14
-	ldi	r15, 0x0000000a
+	ldi	r15, 0x0000000c
 	add	r14, r15, r14
 	ist	r0, r14                         ; 4-byte Folded Spill
-	ldi	r11, 0x7efffd3e
+	ldi	r0, 0x7efffd3e
+	ofp	r14
+	ldi	r15, 0x00000012
+	add	r14, r15, r14
+	ist	r0, r14                         ; 4-byte Folded Spill
 	ldi	r0, 0x0000001e
 	ofp	r14
 	ldi	r15, 0x00000007
@@ -2133,44 +2141,57 @@ list:                                   ; @list
 	ist	r0, r14                         ; 4-byte Folded Spill
 	ldi	r0, 0x0000000a
 	ofp	r14
-	ldi	r15, 0x0000000e
+	ldi	r15, 0x00000013
 	add	r14, r15, r14
 	ist	r0, r14                         ; 4-byte Folded Spill
 	ofp	r14
 	ldi	r15, 0x00000008
 	add	r14, r15, r14
 	ist	r1, r14                         ; 4-byte Folded Spill
-	mov	r5, r2
 	ofp	r14
-	ldi	r15, 0x0000000f
-	add	r14, r15, r14
-	ist	r11, r14                        ; 4-byte Folded Spill
-	ldi	r8, 0x00000001
-	jmp	.LBB3_7+8589934592
-.LBB3_29:                               ;   in Loop: Header=BB3_7 Depth=1
-	ofp	r14
-	ldi	r15, 0x0000000a
-	ldo	r14, r15, r0                    ; 4-byte Folded Reload
-	add	r9, r0, r9
-	add	r2, r8, r2
-	ldi	r7, 0x00000080
-	cmp	r2, r7
-	mov	r4, r1
-	jcc	z, .LBB3_30+8589934592
-.LBB3_7:                                ; =>This Loop Header: Depth=1
-                                        ;     Child Loop BB3_9 Depth 2
-                                        ;     Child Loop BB3_21 Depth 2
-                                        ;     Child Loop BB3_26 Depth 2
-	ofp	r14
-	ldi	r15, 0x0000000c
+	ldi	r15, 0x00000010
 	add	r14, r15, r14
 	ist	r1, r14                         ; 4-byte Folded Spill
+	mov	r6, r2
+	ldi	r9, 0x00000001
+	jmp	.LBB3_7+8589934592
+.LBB3_37:                               ;   in Loop: Header=BB3_7 Depth=1
 	ofp	r14
-	ldi	r15, 0x0000000a
+	ldi	r15, 0x0000000c
+	ldo	r14, r15, r0                    ; 4-byte Folded Reload
+	add	r5, r0, r5
+	ofp	r14
+	ldi	r15, 0x00000006
+	ldo	r14, r15, r2                    ; 4-byte Folded Reload
+	add	r2, r9, r2
+	push	r2
+	push	r10
+	cmp	r2, r10
+	ofp	r14
+	ldi	r15, 0x00000010
+	add	r14, r15, r14
+	ist	r4, r14                         ; 4-byte Folded Spill
+	pop	r15
+	pop	r14
+	cmp	r14, r15
+	jcc	z, .LBB3_38+8589934592
+.LBB3_7:                                ; =>This Loop Header: Depth=1
+                                        ;     Child Loop BB3_9 Depth 2
+                                        ;     Child Loop BB3_22 Depth 2
+                                        ;     Child Loop BB3_27 Depth 2
+	ofp	r14
+	ldi	r15, 0x0000000c
 	ldo	r14, r15, r0                    ; 4-byte Folded Reload
 	mul	r2, r0, r12
-	sub	r12, r11, r10
-	mov	r6, r1
+	ofp	r14
+	ldi	r15, 0x00000012
+	ldo	r14, r15, r0                    ; 4-byte Folded Reload
+	sub	r12, r0, r10
+	mov	r7, r1
+	ofp	r14
+	ldi	r15, 0x00000006
+	add	r14, r15, r14
+	ist	r2, r14                         ; 4-byte Folded Spill
 	mov	r10, r3
 	ofp	r14
 	ldi	r15, 0x00000007
@@ -2186,36 +2207,49 @@ list:                                   ; @list
 	push	r4
 	cmp	r0, r4
 	ldi	r13, 0x7efffd3d
-	mov	r2, r7
+	ldi	r3, 0x00000002
+	ldi	r1, 0xffffff80
 	ofp	r14
-	ldi	r15, 0x0000000d
+	ldi	r15, 0x0000000e
 	add	r14, r15, r14
-	ist	r13, r14                        ; 4-byte Folded Spill
+	ist	r1, r14                         ; 4-byte Folded Spill
+	ldi	r1, 0x000000bf
+	ofp	r14
+	ldi	r15, 0x0000000f
+	add	r14, r15, r14
+	ist	r1, r14                         ; 4-byte Folded Spill
 	ofp	r14
 	ldi	r15, 0x0000000b
 	add	r14, r15, r14
-	ist	r7, r14                         ; 4-byte Folded Spill
+	ist	r3, r14                         ; 4-byte Folded Spill
+	ofp	r14
+	ldi	r15, 0x00000011
+	add	r14, r15, r14
+	ist	r13, r14                        ; 4-byte Folded Spill
 	pop	r15
 	pop	r14
 	cmp	r14, r15
 	jcc	nz, .LBB3_11+8589934592
 ; %bb.8:                                ;   in Loop: Header=BB3_7 Depth=1
-	mov	r5, r1
-	mov	r5, r2
-	mov	r5, r3
+	mov	r6, r1
+	mov	r6, r2
+	mov	r6, r3
 	ofp	r14
-	ldi	r15, 0x0000000e
+	ldi	r15, 0x00000013
 	ldo	r14, r15, r0                    ; 4-byte Folded Reload
 	;APP
 	int	0x00000002
 
 	;NO_APP
 	mov	r0, r11
+	ofp	r14
+	ldi	r15, 0x0000000a
+	ldo	r14, r15, r8                    ; 4-byte Folded Reload
 .LBB3_9:                                ;   Parent Loop BB3_7 Depth=1
                                         ; =>  This Inner Loop Header: Depth=2
-	mov	r5, r1
-	mov	r5, r2
-	mov	r5, r3
+	mov	r6, r1
+	mov	r6, r2
+	mov	r6, r3
 	ofp	r14
 	ldi	r15, 0x00000008
 	ldo	r14, r15, r0                    ; 4-byte Folded Reload
@@ -2223,8 +2257,10 @@ list:                                   ; @list
 	int	0x00000002
 
 	;NO_APP
-	mov	r6, r1
-	mov	r7, r2
+	mov	r7, r1
+	ofp	r14
+	ldi	r15, 0x00000006
+	ldo	r14, r15, r2                    ; 4-byte Folded Reload
 	mov	r10, r3
 	ofp	r14
 	ldi	r15, 0x00000007
@@ -2245,40 +2281,51 @@ list:                                   ; @list
 
 	;NO_APP
 	sub	r0, r11, r0
-	ofp	r14
-	ldi	r15, 0x00000006
-	ldo	r14, r15, r1                    ; 4-byte Folded Reload
-	cmp	r0, r1
+	cmp	r0, r8
 	jcc	c, .LBB3_9+8589934592
 	jmp	.LBB3_15+8589934592
 .LBB3_10:                               ;   in Loop: Header=BB3_7 Depth=1
 	ofp	r14
-	ldi	r15, 0x0000000f
+	ldi	r15, 0x0000000d
 	ldo	r14, r15, r11                   ; 4-byte Folded Reload
+	ofp	r14
+	ldi	r15, 0x0000000b
+	ldo	r14, r15, r3                    ; 4-byte Folded Reload
 .LBB3_11:                               ;   in Loop: Header=BB3_7 Depth=1
-	ldi	r7, 0x00000000
-	cmp	r0, r7
+	ldi	r8, 0x00000000
+	cmp	r0, r8
 	jcc	le, .LBB3_16+8589934592
 ; %bb.12:                               ;   in Loop: Header=BB3_7 Depth=1
 	sub	r12, r13, r0
 	ild	r4, r0
-	cmp	r4, r8
+	cmp	r4, r9
 	jcc	z, .LBB3_13+8589934592
 ; %bb.17:                               ;   in Loop: Header=BB3_7 Depth=1
 	ldi	r0, 0x00000003
 	cmp	r4, r0
-	jcc	nz, .LBB3_19+8589934592
+	ofp	r14
+	ldi	r15, 0x0000000e
+	ldo	r14, r15, r12                   ; 4-byte Folded Reload
+	ofp	r14
+	ldi	r15, 0x0000000f
+	ldo	r14, r15, r13                   ; 4-byte Folded Reload
+	jcc	nz, .LBB3_20+8589934592
 ; %bb.18:                               ;   in Loop: Header=BB3_7 Depth=1
 	ldi	r4, 0x00000008
+	jmp	.LBB3_19+8589934592
 .LBB3_13:                               ;   in Loop: Header=BB3_7 Depth=1
 	ofp	r14
-	ldi	r15, 0x0000000b
-	ldo	r14, r15, r1                    ; 4-byte Folded Reload
+	ldi	r15, 0x0000000e
+	ldo	r14, r15, r12                   ; 4-byte Folded Reload
 	ofp	r14
-	ldi	r15, 0x0000000c
-	ldo	r14, r15, r3                    ; 4-byte Folded Reload
-	jmp	.LBB3_25+8589934592
+	ldi	r15, 0x0000000f
+	ldo	r14, r15, r13                   ; 4-byte Folded Reload
 .LBB3_19:                               ;   in Loop: Header=BB3_7 Depth=1
+	ofp	r14
+	ldi	r15, 0x00000006
+	ldo	r14, r15, r1                    ; 4-byte Folded Reload
+	jmp	.LBB3_26+8589934592
+.LBB3_20:                               ;   in Loop: Header=BB3_7 Depth=1
 	ild	r10, r10
 	ldi	r12, 0x00000000
 	ldi	r0, 0x0000002c
@@ -2297,14 +2344,14 @@ list:                                   ; @list
 	push	r0
 	cmp	r4, r0
 	ofp	r14
-	ldi	r15, 0x00000010
+	ldi	r15, 0x00000014
 	add	r14, r15, r14
 	ist	r12, r14                        ; 4-byte Folded Spill
 	pop	r15
 	pop	r14
 	cmp	r14, r15
-	jcc	nz, .LBB3_24+8589934592
-; %bb.20:                               ;   in Loop: Header=BB3_7 Depth=1
+	jcc	nz, .LBB3_25+8589934592
+; %bb.21:                               ;   in Loop: Header=BB3_7 Depth=1
 	ldi	r1, 0x00000000
 	ldi	r0, 0x0000000a
 	mov	r1, r2
@@ -2314,7 +2361,7 @@ list:                                   ; @list
 
 	;NO_APP
 	mov	r0, r11
-.LBB3_21:                               ;   Parent Loop BB3_7 Depth=1
+.LBB3_22:                               ;   Parent Loop BB3_7 Depth=1
                                         ; =>  This Inner Loop Header: Depth=2
 	ldi	r2, 0x00000000
 	ldi	r0, 0x00000004
@@ -2335,8 +2382,8 @@ list:                                   ; @list
 	ldi	r15, 0x00000009
 	ldo	r14, r15, r0                    ; 4-byte Folded Reload
 	cmp	r4, r0
-	jcc	nz, .LBB3_24+8589934592
-; %bb.22:                               ;   in Loop: Header=BB3_21 Depth=2
+	jcc	nz, .LBB3_25+8589934592
+; %bb.23:                               ;   in Loop: Header=BB3_22 Depth=2
 	ldi	r1, 0x00000000
 	ldi	r0, 0x0000000a
 	mov	r1, r2
@@ -2347,51 +2394,82 @@ list:                                   ; @list
 	;NO_APP
 	sub	r0, r11, r0
 	ofp	r14
-	ldi	r15, 0x00000006
+	ldi	r15, 0x0000000a
 	ldo	r14, r15, r1                    ; 4-byte Folded Reload
 	cmp	r0, r1
-	jcc	c, .LBB3_21+8589934592
-; %bb.23:                               ;   in Loop: Header=BB3_7 Depth=1
+	jcc	c, .LBB3_22+8589934592
+; %bb.24:                               ;   in Loop: Header=BB3_7 Depth=1
 	ofp	r14
 	ldi	r15, 0x00000009
 	ldo	r14, r15, r4                    ; 4-byte Folded Reload
-.LBB3_24:                               ;   in Loop: Header=BB3_7 Depth=1
+.LBB3_25:                               ;   in Loop: Header=BB3_7 Depth=1
 	mov	r4, r0
 	call	error+8589934592
 	ofp	r14
-	ldi	r15, 0x00000010
+	ldi	r15, 0x00000014
 	ldo	r14, r15, r1                    ; 4-byte Folded Reload
 	cmp	r0, r1
 	ofp	r14
-	ldi	r15, 0x0000000b
-	ldo	r14, r15, r1                    ; 4-byte Folded Reload
+	ldi	r15, 0x0000000d
+	ldo	r14, r15, r11                   ; 4-byte Folded Reload
 	ofp	r14
-	ldi	r15, 0x0000000c
+	ldi	r15, 0x0000000b
 	ldo	r14, r15, r3                    ; 4-byte Folded Reload
 	ofp	r14
+	ldi	r15, 0x0000000e
+	ldo	r14, r15, r12                   ; 4-byte Folded Reload
+	ofp	r14
 	ldi	r15, 0x0000000f
-	ldo	r14, r15, r11                   ; 4-byte Folded Reload
-	jcc	nz, .LBB3_108+8589934592
-.LBB3_25:                               ;   in Loop: Header=BB3_7 Depth=1
+	ldo	r14, r15, r13                   ; 4-byte Folded Reload
+	ofp	r14
+	ldi	r15, 0x00000006
+	ldo	r14, r15, r1                    ; 4-byte Folded Reload
+	jcc	nz, .LBB3_123+8589934592
+.LBB3_26:                               ;   in Loop: Header=BB3_7 Depth=1
+	ldi	r10, 0x00000080
 	ldi	r0, 0x7effeabe
-	mov	r1, r2
 	sub	r1, r0, r0
 	ist	r4, r0
-	ldi	r4, 0xffffffff
-.LBB3_26:                               ;   Parent Loop BB3_7 Depth=1
+	mov	r8, r1
+	mov	r8, r0
+	jmp	.LBB3_27+8589934592
+.LBB3_34:                               ;   in Loop: Header=BB3_27 Depth=2
+	add	r0, r9, r0
+	cmp	r0, r11
+	mov	r4, r1
+	jcc	z, .LBB3_35+8589934592
+.LBB3_27:                               ;   Parent Loop BB3_7 Depth=1
                                         ; =>  This Inner Loop Header: Depth=2
-	add	r9, r4, r0
-	add	r4, r8, r4
-	add	r0, r8, r0
-	ild	r0, r0
-	cmp	r0, r7
-	jcc	nz, .LBB3_26+8589934592
-; %bb.27:                               ;   in Loop: Header=BB3_7 Depth=1
-	cmp	r4, r3
-	jcc	b, .LBB3_29+8589934592
-; %bb.28:                               ;   in Loop: Header=BB3_7 Depth=1
-	mov	r3, r4
-	jmp	.LBB3_29+8589934592
+	add	r5, r0, r2
+	ild	r2, r2
+	cmp	r2, r8
+	jcc	z, .LBB3_28+8589934592
+; %bb.29:                               ;   in Loop: Header=BB3_27 Depth=2
+	cmp	r2, r13
+	jcc	nb, .LBB3_31+8589934592
+; %bb.30:                               ;   in Loop: Header=BB3_27 Depth=2
+	add	r1, r3, r4
+	jmp	.LBB3_32+8589934592
+.LBB3_31:                               ;   in Loop: Header=BB3_27 Depth=2
+	mov	r1, r4
+.LBB3_32:                               ;   in Loop: Header=BB3_27 Depth=2
+	and	r2, r12, r2
+	cmp	r2, r10
+	jcc	z, .LBB3_34+8589934592
+; %bb.33:                               ;   in Loop: Header=BB3_27 Depth=2
+	add	r1, r9, r4
+	jmp	.LBB3_34+8589934592
+.LBB3_28:                               ;   in Loop: Header=BB3_7 Depth=1
+	mov	r1, r4
+.LBB3_35:                               ;   in Loop: Header=BB3_7 Depth=1
+	ofp	r14
+	ldi	r15, 0x00000010
+	ldo	r14, r15, r0                    ; 4-byte Folded Reload
+	cmp	r4, r0
+	jcc	b, .LBB3_37+8589934592
+; %bb.36:                               ;   in Loop: Header=BB3_7 Depth=1
+	mov	r0, r4
+	jmp	.LBB3_37+8589934592
 .LBB3_15:
 	ldi	r0, 0xfffffffb
 .LBB3_16:
@@ -2399,28 +2477,36 @@ list:                                   ; @list
 	ldi	r1, 0x00000000
 	cmp	r0, r1
 	ofp	r14
-	ldi	r15, 0x0000000b
-	ldo	r14, r15, r7                    ; 4-byte Folded Reload
+	ldi	r15, 0x00000006
+	ldo	r14, r15, r10                   ; 4-byte Folded Reload
 	ofp	r14
-	ldi	r15, 0x0000000c
+	ldi	r15, 0x00000010
 	ldo	r14, r15, r4                    ; 4-byte Folded Reload
-	jcc	nz, .LBB3_108+8589934592
-.LBB3_30:
-	ldi	r1, 0x810015f3
-	ild	r0, r1
-	ldi	r2, 0x00000000
-	push	r0
-	push	r2
-	cmp	r0, r2
-	ldi	r0, 0x81001682
+	jcc	nz, .LBB3_123+8589934592
+.LBB3_38:
+	ldi	r0, 0x810015f3
 	ofp	r14
-	ldi	r15, 0x00000007
+	ldi	r15, 0x00000016
 	add	r14, r15, r14
 	ist	r0, r14                         ; 4-byte Folded Spill
-	ldi	r5, 0x00000040
-	ldi	r0, 0x81001683
+	ild	r0, r0
+	ldi	r6, 0x00000000
+	push	r0
+	push	r6
+	cmp	r0, r6
+	ldi	r0, 0x81001682
 	ofp	r14
 	ldi	r15, 0x00000008
+	add	r14, r15, r14
+	ist	r0, r14                         ; 4-byte Folded Spill
+	ldi	r0, 0x00000040
+	ofp	r14
+	ldi	r15, 0x00000009
+	add	r14, r15, r14
+	ist	r0, r14                         ; 4-byte Folded Spill
+	ldi	r0, 0x81001683
+	ofp	r14
+	ldi	r15, 0x0000000a
 	add	r14, r15, r14
 	ist	r0, r14                         ; 4-byte Folded Spill
 	ldi	r0, 0x7effe9be
@@ -2428,378 +2514,426 @@ list:                                   ; @list
 	ldi	r15, 0x00000006
 	add	r14, r15, r14
 	ist	r0, r14                         ; 4-byte Folded Spill
-	ldi	r6, 0x00000020
+	ldi	r7, 0x00000020
 	ofp	r14
-	ldi	r15, 0x00000015
+	ldi	r15, 0x00000018
 	add	r14, r15, r14
-	ist	r7, r14                         ; 4-byte Folded Spill
+	ist	r10, r14                        ; 4-byte Folded Spill
 	ofp	r14
-	ldi	r15, 0x00000011
+	ldi	r15, 0x00000007
 	add	r14, r15, r14
-	ist	r1, r14                         ; 4-byte Folded Spill
-	ofp	r14
-	ldi	r15, 0x00000009
-	add	r14, r15, r14
-	ist	r2, r14                         ; 4-byte Folded Spill
+	ist	r6, r14                         ; 4-byte Folded Spill
 	pop	r15
 	pop	r14
 	cmp	r14, r15
-	jcc	z, .LBB3_31+8589934592
-; %bb.44:
-	cmp	r7, r2
-	jcc	nz, .LBB3_45+8589934592
-	jmp	.LBB3_108+8589934592
-.LBB3_31:
+	jcc	z, .LBB3_39+8589934592
+; %bb.52:
+	cmp	r10, r6
+	jcc	nz, .LBB3_53+8589934592
+	jmp	.LBB3_123+8589934592
+.LBB3_39:
 	ldi	r0, 0x81001642
 	ldi	r1, 0x81000024
 	call	__aurora_buffer_words+8589934592
 	ofp	r14
-	ldi	r15, 0x00000007
-	ldo	r14, r15, r10                   ; 4-byte Folded Reload
-	ldi	r0, 0x00000004
-	sub	r4, r0, r7
-	ldi	r9, 0x00000000
-	cmp	r7, r9
-	jcc	z, .LBB3_43+8589934592
-; %bb.32:
-	ldi	r0, 0x81001642
-	ofp	r14
-	ldi	r15, 0x0000000b
-	add	r14, r15, r14
-	ist	r0, r14                         ; 4-byte Folded Spill
-.LBB3_33:                               ; =>This Loop Header: Depth=1
-                                        ;     Child Loop BB3_41 Depth 2
-	ild	r0, r10
-	cmp	r0, r5
-	jcc	c, .LBB3_38+8589934592
-; %bb.34:                               ;   in Loop: Header=BB3_33 Depth=1
-	ofp	r14
-	ldi	r15, 0x0000000b
-	ldo	r14, r15, r0                    ; 4-byte Folded Reload
-	call	__aurora_buffer_flush+8589934592
+	ldi	r15, 0x00000009
+	ldo	r14, r15, r11                   ; 4-byte Folded Reload
 	ofp	r14
 	ldi	r15, 0x00000008
+	ldo	r14, r15, r10                   ; 4-byte Folded Reload
+	ldi	r0, 0x00000004
+	sub	r4, r0, r8
+	ldi	r5, 0x00000000
+	cmp	r8, r5
+	jcc	z, .LBB3_51+8589934592
+; %bb.40:
+	ldi	r6, 0x81001642
+.LBB3_41:                               ; =>This Loop Header: Depth=1
+                                        ;     Child Loop BB3_49 Depth 2
+	ild	r0, r10
+	cmp	r0, r11
+	jcc	c, .LBB3_46+8589934592
+; %bb.42:                               ;   in Loop: Header=BB3_41 Depth=1
+	mov	r6, r0
+	call	__aurora_buffer_flush+8589934592
+	ofp	r14
+	ldi	r15, 0x0000000a
 	ldo	r14, r15, r0                    ; 4-byte Folded Reload
 	ild	r0, r0
-	cmp	r0, r9
-	jcc	nz, .LBB3_35+8589934592
-; %bb.37:                               ;   in Loop: Header=BB3_33 Depth=1
+	cmp	r0, r5
+	jcc	nz, .LBB3_43+8589934592
+; %bb.45:                               ;   in Loop: Header=BB3_41 Depth=1
 	ofp	r14
-	ldi	r15, 0x00000007
+	ldi	r15, 0x00000008
 	ldo	r14, r15, r10                   ; 4-byte Folded Reload
 	ild	r0, r10
-	cmp	r0, r5
-	jcc	nc, .LBB3_109+8589934592
-.LBB3_38:                               ;   in Loop: Header=BB3_33 Depth=1
-	sub	r5, r0, r1
-	cmp	r1, r7
-	jcc	c, .LBB3_40+8589934592
-; %bb.39:                               ;   in Loop: Header=BB3_33 Depth=1
-	mov	r7, r1
-.LBB3_40:                               ;   in Loop: Header=BB3_33 Depth=1
+	ofp	r14
+	ldi	r15, 0x00000009
+	ldo	r14, r15, r11                   ; 4-byte Folded Reload
+	cmp	r0, r11
+	jcc	nc, .LBB3_124+8589934592
+.LBB3_46:                               ;   in Loop: Header=BB3_41 Depth=1
+	sub	r11, r0, r1
+	cmp	r1, r8
+	jcc	c, .LBB3_48+8589934592
+; %bb.47:                               ;   in Loop: Header=BB3_41 Depth=1
+	mov	r8, r1
+.LBB3_48:                               ;   in Loop: Header=BB3_41 Depth=1
 	ofp	r14
 	ldi	r15, 0x00000006
 	ldo	r14, r15, r2                    ; 4-byte Folded Reload
 	sub	r0, r2, r2
 	mov	r1, r3
-.LBB3_41:                               ;   Parent Loop BB3_33 Depth=1
+.LBB3_49:                               ;   Parent Loop BB3_41 Depth=1
                                         ; =>  This Inner Loop Header: Depth=2
-	ist	r6, r2
-	add	r2, r8, r2
-	sub	r3, r8, r3
-	cmp	r3, r9
-	jcc	nz, .LBB3_41+8589934592
-; %bb.42:                               ;   in Loop: Header=BB3_33 Depth=1
+	ist	r7, r2
+	add	r2, r9, r2
+	sub	r3, r9, r3
+	cmp	r3, r5
+	jcc	nz, .LBB3_49+8589934592
+; %bb.50:                               ;   in Loop: Header=BB3_41 Depth=1
 	add	r1, r0, r0
 	ist	r0, r10
-	sub	r7, r1, r7
-	cmp	r7, r9
-	jcc	nz, .LBB3_33+8589934592
-.LBB3_43:
+	sub	r8, r1, r8
+	cmp	r8, r5
+	jcc	nz, .LBB3_41+8589934592
+.LBB3_51:
 	ldi	r0, 0x81001642
 	ldi	r1, 0x81000029
 	call	__aurora_buffer_words+8589934592
 	ofp	r14
-	ldi	r15, 0x00000015
-	ldo	r14, r15, r7                    ; 4-byte Folded Reload
+	ldi	r15, 0x00000018
+	ldo	r14, r15, r10                   ; 4-byte Folded Reload
 	ofp	r14
-	ldi	r15, 0x00000009
-	ldo	r14, r15, r2                    ; 4-byte Folded Reload
-	cmp	r7, r2
-	jcc	z, .LBB3_108+8589934592
-.LBB3_45:
-	add	r4, r8, r0
-	ofp	r14
-	ldi	r15, 0x00000016
-	add	r14, r15, r14
-	ist	r0, r14                         ; 4-byte Folded Spill
+	ldi	r15, 0x00000007
+	ldo	r14, r15, r6                    ; 4-byte Folded Reload
+	cmp	r10, r6
+	jcc	z, .LBB3_123+8589934592
+.LBB3_53:
 	ldi	r0, 0x81001634
 	ofp	r14
-	ldi	r15, 0x0000000c
+	ldi	r15, 0x00000012
 	add	r14, r15, r14
 	ist	r0, r14                         ; 4-byte Folded Spill
 	ldi	r0, 0x81001626
 	ofp	r14
-	ldi	r15, 0x0000000f
+	ldi	r15, 0x00000014
 	add	r14, r15, r14
 	ist	r0, r14                         ; 4-byte Folded Spill
 	ldi	r0, 0x7efffd39
 	ofp	r14
-	ldi	r15, 0x00000013
+	ldi	r15, 0x00000019
 	add	r14, r15, r14
 	ist	r0, r14                         ; 4-byte Folded Spill
 	ldi	r0, 0x81001642
 	ofp	r14
-	ldi	r15, 0x00000010
+	ldi	r15, 0x00000015
 	add	r14, r15, r14
 	ist	r0, r14                         ; 4-byte Folded Spill
 	ldi	r0, 0x8100003c
 	ofp	r14
-	ldi	r15, 0x00000017
+	ldi	r15, 0x0000001b
 	add	r14, r15, r14
 	ist	r0, r14                         ; 4-byte Folded Spill
-	mov	r2, r3
-	jmp	.LBB3_46+8589934592
-.LBB3_50:                               ;   in Loop: Header=BB3_46 Depth=1
+	ldi	r0, 0x7effeabe
 	ofp	r14
-	ldi	r15, 0x00000012
+	ldi	r15, 0x0000001c
 	add	r14, r15, r14
-	ist	r11, r14                        ; 4-byte Folded Spill
+	ist	r0, r14                         ; 4-byte Folded Spill
+	mov	r6, r3
+	jmp	.LBB3_54+8589934592
+.LBB3_58:                               ;   in Loop: Header=BB3_54 Depth=1
 	ofp	r14
-	ldi	r15, 0x0000000b
+	ldi	r15, 0x00000017
+	add	r14, r15, r14
+	ist	r12, r14                        ; 4-byte Folded Spill
+	ofp	r14
+	ldi	r15, 0x00000010
 	add	r14, r15, r14
 	ist	r3, r14                         ; 4-byte Folded Spill
 	ofp	r14
-	ldi	r15, 0x00000013
+	ldi	r15, 0x00000019
 	ldo	r14, r15, r0                    ; 4-byte Folded Reload
-	sub	r9, r0, r4
+	sub	r8, r0, r5
 	ofp	r14
-	ldi	r15, 0x00000010
+	ldi	r15, 0x00000015
 	ldo	r14, r15, r0                    ; 4-byte Folded Reload
-	mov	r4, r1
+	mov	r5, r1
 	call	__aurora_buffer_words+8589934592
 	ofp	r14
-	ldi	r15, 0x00000009
-	ldo	r14, r15, r2                    ; 4-byte Folded Reload
-	ofp	r14
-	ldi	r15, 0x00000011
+	ldi	r15, 0x00000016
 	ldo	r14, r15, r0                    ; 4-byte Folded Reload
 	ild	r0, r0
-	cmp	r0, r2
-	jcc	z, .LBB3_51+8589934592
-.LBB3_106:                              ;   in Loop: Header=BB3_46 Depth=1
+	cmp	r0, r6
+	jcc	z, .LBB3_59+8589934592
+.LBB3_121:                              ;   in Loop: Header=BB3_54 Depth=1
 	ldi	r0, 0x81001642
 	ldi	r1, 0x8100001f
 	call	__aurora_buffer_words+8589934592
 	ofp	r14
-	ldi	r15, 0x00000009
-	ldo	r14, r15, r2                    ; 4-byte Folded Reload
+	ldi	r15, 0x00000018
+	ldo	r14, r15, r10                   ; 4-byte Folded Reload
 	ofp	r14
-	ldi	r15, 0x0000000b
+	ldi	r15, 0x00000007
+	ldo	r14, r15, r6                    ; 4-byte Folded Reload
+	ofp	r14
+	ldi	r15, 0x00000010
 	ldo	r14, r15, r3                    ; 4-byte Folded Reload
-.LBB3_107:                              ;   in Loop: Header=BB3_46 Depth=1
-	add	r3, r8, r3
-	cmp	r3, r7
-	jcc	z, .LBB3_108+8589934592
-.LBB3_46:                               ; =>This Loop Header: Depth=1
-                                        ;     Child Loop BB3_52 Depth 2
-                                        ;     Child Loop BB3_54 Depth 2
-                                        ;       Child Loop BB3_62 Depth 3
-                                        ;     Child Loop BB3_90 Depth 2
-                                        ;     Child Loop BB3_92 Depth 2
-                                        ;     Child Loop BB3_95 Depth 2
-                                        ;       Child Loop BB3_103 Depth 3
+.LBB3_122:                              ;   in Loop: Header=BB3_54 Depth=1
+	add	r3, r9, r3
+	cmp	r3, r10
+	jcc	z, .LBB3_123+8589934592
+.LBB3_54:                               ; =>This Loop Header: Depth=1
+                                        ;     Child Loop BB3_60 Depth 2
+                                        ;     Child Loop BB3_69 Depth 2
+                                        ;       Child Loop BB3_77 Depth 3
+                                        ;     Child Loop BB3_105 Depth 2
+                                        ;     Child Loop BB3_107 Depth 2
+                                        ;     Child Loop BB3_110 Depth 2
+                                        ;       Child Loop BB3_118 Depth 3
+	ofp	r14
+	ldi	r15, 0x00000012
+	ldo	r14, r15, r0                    ; 4-byte Folded Reload
+	ild	r0, r0
+	cmp	r0, r6
+	mov	r3, r12
+	jcc	z, .LBB3_56+8589934592
+; %bb.55:                               ;   in Loop: Header=BB3_54 Depth=1
+	not	r3, r0
+	add	r10, r0, r12
+.LBB3_56:                               ;   in Loop: Header=BB3_54 Depth=1
 	ofp	r14
 	ldi	r15, 0x0000000c
 	ldo	r14, r15, r0                    ; 4-byte Folded Reload
-	ild	r0, r0
-	cmp	r0, r2
-	mov	r3, r11
-	jcc	z, .LBB3_48+8589934592
-; %bb.47:                               ;   in Loop: Header=BB3_46 Depth=1
-	not	r3, r0
-	add	r7, r0, r11
-.LBB3_48:                               ;   in Loop: Header=BB3_46 Depth=1
+	mul	r12, r0, r8
 	ofp	r14
-	ldi	r15, 0x0000000a
-	ldo	r14, r15, r0                    ; 4-byte Folded Reload
-	mul	r11, r0, r9
-	ofp	r14
-	ldi	r15, 0x0000000f
+	ldi	r15, 0x00000014
 	ldo	r14, r15, r0                    ; 4-byte Folded Reload
 	ild	r0, r0
-	cmp	r0, r2
-	jcc	z, .LBB3_50+8589934592
-; %bb.49:                               ;   in Loop: Header=BB3_46 Depth=1
+	cmp	r0, r6
+	jcc	z, .LBB3_58+8589934592
+; %bb.57:                               ;   in Loop: Header=BB3_54 Depth=1
 	ofp	r14
-	ldi	r15, 0x0000000d
+	ldi	r15, 0x00000011
 	ldo	r14, r15, r0                    ; 4-byte Folded Reload
-	sub	r9, r0, r0
+	sub	r8, r0, r0
 	ild	r0, r0
 	ldi	r1, 0x00000003
 	cmp	r0, r1
-	jcc	z, .LBB3_50+8589934592
-	jmp	.LBB3_107+8589934592
-.LBB3_51:                               ;   in Loop: Header=BB3_46 Depth=1
+	jcc	z, .LBB3_58+8589934592
+	jmp	.LBB3_122+8589934592
+.LBB3_59:                               ;   in Loop: Header=BB3_54 Depth=1
 	ofp	r14
-	ldi	r15, 0x00000014
+	ldi	r15, 0x0000001a
 	add	r14, r15, r14
-	ist	r9, r14                         ; 4-byte Folded Spill
-	ofp	r14
-	ldi	r15, 0x00000016
-	ldo	r14, r15, r7                    ; 4-byte Folded Reload
-.LBB3_52:                               ;   Parent Loop BB3_46 Depth=1
-                                        ; =>  This Inner Loop Header: Depth=2
-	sub	r7, r8, r7
-	add	r4, r8, r0
-	ild	r1, r4
-	cmp	r1, r2
-	mov	r0, r4
-	jcc	nz, .LBB3_52+8589934592
-; %bb.53:                               ;   in Loop: Header=BB3_46 Depth=1
-	cmp	r7, r2
-	ofp	r14
-	ldi	r15, 0x0000000e
-	ldo	r14, r15, r9                    ; 4-byte Folded Reload
+	ist	r8, r14                         ; 4-byte Folded Spill
 	ofp	r14
 	ldi	r15, 0x00000007
+	ldo	r14, r15, r0                    ; 4-byte Folded Reload
+	mov	r0, r1
+	ofp	r14
+	ldi	r15, 0x0000000d
 	ldo	r14, r15, r11                   ; 4-byte Folded Reload
-	jcc	z, .LBB3_64+8589934592
-.LBB3_54:                               ;   Parent Loop BB3_46 Depth=1
+	ofp	r14
+	ldi	r15, 0x0000000e
+	ldo	r14, r15, r12                   ; 4-byte Folded Reload
+	ofp	r14
+	ldi	r15, 0x0000000f
+	ldo	r14, r15, r13                   ; 4-byte Folded Reload
+	jmp	.LBB3_60+8589934592
+.LBB3_67:                               ;   in Loop: Header=BB3_60 Depth=2
+	add	r0, r9, r0
+	cmp	r0, r11
+	mov	r2, r1
+	jcc	z, .LBB3_68+8589934592
+.LBB3_60:                               ;   Parent Loop BB3_54 Depth=1
+                                        ; =>  This Inner Loop Header: Depth=2
+	add	r5, r0, r2
+	ild	r3, r2
+	ofp	r14
+	ldi	r15, 0x00000007
+	ldo	r14, r15, r2                    ; 4-byte Folded Reload
+	cmp	r3, r2
+	jcc	z, .LBB3_61+8589934592
+; %bb.62:                               ;   in Loop: Header=BB3_60 Depth=2
+	cmp	r3, r13
+	jcc	nb, .LBB3_64+8589934592
+; %bb.63:                               ;   in Loop: Header=BB3_60 Depth=2
+	ofp	r14
+	ldi	r15, 0x0000000b
+	ldo	r14, r15, r2                    ; 4-byte Folded Reload
+	add	r1, r2, r2
+	jmp	.LBB3_65+8589934592
+.LBB3_64:                               ;   in Loop: Header=BB3_60 Depth=2
+	mov	r1, r2
+.LBB3_65:                               ;   in Loop: Header=BB3_60 Depth=2
+	and	r3, r12, r3
+	ldi	r10, 0x00000080
+	cmp	r3, r10
+	jcc	z, .LBB3_67+8589934592
+; %bb.66:                               ;   in Loop: Header=BB3_60 Depth=2
+	add	r1, r9, r2
+	jmp	.LBB3_67+8589934592
+.LBB3_61:                               ;   in Loop: Header=BB3_54 Depth=1
+	mov	r1, r2
+.LBB3_68:                               ;   in Loop: Header=BB3_54 Depth=1
+	sub	r4, r2, r5
+	ofp	r14
+	ldi	r15, 0x00000007
+	ldo	r14, r15, r0                    ; 4-byte Folded Reload
+	cmp	r5, r0
+	ofp	r14
+	ldi	r15, 0x00000013
+	ldo	r14, r15, r6                    ; 4-byte Folded Reload
+	ofp	r14
+	ldi	r15, 0x00000008
+	ldo	r14, r15, r11                   ; 4-byte Folded Reload
+	ofp	r14
+	ldi	r15, 0x00000009
+	ldo	r14, r15, r12                   ; 4-byte Folded Reload
+	jcc	z, .LBB3_79+8589934592
+.LBB3_69:                               ;   Parent Loop BB3_54 Depth=1
                                         ; =>  This Loop Header: Depth=2
-                                        ;       Child Loop BB3_62 Depth 3
+                                        ;       Child Loop BB3_77 Depth 3
 	ild	r0, r11
-	cmp	r0, r5
-	jcc	c, .LBB3_59+8589934592
-; %bb.55:                               ;   in Loop: Header=BB3_54 Depth=2
+	cmp	r0, r12
+	jcc	c, .LBB3_74+8589934592
+; %bb.70:                               ;   in Loop: Header=BB3_69 Depth=2
 	ldi	r0, 0x81001642
 	call	__aurora_buffer_flush+8589934592
 	ofp	r14
-	ldi	r15, 0x00000008
+	ldi	r15, 0x0000000a
 	ldo	r14, r15, r0                    ; 4-byte Folded Reload
 	ild	r0, r0
 	ldi	r1, 0x00000000
 	cmp	r0, r1
-	jcc	nz, .LBB3_56+8589934592
-; %bb.58:                               ;   in Loop: Header=BB3_54 Depth=2
+	jcc	nz, .LBB3_71+8589934592
+; %bb.73:                               ;   in Loop: Header=BB3_69 Depth=2
 	ofp	r14
-	ldi	r15, 0x00000007
+	ldi	r15, 0x00000008
 	ldo	r14, r15, r11                   ; 4-byte Folded Reload
 	ild	r0, r11
-	cmp	r0, r5
-	jcc	nc, .LBB3_109+8589934592
-.LBB3_59:                               ;   in Loop: Header=BB3_54 Depth=2
-	sub	r5, r0, r1
-	cmp	r1, r7
-	jcc	c, .LBB3_61+8589934592
-; %bb.60:                               ;   in Loop: Header=BB3_54 Depth=2
-	mov	r7, r1
-.LBB3_61:                               ;   in Loop: Header=BB3_54 Depth=2
+	ofp	r14
+	ldi	r15, 0x00000009
+	ldo	r14, r15, r12                   ; 4-byte Folded Reload
+	cmp	r0, r12
+	jcc	nc, .LBB3_124+8589934592
+.LBB3_74:                               ;   in Loop: Header=BB3_69 Depth=2
+	sub	r12, r0, r1
+	cmp	r1, r5
+	jcc	c, .LBB3_76+8589934592
+; %bb.75:                               ;   in Loop: Header=BB3_69 Depth=2
+	mov	r5, r1
+.LBB3_76:                               ;   in Loop: Header=BB3_69 Depth=2
 	ofp	r14
 	ldi	r15, 0x00000006
 	ldo	r14, r15, r2                    ; 4-byte Folded Reload
 	sub	r0, r2, r2
 	mov	r1, r3
-.LBB3_62:                               ;   Parent Loop BB3_46 Depth=1
-                                        ;     Parent Loop BB3_54 Depth=2
+.LBB3_77:                               ;   Parent Loop BB3_54 Depth=1
+                                        ;     Parent Loop BB3_69 Depth=2
                                         ; =>    This Inner Loop Header: Depth=3
-	ist	r6, r2
-	add	r2, r8, r2
-	sub	r3, r8, r3
+	ist	r7, r2
+	add	r2, r9, r2
+	sub	r3, r9, r3
 	ldi	r10, 0x00000000
 	cmp	r3, r10
-	jcc	nz, .LBB3_62+8589934592
-; %bb.63:                               ;   in Loop: Header=BB3_54 Depth=2
+	jcc	nz, .LBB3_77+8589934592
+; %bb.78:                               ;   in Loop: Header=BB3_69 Depth=2
 	add	r1, r0, r0
 	ist	r0, r11
-	sub	r7, r1, r7
-	cmp	r7, r10
-	jcc	nz, .LBB3_54+8589934592
-.LBB3_64:                               ;   in Loop: Header=BB3_46 Depth=1
+	sub	r5, r1, r5
+	cmp	r5, r10
+	jcc	nz, .LBB3_69+8589934592
+.LBB3_79:                               ;   in Loop: Header=BB3_54 Depth=1
 	ofp	r14
-	ldi	r15, 0x00000010
+	ldi	r15, 0x00000015
+	ldo	r14, r15, r0                    ; 4-byte Folded Reload
+	ofp	r14
+	ldi	r15, 0x0000001b
+	ldo	r14, r15, r1                    ; 4-byte Folded Reload
+	call	__aurora_buffer_words+8589934592
+	ofp	r14
+	ldi	r15, 0x0000001c
 	ldo	r14, r15, r0                    ; 4-byte Folded Reload
 	ofp	r14
 	ldi	r15, 0x00000017
-	ldo	r14, r15, r1                    ; 4-byte Folded Reload
-	call	__aurora_buffer_words+8589934592
-	ldi	r0, 0x7effeabe
-	ofp	r14
-	ldi	r15, 0x00000012
 	ldo	r14, r15, r1                    ; 4-byte Folded Reload
 	sub	r1, r0, r0
 	ild	r0, r0
 	ldi	r1, 0x00000003
 	cmp	r0, r1
-	jcc	le, .LBB3_65+8589934592
-; %bb.70:                               ;   in Loop: Header=BB3_46 Depth=1
+	jcc	le, .LBB3_80+8589934592
+; %bb.85:                               ;   in Loop: Header=BB3_54 Depth=1
 	ldi	r1, 0x00000005
 	cmp	r0, r1
-	jcc	gt, .LBB3_74+8589934592
-; %bb.71:                               ;   in Loop: Header=BB3_46 Depth=1
+	jcc	gt, .LBB3_89+8589934592
+; %bb.86:                               ;   in Loop: Header=BB3_54 Depth=1
 	ldi	r2, 0x00000004
 	cmp	r0, r2
-	jcc	z, .LBB3_78+8589934592
-; %bb.72:                               ;   in Loop: Header=BB3_46 Depth=1
+	jcc	z, .LBB3_93+8589934592
+; %bb.87:                               ;   in Loop: Header=BB3_54 Depth=1
 	cmp	r0, r1
-	jcc	nz, .LBB3_80+8589934592
-; %bb.73:                               ;   in Loop: Header=BB3_46 Depth=1
+	jcc	nz, .LBB3_95+8589934592
+; %bb.88:                               ;   in Loop: Header=BB3_54 Depth=1
 	ldi	r1, 0x81000221
-	jmp	.LBB3_81+8589934592
-.LBB3_65:                               ;   in Loop: Header=BB3_46 Depth=1
-	cmp	r0, r8
-	jcc	z, .LBB3_66+8589934592
-; %bb.67:                               ;   in Loop: Header=BB3_46 Depth=1
-	ldi	r2, 0x00000002
+	jmp	.LBB3_96+8589934592
+.LBB3_80:                               ;   in Loop: Header=BB3_54 Depth=1
+	cmp	r0, r9
+	ofp	r14
+	ldi	r15, 0x0000000b
+	ldo	r14, r15, r2                    ; 4-byte Folded Reload
+	jcc	z, .LBB3_81+8589934592
+; %bb.82:                               ;   in Loop: Header=BB3_54 Depth=1
 	cmp	r0, r2
-	jcc	z, .LBB3_77+8589934592
-; %bb.68:                               ;   in Loop: Header=BB3_46 Depth=1
+	jcc	z, .LBB3_92+8589934592
+; %bb.83:                               ;   in Loop: Header=BB3_54 Depth=1
 	cmp	r0, r1
-	jcc	nz, .LBB3_80+8589934592
-; %bb.69:                               ;   in Loop: Header=BB3_46 Depth=1
+	jcc	nz, .LBB3_95+8589934592
+; %bb.84:                               ;   in Loop: Header=BB3_54 Depth=1
 	ldi	r1, 0x81000219
-	jmp	.LBB3_81+8589934592
-.LBB3_74:                               ;   in Loop: Header=BB3_46 Depth=1
+	jmp	.LBB3_96+8589934592
+.LBB3_89:                               ;   in Loop: Header=BB3_54 Depth=1
 	ldi	r1, 0x00000006
 	cmp	r0, r1
-	jcc	z, .LBB3_79+8589934592
-; %bb.75:                               ;   in Loop: Header=BB3_46 Depth=1
+	jcc	z, .LBB3_94+8589934592
+; %bb.90:                               ;   in Loop: Header=BB3_54 Depth=1
 	ldi	r1, 0x00000008
 	cmp	r0, r1
-	jcc	nz, .LBB3_80+8589934592
-; %bb.76:                               ;   in Loop: Header=BB3_46 Depth=1
+	jcc	nz, .LBB3_95+8589934592
+; %bb.91:                               ;   in Loop: Header=BB3_54 Depth=1
 	ldi	r1, 0x81000229
-	jmp	.LBB3_81+8589934592
-.LBB3_66:                               ;   in Loop: Header=BB3_46 Depth=1
+	jmp	.LBB3_96+8589934592
+.LBB3_81:                               ;   in Loop: Header=BB3_54 Depth=1
 	ldi	r1, 0x81000211
-	jmp	.LBB3_81+8589934592
-.LBB3_80:                               ;   in Loop: Header=BB3_46 Depth=1
+	jmp	.LBB3_96+8589934592
+.LBB3_95:                               ;   in Loop: Header=BB3_54 Depth=1
 	ldi	r1, 0x8100022d
-	jmp	.LBB3_81+8589934592
-.LBB3_78:                               ;   in Loop: Header=BB3_46 Depth=1
+	jmp	.LBB3_96+8589934592
+.LBB3_93:                               ;   in Loop: Header=BB3_54 Depth=1
 	ldi	r1, 0x8100021d
-	jmp	.LBB3_81+8589934592
-.LBB3_79:                               ;   in Loop: Header=BB3_46 Depth=1
+	jmp	.LBB3_96+8589934592
+.LBB3_94:                               ;   in Loop: Header=BB3_54 Depth=1
 	ldi	r1, 0x81000225
-	jmp	.LBB3_81+8589934592
-.LBB3_77:                               ;   in Loop: Header=BB3_46 Depth=1
+	jmp	.LBB3_96+8589934592
+.LBB3_92:                               ;   in Loop: Header=BB3_54 Depth=1
 	ldi	r1, 0x81000215
-.LBB3_81:                               ;   in Loop: Header=BB3_46 Depth=1
-	ldi	r4, 0x81001642
-	mov	r4, r0
+.LBB3_96:                               ;   in Loop: Header=BB3_54 Depth=1
+	ldi	r5, 0x81001642
+	mov	r5, r0
 	call	__aurora_buffer_words+8589934592
 	ldi	r1, 0x8100003f
-	mov	r4, r0
+	mov	r5, r0
 	call	__aurora_buffer_words+8589934592
 	ldi	r0, 0x7efffd3c
 	ofp	r14
-	ldi	r15, 0x00000014
+	ldi	r15, 0x0000001a
 	ldo	r14, r15, r1                    ; 4-byte Folded Reload
 	sub	r1, r0, r0
 	ild	r3, r0
 	ldi	r0, 0x000000ff
-	ldi	r4, 0x00000000
-	and	r4, r0, r1
+	ldi	r8, 0x00000000
+	and	r8, r0, r1
 	ldi	r2, 0x810002c0
 	ist	r1, r2
 	ldi	r1, 0x00000042
@@ -2811,36 +2945,38 @@ list:                                   ; @list
 	ldi	r10, 0x810002be
 	ldi	r1, 0x00000030
 	ldi	r2, 0x00000009
-	jcc	c, .LBB3_88+8589934592
-; %bb.82:                               ;   in Loop: Header=BB3_46 Depth=1
+	jcc	c, .LBB3_103+8589934592
+; %bb.97:                               ;   in Loop: Header=BB3_54 Depth=1
 	ldi	r11, 0x0003fff3
 	cmp	r3, r11
-	jcc	nb, .LBB3_84+8589934592
-; %bb.83:                               ;   in Loop: Header=BB3_46 Depth=1
+	jcc	nb, .LBB3_99+8589934592
+; %bb.98:                               ;   in Loop: Header=BB3_54 Depth=1
 	ldi	r13, 0x0000004d
 	ldi	r11, 0x00000012
 	ldi	r12, 0x00020000
-	jmp	.LBB3_85+8589934592
-.LBB3_88:                               ;   in Loop: Header=BB3_46 Depth=1
-	and	r6, r0, r11
+	jmp	.LBB3_100+8589934592
+.LBB3_103:                              ;   in Loop: Header=BB3_54 Depth=1
+	and	r7, r0, r11
 	ist	r11, r10
-	ldi	r10, 0x00000002
+	ofp	r14
+	ldi	r15, 0x0000000b
+	ldo	r14, r15, r10                   ; 4-byte Folded Reload
 	sft	r3, r10, r3
 	ldi	r10, 0x0000000d
-	jmp	.LBB3_89+8589934592
-.LBB3_84:                               ;   in Loop: Header=BB3_46 Depth=1
+	jmp	.LBB3_104+8589934592
+.LBB3_99:                               ;   in Loop: Header=BB3_54 Depth=1
 	ldi	r13, 0x0000004b
 	ldi	r11, 0x00000008
 	ldi	r12, 0x00000080
-.LBB3_85:                               ;   in Loop: Header=BB3_46 Depth=1
-	mul	r3, r9, r3
-	ldi	r7, 0x00000069
-	and	r7, r0, r7
-	ist	r7, r10
+.LBB3_100:                              ;   in Loop: Header=BB3_54 Depth=1
+	mul	r3, r6, r3
+	ldi	r5, 0x00000069
+	and	r5, r0, r5
+	ist	r5, r10
 	and	r13, r0, r10
 	ldi	r13, 0x810002bd
 	ist	r10, r13
-	and	r6, r0, r10
+	and	r7, r0, r10
 	ldi	r13, 0x810002bc
 	ist	r10, r13
 	add	r12, r3, r3
@@ -2855,12 +2991,12 @@ list:                                   ; @list
 	not	r12, r15
 	inc	r15, r15
 	sft	r3, r15, r3
-	mul	r3, r9, r12
+	mul	r3, r6, r12
 	sub	r10, r12, r10
 	and	r10, r11, r11
-	cmp	r11, r4
-	jcc	z, .LBB3_86+8589934592
-; %bb.87:                               ;   in Loop: Header=BB3_46 Depth=1
+	cmp	r11, r8
+	jcc	z, .LBB3_101+8589934592
+; %bb.102:                              ;   in Loop: Header=BB3_54 Depth=1
 	add	r10, r1, r10
 	and	r10, r0, r10
 	ldi	r11, 0x810002bb
@@ -2870,100 +3006,103 @@ list:                                   ; @list
 	ldi	r11, 0x810002ba
 	ist	r10, r11
 	mov	r2, r10
-	jmp	.LBB3_89+8589934592
-.LBB3_86:                               ;   in Loop: Header=BB3_46 Depth=1
+	jmp	.LBB3_104+8589934592
+.LBB3_101:                              ;   in Loop: Header=BB3_54 Depth=1
 	ldi	r10, 0x0000000b
-.LBB3_89:                               ;   in Loop: Header=BB3_46 Depth=1
+.LBB3_104:                              ;   in Loop: Header=BB3_54 Depth=1
 	ofp	r14
-	ldi	r15, 0x00000007
+	ldi	r15, 0x00000008
 	ldo	r14, r15, r12                   ; 4-byte Folded Reload
+	ofp	r14
+	ldi	r15, 0x00000009
+	ldo	r14, r15, r13                   ; 4-byte Folded Reload
 	ldi	r11, 0x7efffd4f
-	sub	r10, r11, r7
-.LBB3_90:                               ;   Parent Loop BB3_46 Depth=1
+	sub	r10, r11, r5
+.LBB3_105:                              ;   Parent Loop BB3_54 Depth=1
                                         ; =>  This Inner Loop Header: Depth=2
-	sub	r7, r8, r7
-	rem	r3, r9, r10
+	sub	r5, r9, r5
+	rem	r3, r6, r10
 	or	r10, r1, r10
 	and	r10, r0, r10
-	ist	r10, r7
-	div	r3, r9, r10
+	ist	r10, r5
+	div	r3, r6, r10
 	cmp	r3, r2
 	mov	r10, r3
-	jcc	b, .LBB3_90+8589934592
-; %bb.91:                               ;   in Loop: Header=BB3_46 Depth=1
+	jcc	b, .LBB3_105+8589934592
+; %bb.106:                              ;   in Loop: Header=BB3_54 Depth=1
 	ldi	r2, 0xfffffff6
-.LBB3_92:                               ;   Parent Loop BB3_46 Depth=1
+.LBB3_107:                              ;   Parent Loop BB3_54 Depth=1
                                         ; =>  This Inner Loop Header: Depth=2
-	add	r2, r8, r1
-	add	r7, r2, r2
-	add	r2, r9, r2
+	add	r2, r9, r1
+	add	r5, r2, r2
+	add	r2, r6, r2
 	ild	r2, r2
 	and	r2, r0, r2
-	cmp	r2, r4
+	cmp	r2, r8
 	mov	r1, r2
-	jcc	nz, .LBB3_92+8589934592
-; %bb.93:                               ;   in Loop: Header=BB3_46 Depth=1
-	cmp	r1, r4
-	jcc	z, .LBB3_105+8589934592
-; %bb.94:                               ;   in Loop: Header=BB3_46 Depth=1
-	sub	r4, r1, r9
-.LBB3_95:                               ;   Parent Loop BB3_46 Depth=1
+	jcc	nz, .LBB3_107+8589934592
+; %bb.108:                              ;   in Loop: Header=BB3_54 Depth=1
+	cmp	r1, r8
+	jcc	z, .LBB3_120+8589934592
+; %bb.109:                              ;   in Loop: Header=BB3_54 Depth=1
+	sub	r8, r1, r6
+.LBB3_110:                              ;   Parent Loop BB3_54 Depth=1
                                         ; =>  This Loop Header: Depth=2
-                                        ;       Child Loop BB3_103 Depth 3
+                                        ;       Child Loop BB3_118 Depth 3
 	ild	r0, r12
-	cmp	r0, r5
-	jcc	c, .LBB3_100+8589934592
-; %bb.96:                               ;   in Loop: Header=BB3_95 Depth=2
+	cmp	r0, r13
+	jcc	c, .LBB3_115+8589934592
+; %bb.111:                              ;   in Loop: Header=BB3_110 Depth=2
 	ldi	r0, 0x81001642
 	call	__aurora_buffer_flush+8589934592
 	ofp	r14
-	ldi	r15, 0x00000008
+	ldi	r15, 0x0000000a
 	ldo	r14, r15, r0                    ; 4-byte Folded Reload
 	ild	r0, r0
-	cmp	r0, r4
-	jcc	nz, .LBB3_97+8589934592
-; %bb.99:                               ;   in Loop: Header=BB3_95 Depth=2
+	cmp	r0, r8
+	jcc	nz, .LBB3_112+8589934592
+; %bb.114:                              ;   in Loop: Header=BB3_110 Depth=2
 	ofp	r14
-	ldi	r15, 0x00000007
+	ldi	r15, 0x00000008
 	ldo	r14, r15, r12                   ; 4-byte Folded Reload
 	ild	r0, r12
-	cmp	r0, r5
-	jcc	nc, .LBB3_109+8589934592
-.LBB3_100:                              ;   in Loop: Header=BB3_95 Depth=2
-	sub	r5, r0, r1
-	cmp	r1, r9
-	jcc	c, .LBB3_102+8589934592
-; %bb.101:                              ;   in Loop: Header=BB3_95 Depth=2
-	mov	r9, r1
-.LBB3_102:                              ;   in Loop: Header=BB3_95 Depth=2
+	ofp	r14
+	ldi	r15, 0x00000009
+	ldo	r14, r15, r13                   ; 4-byte Folded Reload
+	cmp	r0, r13
+	jcc	nc, .LBB3_124+8589934592
+.LBB3_115:                              ;   in Loop: Header=BB3_110 Depth=2
+	sub	r13, r0, r1
+	cmp	r1, r6
+	jcc	c, .LBB3_117+8589934592
+; %bb.116:                              ;   in Loop: Header=BB3_110 Depth=2
+	mov	r6, r1
+.LBB3_117:                              ;   in Loop: Header=BB3_110 Depth=2
 	ofp	r14
 	ldi	r15, 0x00000006
 	ldo	r14, r15, r2                    ; 4-byte Folded Reload
 	sub	r0, r2, r2
 	mov	r1, r3
-.LBB3_103:                              ;   Parent Loop BB3_46 Depth=1
-                                        ;     Parent Loop BB3_95 Depth=2
+.LBB3_118:                              ;   Parent Loop BB3_54 Depth=1
+                                        ;     Parent Loop BB3_110 Depth=2
                                         ; =>    This Inner Loop Header: Depth=3
-	ist	r6, r2
-	add	r2, r8, r2
-	sub	r3, r8, r3
-	cmp	r3, r4
-	jcc	nz, .LBB3_103+8589934592
-; %bb.104:                              ;   in Loop: Header=BB3_95 Depth=2
+	ist	r7, r2
+	add	r2, r9, r2
+	sub	r3, r9, r3
+	cmp	r3, r8
+	jcc	nz, .LBB3_118+8589934592
+; %bb.119:                              ;   in Loop: Header=BB3_110 Depth=2
 	add	r1, r0, r0
 	ist	r0, r12
-	sub	r9, r1, r9
-	cmp	r9, r4
-	jcc	nz, .LBB3_95+8589934592
-.LBB3_105:                              ;   in Loop: Header=BB3_46 Depth=1
+	sub	r6, r1, r6
+	cmp	r6, r8
+	jcc	nz, .LBB3_110+8589934592
+.LBB3_120:                              ;   in Loop: Header=BB3_54 Depth=1
 	ldi	r0, 0x81001642
-	mov	r7, r1
+	mov	r5, r1
 	call	__aurora_buffer_words+8589934592
-	ofp	r14
-	ldi	r15, 0x00000015
-	ldo	r14, r15, r7                    ; 4-byte Folded Reload
-	jmp	.LBB3_106+8589934592
-.LBB3_108:
+	jmp	.LBB3_121+8589934592
+.LBB3_123:
 	ofp	r14
 	ild	r9, r14                         ; 4-byte Folded Reload
 	ofp	r14
@@ -2984,7 +3123,7 @@ list:                                   ; @list
 	fts
 	popfp
 	ret
-.LBB3_56:
+.LBB3_71:
 	ldi	r1, 0x810001fa
 	ldi	r2, 0x00000000
 	ldi	r0, 0x00000006
@@ -2999,13 +3138,13 @@ list:                                   ; @list
 	int	0x00000002
 
 	;NO_APP
-.LBB3_57:                               ; =>This Inner Loop Header: Depth=1
+.LBB3_72:                               ; =>This Inner Loop Header: Depth=1
 	;APP
 	nop
 
 	;NO_APP
-	jmp	.LBB3_57+8589934592
-.LBB3_97:
+	jmp	.LBB3_72+8589934592
+.LBB3_112:
 	ldi	r1, 0x810001fa
 	ldi	r2, 0x00000000
 	ldi	r0, 0x00000006
@@ -3020,13 +3159,13 @@ list:                                   ; @list
 	int	0x00000002
 
 	;NO_APP
-.LBB3_98:                               ; =>This Inner Loop Header: Depth=1
+.LBB3_113:                              ; =>This Inner Loop Header: Depth=1
 	;APP
 	nop
 
 	;NO_APP
-	jmp	.LBB3_98+8589934592
-.LBB3_35:
+	jmp	.LBB3_113+8589934592
+.LBB3_43:
 	ldi	r1, 0x810001fa
 	ldi	r2, 0x00000000
 	ldi	r0, 0x00000006
@@ -3041,13 +3180,13 @@ list:                                   ; @list
 	int	0x00000002
 
 	;NO_APP
-.LBB3_36:                               ; =>This Inner Loop Header: Depth=1
+.LBB3_44:                               ; =>This Inner Loop Header: Depth=1
 	;APP
 	nop
 
 	;NO_APP
-	jmp	.LBB3_36+8589934592
-.LBB3_109:
+	jmp	.LBB3_44+8589934592
+.LBB3_124:
 	ldi	r0, 0x00000001
 	call	finish+8589934592
 .Lfunc_end3:

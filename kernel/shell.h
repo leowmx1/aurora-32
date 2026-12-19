@@ -34,6 +34,46 @@ static int shell_equal(const aurora_word_t *a, const char *b) {
   return *a == *b;
 }
 #include "settings.h"
+static int terminal_power_request(unsigned sid,const unsigned *line){
+  if(!session_uid[sid] || !session_uid[9] || auth_phase[sid])return 0;
+  while(*line==' ')++line;
+  return shell_equal(line,"halt")?1:shell_equal(line,"reboot")?2:0;
+}
+/* Actions 1/2 are power commands. 3/4 are the two allowed login languages.
+ * Poll returns just the mask length and Enter/Escape flags. */
+__attribute__((noinline)) static int elevation_check(unsigned op,unsigned a,unsigned pid){
+  static unsigned failed,failed_at;
+  if(op==45){
+    if(!wm_overlay || !a || a>4 || settings_invalid ||
+       (a>2 && !(process_table[pid].capabilities&4)))return AURORA_EPERM;
+    if(failed && aurora.Read(AURORA_TIMER_DEVICE)-failed_at<3000)return AURORA_EAGAIN;
+    if(shell_fs_busy)return AURORA_EBUSY;
+    elevation_clear();elevation_action=a;elevation_pid=pid;
+    return settings_has_password(&settings);
+  }
+  if(elevation_pid!=pid)return AURORA_EPERM;
+  if(op==46)return elevation_len|elevation_end;
+  if(a!=1 || elevation_end==256){elevation_clear();return 0;}
+  if(shell_fs_busy)return AURORA_EBUSY;
+  unsigned action=elevation_action;
+  int ok=!settings_invalid && (!settings_has_password(&settings) ||
+        auth_match((const unsigned*)elevation_password));
+  elevation_clear();
+  if(!ok){
+    failed=1;failed_at=aurora.Read(AURORA_TIMER_DEVICE);return AURORA_EPERM;
+  }
+  failed=0;
+  if(action<=2)return action;
+  shell_fs_busy=1;kernel_admin_owner=pid;
+  ++process_table[pid].event_defer_depth;
+  aurora.EnableInterrupt();
+  int rc=settings_change((const unsigned*)"security/login/language",
+                         (const unsigned*)(action==3?"en":"zh"))?settings_last_status:AURORA_EINVAL;
+  aurora.DisableInterrupt();
+  --process_table[pid].event_defer_depth;
+  kernel_admin_owner=shell_fs_busy=0;
+  return rc;
+}
 static void shell_error(const char *text){
   /* Only the desktop's file opener is graphical. A Terminal command
    * and its children keep errors on their own output stream. */
@@ -78,7 +118,10 @@ static void shell_prompt(void) {
   }
 }
 static void shell_banner(void) {
-  if(!shell_console && !desktop_ready && !graphics_owner && graphics_logo_needed) {console_screen_logo();login_dirty=1;}
+  if(!shell_console && !desktop_ready && !graphics_owner && graphics_logo_needed) {
+    ui_chinese=shell_equal(registry_get(&registry,"security/login/language"),"zh");
+    console_screen_logo();login_dirty=1;
+  }
   kernel_boot_put_string(shell_console?"Aurora-32 Remote System Console\n":"Aurora-32 System Console\n");
   if (boot_report_pending && !shell_console) {
     kernel_boot_put_string("BIOS startup: ");
@@ -607,6 +650,9 @@ __attribute__((noinline,optnone)) static void shell_service_one(void) {
     auth_delay[SESSION]=0u;
   if(!shell_console && !desktop_ready && !auth_phase[0] && !settings_invalid && fs_words){
     desktop_ready=1;session_uid[9]=session_uid[0];
+    news_count=news_tail=wm_clip_size=0;
+    for(unsigned q=0;q<5;++q)links[q*128]=0;
+    desktop_notify(0,0,0);
     reg_copy_text(consoles[9].cwd,active_home());
     login_dirty=graphics_logo_needed=0;
     desktop_dispatch=1;
@@ -622,7 +668,7 @@ __attribute__((noinline,optnone)) static void shell_service_one(void) {
     if(foreground[0])return;
   }
   if (shell_needs_prompt && !auth_delay[SESSION]) {
-    caret[shell_console]=0u;
+    caret[shell_console]=0u;shell_utf[shell_console].left=0;
     shell_length = shell_overflow = 0u; shell_line[0] = 0u;
     if(auth_phase[SESSION]) {auth_clear_line();if(!shell_console)login_pos=login_start=0;}
     shell_needs_prompt = 0u;
@@ -651,6 +697,16 @@ __attribute__((noinline,optnone)) static void shell_service_one(void) {
   aurora.EnableInterrupt();
   if (!got) return;
   if(auth_delay[SESSION]) return;
+  if(!shell_console && c>=245 && c<=254){
+    if(!auth_phase[0] && desktop_idle && desktop_slot){
+      unsigned action=shortcut_action(c-244);
+      if(action){
+        aurora.DisableInterrupt();desktop_click=0x1000000u+action;
+        wm_activate(desktop_slot);aurora.EnableInterrupt();
+      }
+    }
+    return;
+  }
   if(!auth_phase[SESSION] && shell_edit_key(c)) return;
   if(c==13u || c==10u || c==21u) browse[shell_console]=esc[shell_console]=0u;
   if (c == '\n' && shell_skip_lf) { shell_skip_lf = 0u; return; }
@@ -661,6 +717,7 @@ __attribute__((noinline,optnone)) static void shell_service_one(void) {
     if(auth_phase[SESSION]) {
       if(!shell_console)login_dirty=1;
       shell_fs_busy=1u;tick_policy_dirty=1u; if(auth_phase[SESSION]==3u) sudo_submit();else auth_submit(); shell_fs_busy=0u;tick_policy_dirty=1u;
+      if(!shell_console && !desktop_ready && auth_delay[0])login_paint();
     } else if (shell_overflow) shell_error("Command too long.\n");
     else {
       /* SYSTEM operations may be preempted by user FS syscalls. Reserve the

@@ -6,6 +6,7 @@
 #endif
 #include <aurora_system.h>
 #include <aurora_size.h>
+#include <aurora_utf8.h>
 AURORA_USER_PROGRAM;
 #ifndef AURORA_COMMAND_ID
 #define AURORA_COMMAND_ID 1
@@ -107,14 +108,14 @@ static void list(const aurora_word_t *path) {
     if(listing[count].type==1u) listing_format[count]=1u;
     else if(listing[count].type==3u) listing_format[count]=8u;
     else { s=system.fs.Format(listing[count].id);if(error(s)) return;listing_format[count]=(aurora_word_t)s; }
-    aurora_word_t len=0u;while(listing[count].name[len]) ++len;if(len>width) width=len;
+    aurora_word_t len=utf8_width(listing[count].name,31);if(len>width) width=len;
   }
   if(!option['1']) { put("NAME");spaces(width-4u);put("  TYPE       SIZE\n"); }
   for(aurora_word_t n=0u;n<count;++n) {
     aurora_word_t index=option['r']?count-n-1u:n;
     aurora_fs_info *f=&listing[index];
     if(option['d'] && f->type!=3u) continue;
-    words(f->name);if(option['1']) { put("\n");continue; }aurora_word_t len=0u;while(f->name[len]) ++len;
+    words(f->name);if(option['1']) { put("\n");continue; }aurora_word_t len=utf8_width(f->name,31);
     spaces(width-len);put("  ");put(label(listing_format[index]));put("   ");
     const char *size=aurora_size(f->words);
     aurora_word_t digits=0u;while(size[digits]) ++digits;
@@ -213,13 +214,13 @@ static void performance_bench(void) {
 
 /* Registry frontend. A snapshot is local user RAM; the kernel only supplies
  * bounded records and validates privileged mutations. */
-static aurora_word_t reg_rows[48][192] __attribute__((section(".noinit")));
+static aurora_word_t reg_rows[56][192] __attribute__((section(".noinit")));
 static aurora_word_t reg_count,reg_cwd[64]={'/',0},reg_path[64],input[128],used;
 static volatile aurora_word_t ready,skip_lf,input_overflow;
 static aurora_word_t input_hidden,previous_password[64],new_password[64];
 static int reg_snapshot(void) {
   reg_count=0u;
-  for(unsigned i=0;i<48u;i++) {
+  for(unsigned i=0;i<56u;i++) {
     int s=admin(9u,i,address(packet));if(s<0) return s;if(!s) return 0;if(s==2)continue;
     for(aurora_word_t j=0u;;++j) { reg_rows[reg_count][j]=packet[j];if(!packet[j]) break; }
     for(aurora_word_t j=64u;;++j) { reg_rows[reg_count][j]=packet[j];if(!packet[j]) break; }
@@ -240,12 +241,14 @@ static int reg_resolve(const aurora_word_t *s) {
   }
   reg_path[n]=0u;return 1;
 }
-static int reg_prefix(const aurora_word_t *key,const aurora_word_t *path) {
+/* Aurora stores literal characters one per word. Prevent LLVM from
+ * constant-folding an inlined literal prefix into packed byte loads. */
+__attribute__((noinline)) static int reg_prefix(const aurora_word_t *key,const volatile aurora_word_t *path) {
   if(*path=='/') ++path;aurora_word_t i=0u;while(path[i] && path[i]==key[i]) ++i;
   if(path[i] || (i && key[i]!='/')) return -1;return (int)(i?i+1u:0u);
 }
 static void reg_list(const aurora_word_t *path,aurora_word_t depth,int recurse) {
-  aurora_word_t shown[48][64],seen=0u;
+  aurora_word_t shown[56][64],seen=0u;
   for(aurora_word_t i=0u;i<reg_count;++i) {
     int offset=reg_prefix(reg_rows[i],path);if(offset<0) continue;
     const aurora_word_t *p=reg_rows[i]+offset;aurora_word_t key[64],n=0u;

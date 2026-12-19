@@ -45,6 +45,11 @@ final class OpusDevice {
     synchronized void write(int address, int word) {
         if (address == 0 && word == 1) {
             reset();
+        } else if (address == 0 && current != null && word >= 256 && word <= 356) {
+            current.volume = word - 256;
+        } else if (address == 0 && current != null && word >= 0x10000000
+                && word <= 0x10000000 + 86400000 && current.decoder == null) {
+            current.skipMillis = word - 0x10000000;
         } else if (address == 1 && current == null && word > 0 && word <= 16777216) {
             current = new Session(word);
         } else if (address == 2 && current != null) {
@@ -60,7 +65,20 @@ final class OpusDevice {
         private final byte[] fifo = new byte[CAPACITY];
         private final ArrayBlockingQueue<byte[]> pcm = new ArrayBlockingQueue<>(16);
         private final int length;
-        private int readAt, used, received;
+        private int readAt, used, received, skipMillis;
+        private volatile int volume = 100;
+
+        private void emit(Sink audio, byte[] data) throws Exception {
+            int gain = volume;
+            if (gain != 100) {
+                for (int i=0; i+1<data.length; i+=2) {
+                    int pcm = ((data[i]&255) | (data[i+1]<<8)) * gain / 100;
+                    data[i] = (byte) pcm;
+                    data[i+1] = (byte) (pcm>>8);
+                }
+            }
+            audio.write(data);
+        }
         private volatile boolean cancelled, playing, done, underrun, failed;
         private volatile Process process;
         private volatile Sink sink;
@@ -137,7 +155,7 @@ final class OpusDevice {
                 Process active = new ProcessBuilder(ffmpeg, "-nostdin", "-v", "error",
                         "-xerror", "-probesize", "4096", "-analyzeduration", "0",
                         "-f", "ogg", "-i", "pipe:0", "-map", "0:a:0",
-                        "-af", "asetpts=N/SR/TB", "-ac", "1", "-ar", "48000",
+                        "-af", (skipMillis == 0 ? "" : "atrim=start_sample=" + (48L*skipMillis) + ",") + "asetpts=N/SR/TB", "-ac", "1", "-ar", "48000",
                         "-f", "s16le", "pipe:1")
                         .start();
                 // A stopped player closes stdout mid-packet. Keep expected
@@ -201,11 +219,11 @@ final class OpusDevice {
                 if (first == END) throw new IOException("stream contained no decoded samples");
                 // Queue a modest PCM lead to absorb host scheduling jitter.
                 while (pcm.size() < 5 && !pcm.contains(END)) Thread.sleep(5);
-                audio.write(first);
+                emit(audio, first);
                 for (;;) {
                     byte[] block = pcm.poll(5, TimeUnit.MILLISECONDS);
                     if (block == END) break;
-                    if (block != null) audio.write(block);
+                    if (block != null) emit(audio, block);
                     else if (audio.empty()) underrun = true;
                 }
                 audio.drain();

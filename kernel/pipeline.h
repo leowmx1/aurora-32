@@ -17,10 +17,10 @@ static int pipe_target(pipe_job *j,kernel_file *f) {
 static void pipe_save(pipe_job *j) {
   aurora_word_t port=shell_console,n=j->used;
   aurora_word_t *buf=streams[port][1u-j->bank];
-  kernel_file f;
+  kernel_file f;utf8_state utf;utf.left=0;
   for(aurora_word_t i=0u;i<n;++i) {
     aurora_word_t c=buf[i];
-    if(c!=9u && c!=10u && c!=13u && (c<32u || c>126u)) {
+    if(utf8_step(&utf,c)<0 || (i+1==n && utf.left)) {
       pipe_error("Error: -1 - Output contains non-text data.");return;
     }
   }

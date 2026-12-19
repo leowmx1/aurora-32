@@ -27,17 +27,18 @@ static int shell_open(const aurora_word_t *path,kernel_file *file,int search) {
 }
 static int shell_path_valid(const aurora_word_t *value) {
   aurora_word_t i=0u,n=0u;
+  utf8_state utf;utf.left=0;
   if(value[0]!='/') return 0;
   while(value[i]) {
     aurora_word_t c=value[i++];
     if(i>254u) return 0;
-    if(c==':') { if(!n || value[i]!='/') return 0; n=0u; }
+    if(c==':') { if(utf.left || !n || value[i]!='/') return 0; n=0u; }
     else {
-      if(!(c=='/' || c=='.' || c=='-' || c=='_' || (c>='a'&&c<='z') || (c>='0'&&c<='9'))) return 0;
+      if(c=='/'?utf.left:!fs_name_byte(&utf,c))return 0;
       if(++n>127u) return 0;
     }
   }
-  return n!=0u;
+  return n!=0u && !utf.left;
 }
 static int shell_path_load(void) {
   kernel_file f; aurora_word_t text[256];

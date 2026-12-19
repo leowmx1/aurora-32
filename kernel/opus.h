@@ -29,7 +29,17 @@ __attribute__((noinline)) static int kernel_opus_needs_extra(aurora_word_t previ
  * keeps the bus transfer batched without blocking on host playback. */
 __attribute__((noinline)) static aurora_status_t
 kernel_opus(aurora_word_t command, aurora_word_t file, aurora_word_t reserved) {
-  if(reserved || command>4u || (command && file)) return AURORA_EINVAL;
+  if(reserved || command>8u || (command && command<=4 && file))return AURORA_EINVAL;
+  if(command==7 || command==8){
+    if(midi_owner!=current_process)return AURORA_EPERM;
+    if(command==7){if(file>100)return AURORA_EINVAL;midi_attenuation=100-file;return 0;}
+    if(!score_count || midi_stream_active || file>=score_total)return AURORA_EINVAL;
+    unsigned lo=0,hi=score_count;
+    while(lo<hi){unsigned mid=(lo+hi)/2;if(midi_score_time[mid]<file)lo=mid+1;else hi=mid;}
+    for(unsigned j=0;j<1536;j++)if(midi_active[j])kernel_midi_note_off(j);
+    score_index=lo;score_start=aurora.Read(AURORA_TIMER_DEVICE)-file;
+    return 0;
+  }
   if(opus_owner && opus_owner!=current_process) return AURORA_EBUSY;
   if(command==0u) {
     if(shell_fs_busy) return AURORA_EBUSY;
@@ -51,6 +61,10 @@ kernel_opus(aurora_word_t command, aurora_word_t file, aurora_word_t reserved) {
     return f.words;
   }
   if(!opus_owner) return AURORA_EPERM;
+  if(command==5 || command==6){
+    if(file>(command==5?100u:86400000u))return AURORA_EINVAL;
+    aurora.Write(OPUS_CTRL,command==5?256u+file:0x10000000u+file);return 0;
+  }
   if(command==4u) { kernel_opus_stop(); return AURORA_OK; }
   if(command==3u) return aurora.Read(OPUS_STATUS);
   if(user_dispatch_paused || (!fs_words && shell_fs_busy))return AURORA_EBUSY;

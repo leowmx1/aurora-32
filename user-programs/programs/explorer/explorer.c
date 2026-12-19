@@ -38,7 +38,7 @@ static void fail(int s) {
 }
 static void fill(unsigned pos,unsigned size,unsigned c) {ui_rect(pos,size,c);}
 static void text(unsigned xy,const char *str,unsigned color,unsigned limit) {
-  const unsigned *s=(const unsigned*)str;
+  const unsigned *s=ui_string((const unsigned*)str);
   int x=(int)(xy%65536u)+desktop_x,y=(int)(xy/65536u)+desktop_y;
   if(y>536)return;
   ui_packet[0]=color;ui_packet[1]=65536;
@@ -46,6 +46,7 @@ static void text(unsigned xy,const char *str,unsigned color,unsigned limit) {
     unsigned n=0;
     while(n<12 && limit && *s){
       unsigned c=*s++;
+      if(c>=0x20000 && !(c&1) && (limit==1 || (limit==2 && s[1]))){c='~';limit=1;}
       if(--limit==0 && *s)c='~';
       ui_packet[2+n++]=c;
     }
@@ -53,6 +54,10 @@ static void text(unsigned xy,const char *str,unsigned color,unsigned limit) {
   }
 }
 #define label(x,y,s,c,n) text(POS(win_x+(x),win_y+(y)),s,c,n)
+#define nav_center(x,y,w,caption,color,limit) do { \
+  const char *nav_caption_=(caption); \
+  label(ui_mid((x),(w),nav_caption_),y,nav_caption_,color,limit); \
+} while(0)
 static const char *num(unsigned v) {
   static unsigned digits[5];unsigned i=4;
   do {digits[--i]='0'+v%10;v/=10;}while(v);
@@ -61,22 +66,22 @@ static const char *num(unsigned v) {
 static void message(int rc) {
   if(!graphical) {if(rc<0){system.io.PutString(aurora_error_text(rc));system.io.PutChar(10);}return;}
   box(101,24,win_w-101,30,PAPER);
-  if(rc<0) wm_alert(aurora_error_text(rc));
+  if(rc<0) label(110,33,aurora_error_text(rc),PLUM,(win_w-112)/8);
   else {
-    unsigned n=0;while(cwd[n]) ++n;
-    const unsigned *s=cwd;
+    const unsigned *s=ui_string(cwd);
+    unsigned n=0;while(s[n]) ++n;
     unsigned width=(win_w-112)/8;
-    if(n>width) {label(110,33,"...",MUTED,3);s+=n-width+3;}
+    if(n>width) {label(110,33,"...",MUTED,3);s+=n-width+3;if(*s>=0x20000 && (*s&1))++s;}
     label(n>width?134:110,33,(const char*)s,GREEN,width);
   }
 }
 static const char *nav_name(int id) {
-  if(id==HOME) return "Home";
-  if(id==ROOT) return "Root";
-  if(id==APPS) return "Apps";
-  if(id==UP) return "Parent";
-  if(id==RELOAD) return "Refresh";
-  return "Quit";
+  if(id==HOME) return Z_HOME;
+  if(id==ROOT) return Z_ROOT;
+  if(id==APPS) return Z_APPS;
+  if(id==UP) return Z_PARENT;
+  if(id==RELOAD) return Z_REFRESH;
+  return Z_QUIT;
 }
 static void button(int id) {
   int over=hover==id;
@@ -84,12 +89,12 @@ static void button(int id) {
     int y=30+27*(id-HOME);
     if(over)box(6,y,88,24,SIDE);
     box(13,y+10,5,5,over?MINT:0xa5d0);
-    label(25,y+6,nav_name(id),over?MINT:PAPER,8);
+    nav_center(20,y+6,74,nav_name(id),over?MINT:PAPER,8);
   } else {
     int x=win_w-(id==PREV?166:id==NEXT?125:84);
     int w=id==OPEN?74:36;
     box(x,footer,w,24,id==OPEN?(over?NAV:GREEN):(over?SELECT:RULE));
-    label(x+(id==OPEN?21:14),footer+6,id==OPEN?"Open":id==PREV?"<":">",id==OPEN?PAPER:INK,4);
+    nav_center(x,footer+6,w,id==OPEN?Z_OPEN:id==PREV?"<":">",id==OPEN?PAPER:INK,4);
   }
 }
 static int shortcuts;
@@ -102,11 +107,11 @@ static void frame(void) {
   shortcuts=win_h>=304;
   if(shortcuts){
     box(10,200,76,1,SIDE);
-    label(13,213,"Terminal",MINT,9);
-    label(13,239,"Calculator",MINT,10);
-    label(13,265,"Music",MINT,9);
-    if(win_h>=338)label(13,291,"Desktop",MINT,9);
-    if(win_h>=350)label(13,315,"Wallpaper",GOLD,9);
+    nav_center(6,213,88,Z_TERMINAL,MINT,9);
+    nav_center(6,239,88,Z_CALCULATOR,MINT,10);
+    nav_center(6,265,88,Z_MUSIC,MINT,9);
+    if(win_h>=338)nav_center(6,291,88,Z_DESKTOP,MINT,9);
+    if(win_h>=350)nav_center(6,315,88,Z_WALLPAPER,GOLD,9);
   }
   box(100,52,win_w-100,2,RULE);
   box(100,footer-3,win_w-100,1,RULE);
@@ -128,7 +133,8 @@ static void row(int i) {
     box(116,y+11,8,1,PAPER);
   }
   label(135,y+6,(const char*)f->name,INK,(win_w-270)/8);
-  label(win_w-127,y+6,type==3?"DIR":type==1?"APP":type==2?"TXT":"BIN",MUTED,3);
+  if(ui_chinese)label(win_w-135,y+6,type==3?Z_DIRECTORY:type==1?Z_APPLICATION:type==2?Z_TEXT:Z_BINARY,MUTED,4);
+  else label(win_w-127,y+6,type==3?"DIR":type==1?"APP":type==2?"TXT":"BIN",MUTED,3);
   if(type!=3) {
     const char *size=aurora_size(f->words);int n=0;
     while(((const unsigned*)size)[n]) ++n;
@@ -176,10 +182,10 @@ static void show_page(void) {
     retained=0;
   }
   for(int i=start;i<PAGE && !quit;++i) row(i);
-  if(!count) label(127,110,"Empty folder",MUTED,12);
+  if(!count) label(127,110,Z_EMPTY_FOLDER,MUTED,12);
   box(105,footer,win_w-272,25,PAPER);
   label(110,footer+6,num(count),INK,3);
-  if(win_w>=420) label(142,footer+6,"items",MUTED,5);
+  if(win_w>=478) label(144,footer+6,Z_DISK_USAGE,GREEN,10);
   label(win_w-232,footer+6,num(page/PAGE+1),INK,2);
   label(win_w-212,footer+6,"/",MUTED,1);label(win_w-198,footer+6,num(count?(count-1)/PAGE+1:1),INK,2);
 }
@@ -247,7 +253,7 @@ static void mark(int id) {
   }
   else if(id>=0) box(103,56+24*id,3,20,id==hover?GREEN:PAPER);
 }
-enum { ERASE=30, RENAME, COPY_TO, WALL };
+enum { ERASE=30, RENAME, COPY_TO, WALL, PIN };
 static int mx,my,focus,menu_rows,dx,dy;
 static unsigned input[129],length;
 static void field(void) {
@@ -256,13 +262,13 @@ static void field(void) {
 static void ask(int op) {
   dx=(int)win_w-480;dy=((int)win_h-240)/2;dialog=op;input[0]=files[selected].id;input[1]=length=0;
   box(130+dx,66+dy,320,122,NAV);
-  label(146+dx,77+dy,op==ERASE?"Delete this item?":op==RENAME?"New name":"Copy to name or path",MINT,36);
+  label(146+dx,77+dy,op==ERASE?Z_DELETE_THIS_ITEM:op==RENAME?Z_NEW_NAME:Z_COPY_TO_NAME_OR_PATH,MINT,36);
   label(146+dx,96+dy,(const char*)files[selected].name,PAPER,32);
-  if(op==ERASE) label(146+dx,119+dy,"Files or empty folders only.",GOLD,35);
+  if(op==ERASE) label(146+dx,119+dy,Z_FILES_OR_EMPTY_FOLDERS_ONLY,GOLD,35);
   else {box(146+dx,116+dy,288,22,PAPER);field_begin(input+1,dialog==RENAME?31:127);field();}
-  box(238+dx,150+dy,92,24,SIDE);label(260+dx,156+dy,"Cancel",PAPER,6);
+  box(238+dx,150+dy,92,24,SIDE);nav_center(238+dx,156+dy,92,Z_CANCEL,PAPER,6);
   box(340+dx,150+dy,94,24,op==ERASE?0xd4c5:GREEN);
-  label(360+dx,156+dy,op==ERASE?"Delete":op==RENAME?"Rename":"Copy",PAPER,6);
+  nav_center(340+dx,156+dy,94,op==ERASE?Z_DELETE:op==RENAME?Z_RENAME:Z_COPY,PAPER,6);
 }
 static void submit(int yes) {
   int op=dialog;dialog=0;
@@ -274,35 +280,40 @@ static void submit(int yes) {
   load(".");
 }
 static void dialog_key(unsigned c) {
-  if(c==27) submit(0);
+  if(dialog!=ERASE && py_key(c)){
+    if(py_commit){field_edit(0);length=field_len;field();}
+    box(144+dx,95+dy,296,15,NAV);
+    label(146+dx,96+dy,py_label(),GOLD,36);
+  }else if(c==27) submit(0);
   else if(c==13 || c==10) submit(1);
   else if(dialog!=ERASE) {
     field_edit(c);length=field_len;field();
   }
 }
 static int menu_action(int n) {
-  if(menu==1) return RELOAD;
+  if(menu==1) return n==0?RELOAD:PIN+n;
   if(!n) return OPEN;
   if(n==1) return RENAME;
   if(n==2 && files[selected].type!=3) return COPY_TO;
-  if(n==4)return WALL;
+  if(n==4)return PIN;
+  if(n==5)return WALL;
   return ERASE;
 }
 static void menu_row(int n) {
   int y=my+2+22*n,a=menu_action(n);
   box(mx+2,y,116,22,NAV);
-  label(mx+11,y+5,a==WALL?"Set wallpaper":a==ERASE?"Delete...":a==RENAME?"Rename...":a==COPY_TO?"Copy to...":a==OPEN?(files[selected].type==1?"Run":"Open"):nav_name(a),a==ERASE?GOLD:PAPER,12);
+  label(mx+11,y+5,a==PIN+3?Z_PAINT:a==PIN+2?Z_TASK_MANAGER:a==PIN+1?Z_DISK_USAGE:a==PIN?Z_PIN_TOGGLE:a==WALL?Z_SET_WALLPAPER:a==ERASE?Z_DELETE_MORE:a==RENAME?Z_RENAME_MORE:a==COPY_TO?Z_COPY_TO:a==OPEN?(files[selected].type==1?Z_RUN:Z_OPEN):nav_name(a),a==ERASE?GOLD:PAPER,12);
 }
 static unsigned saved_menu,menu_xy,menu_wh;
 static void menu_open(int id) {
   if(menu) show_page();
   last_click=-1;menu=1;
   if(id>=0 && id<PAGE) {menu=2;select_item(page+id);}
-  menu_rows=menu==1?1:files[selected].type==3?3:4;
+  menu_rows=menu==1?4:files[selected].type==3?3:5;
   if(menu==2 && files[selected].type==4){
     unsigned *name=files[selected].name,n=0;
     while(name[n])n++;
-    if(n>5 && name[n-5]=='.' && name[n-4]=='a' && name[n-3]=='i' && name[n-2]=='m' && name[n-1]=='g')menu_rows=5;
+    if(n>5 && name[n-5]=='.' && name[n-4]=='a' && name[n-3]=='i' && name[n-2]=='m' && name[n-1]=='g')menu_rows=6;
   }
   mx=mouse.x;my=mouse.y;focus=-1;
   if(mx>(int)win_w-122) mx=win_w-122;if(mx<102) mx=102;
@@ -383,17 +394,72 @@ static void apply_wall(void){
   int rc=wm_setting(1,"wallpaper",wallpaper);
   frame();show_page();message(rc);
 }
+static unsigned pins[5*128],meter[8],groups[5];
+static const char *pin_key(unsigned j){return j==0?"link1":j==1?"link2":j==2?"link3":j==3?"link4":"link5";}
+static void get_pins(void){
+  for(unsigned j=0;j<5;j++){
+    unsigned *v=pins+128*j;
+    if(wm_setting(0,pin_key(j),v)<0)*v=0;
+    wm_command(55,WM_ADDR(v),j);
+  }
+}
+static void pin_file(void){
+  unsigned n=0;while(cwd[n]){input[n]=cwd[n];n++;}
+  if(n>1)input[n++]='/';
+  for(unsigned j=0;files[selected].name[j];j++){
+    if(n>=127){message(AURORA_EINVAL);return;}
+    input[n++]=files[selected].name[j];
+  }
+  input[n]=0;int slot=-1;
+  for(unsigned j=0;j<5;j++){
+    unsigned *v=pins+128*j;wm_command(54,WM_ADDR(v),j);
+    if(!*v && slot<0)slot=j;
+    unsigned k=0;while(input[k] && v[k]==input[k])++k;
+    if(!input[k] && !v[k]){input[0]=0;slot=j;break;}
+  }
+  if(slot<0){message(AURORA_ENOSPC);return;}
+  int rc=wm_setting(1,pin_key(slot),input);
+  if(rc<0){message(rc);return;}
+  wm_command(55,WM_ADDR(input),slot);
+  if(wm_setting(0,"wallpaper",wallpaper)<0 || desktop_image()<0){
+    if(wm_transfer(17,0,0)>0){absolute_draw=1;UI_BOX(0,0,864,548,0x950b);wm_icons();wm_transfer(6,0,0);wm_backdrop();ui_layout();}
+  }
+  frame();show_page();message(0);
+}
+static int disk_view;
+static void disk_panel(void){
+  int rc=__aurora_fs_call(AURORA_SYSCALL_ADMIN,17,WM_ADDR(meter),0);
+  if(rc>=0)rc=__aurora_fs_call(AURORA_SYSCALL_ADMIN,37,WM_ADDR(groups),0);
+  if(rc<0){message(rc);return;}
+  if(wm_transfer(22,214+116*1024,436+308*1024)<0)return;
+  disk_view=1;absolute_draw=1;UI_BOX(214,116,436,308,NAV);
+  ui_label(UI_XY(232,131),Z_DISK_USAGE,MINT,NAV);
+  ui_label(UI_XY(617,131),"x",PAPER,NAV);
+  UI_BOX(234,162,396,13,SIDE);
+  unsigned filled=(meter[3]/4)*396/(meter[0]/4);
+  if(filled)UI_BOX(234,162,filled,13,MINT);
+  for(unsigned i=0;i<9;i++){
+    unsigned v=i==0?meter[3]:i==1?meter[0]-meter[3]:i==2?meter[1]-meter[3]:i==3?meter[7]:groups[i-4];
+    unsigned y=190+23*i;
+    const char *tag=i==0?Z_ALLOCATED:i==1?Z_UNUSED:i==2?Z_GAPS:i==3?Z_SLACK:i==4?Z_PROGRAMS:i==5?Z_TEXT:i==6?"MIDI":i==7?"Opus":Z_OTHER;
+    ui_label(UI_XY(234,y),tag,i<4?PAPER:MINT,NAV);
+    ui_label(UI_XY(364,y),aurora_size(v),PAPER,NAV);
+    unsigned scale=i<4?meter[0]:meter[5];unsigned pixels=scale?(v/2)*144/(scale/2+1):0;
+    if(v)UI_BOX(478,y+3,pixels?pixels:1,6,i<4?GOLD:MINT);
+  }
+  absolute_draw=0;
+}
 static void shortcut(int n) {
   if(n==4){
-    if(system.fs.Open("~/images")>0)load("~/images");else load("/home/leowmx/images");
-    if(count){box(101,24,win_w-101,30,PAPER);label(110,33,"Select image + B or right-click",GREEN,(win_w-110)/8);}
+    if(system.fs.Open("~/图片")>0)load("~/图片");else if(system.fs.Open("~/images")>0)load("~/images");else load("/sys/wallpapers");
+    if(count){box(101,24,win_w-101,30,PAPER);label(110,33,Z_SELECT_IMAGE_B_OR_RIGHT_CLICK,GREEN,(win_w-110)/8);}
     return;
   }
   if(n==3){wm_switch(0,1);return;}
   const char *app=n==0?"/usr/terminal":n==1?"/usr/calculator":"/usr/music-player";
   int id=system.fs.Open(app);
   int rc=id>0?system.OpenOnExit(app,id):id;
-  if(!rc && id>0)wm_switch(0,2);else wm_alert(aurora_error_text(rc));
+  if(!rc && id>0)wm_switch(0,2);else app_notice(aurora_error_text(rc));
 }
 __attribute__((noreturn)) void _start(void) {
   aurora.SetUpStackPointer();
@@ -402,13 +468,19 @@ __attribute__((noreturn)) void _start(void) {
   graphical=ui_begin("Explorer",1,1,UI_TEAL);
   if(wm_resident){
     if(!graphical)system.Exit(1);
-    if(wm_setting(0,"wallpaper",wallpaper) || !wallpaper[0] || desktop_image()<0)wm_backdrop();
+    get_pins();
+    if(wm_setting(0,"wallpaper",wallpaper) || !wallpaper[0] || desktop_image()<0){
+      const unsigned *default_path=(const unsigned*)"/sys/wallpapers/aurora.aimg";
+      unsigned k=0;do{wallpaper[k]=default_path[k];}while(default_path[k++]);
+      if(desktop_image()<0)wm_backdrop();
+    }
     for(;;){
       if(win_min || wm_menu){ui_poll();if(wm_menu)system.Sleep(25);continue;}
       ui_sync();
       if(wm_command(34,0,0)) {system.Sleep(30);continue;}
       unsigned m=wm_command(35,0,0);
-      if(m&0x800000){ui_previous=1;wm_outside(m%1024,(m/1024)%1024);}
+      if(m&0x1000000){desktop_shortcut(m&255);}
+      else if(m&0x800000){ui_previous=1;wm_outside(m%1024,(m/1024)%1024);}
       else wm_front();
     }
   }
@@ -427,6 +499,8 @@ __attribute__((noreturn)) void _start(void) {
   while(!quit) {
     while(head!=tail && !quit) {
       unsigned c=keys[head];head=(head+1)&31;
+      if(disk_view){disk_view=0;wm_transfer(23,214+116*1024,436+308*1024);continue;}
+      if(graphical && !menu && !dialog && c=='u'){disk_panel();continue;}
       if((win_min || wm_desktop) && c!=27 && c!='q') continue;
       if(dialog) {dialog_key(c);continue;}
       if(menu) {menu_close();continue;}
@@ -445,7 +519,19 @@ __attribute__((noreturn)) void _start(void) {
     if(quit) break;
     if(!graphical) {system.WaitEvent();continue;}
     unsigned previous=ui_previous;
+    if(disk_view){
+      if(!system.mouse.Read(&ui_pointer) && (ui_pointer.buttons&1) && !(previous&1)){
+        disk_view=0;wm_transfer(23,214+116*1024,436+308*1024);
+      }
+      ui_previous=ui_pointer.buttons;system.Sleep(35);continue;
+    }
     if(ui_poll()) {quit=1;break;}
+    if(wm_wheel){
+      int d=wm_wheel;wm_wheel=0;
+      if(!dialog && !menu && !wm_ignore && !win_min && count){
+        int dst=selected+d*3;select_item(dst<0?0:dst>=count?count-1:dst);
+      }
+    }
     if(!ui_active) {graphical=0;PAGE=6;page=selected/PAGE*PAGE;menu=dialog=0;show_page();continue;}
     if(win_min || win_drag || wm_desktop) {system.Sleep(16);continue;}
     if(serial!=ui_serial) {
@@ -473,9 +559,10 @@ __attribute__((noreturn)) void _start(void) {
       if(pressed&AURORA_MOUSE_LEFT) {
         int a=n<0?-1:menu_action(n);
         menu_close();
-        if(a==WALL){apply_wall();serial=ui_serial;}else if(a>=ERASE) ask(a);else if(a>=0) act(a);
+        if(a==PIN+1)disk_panel();else if(a==PIN+2)desktop_open("/usr/tasks");else if(a==PIN+3)desktop_open("/usr/paint");else if(a==PIN){pin_file();serial=ui_serial;}else if(a==WALL){apply_wall();serial=ui_serial;}else if(a>=ERASE) ask(a);else if(a>=0) act(a);
       }
     }
+    else if((pressed&1) && win_w>=478 && mouse.x>=140 && mouse.x<230 && mouse.y>=footer)disk_panel();
     else if((pressed&AURORA_MOUSE_LEFT) && shortcuts && mouse.x<100 && mouse.y>=206 && mouse.y<(win_h>=350?332:win_h>=338?310:284)) {
       shortcut((mouse.y-206)/26);
     }
@@ -489,7 +576,7 @@ __attribute__((noreturn)) void _start(void) {
       }
     }
     if(!quit) pointer_show(&ui_pointer);
-    if(!quit && head==tail) system.Sleep(16);
+    if(!quit && head==tail)ui_idle();
   }
   if(graphical) ui_sync();system.Exit(0);for(;;){}
 }

@@ -1,6 +1,6 @@
 param(
   [string]$KernelObject = (Join-Path $PSScriptRoot '..\build\kernel\kernel.o'),
-  [ValidateSet('all', 'calculator', 'gomoku-screen', 'guess-number', 'snake-screen', 'maze-screen', 'editor', 'tetris', 'compiler', 'process-demo', 'music-player', 'vista', 'life', 'viewer', 'explorer', 'terminal', 'system-commands')]
+  [ValidateSet('all', 'calculator', 'gomoku-screen', 'guess-number', 'snake-screen', 'maze-screen', 'editor', 'tetris', 'compiler', 'process-demo', 'music-player', 'vista', 'life', 'viewer', 'explorer', 'terminal', 'tasks', 'paint', 'system-commands')]
   [string]$Program = 'all'
 )
 $ErrorActionPreference = 'Stop'
@@ -20,6 +20,8 @@ $entryDefine = '-DAURORA_SYSCALL_ENTRY_ADDRESS=0x{0:X8}' -f $entryWord
 $programs = @(
   @{ Name='terminal'; Directory='terminal'; Source='terminal.c'; Extra=@() },
   @{ Name='explorer'; Directory='explorer'; Source='explorer.c'; Extra=@() },
+  @{ Name='paint'; Directory='paint'; Source='paint.c'; Extra=@() },
+  @{ Name='tasks'; Directory='tasks'; Source='tasks.c'; Extra=@() },
   @{ Name='life'; Directory='life'; Source='life.c'; Extra=@() },
   @{ Name='viewer'; Directory='viewer'; Source='viewer.c'; Extra=@() },
   @{ Name='vista'; Directory='vista'; Source='vista.c'; Extra=@() },

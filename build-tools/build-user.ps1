@@ -43,7 +43,7 @@ if ($KernelObject) {
   if (-not (Test-Path -LiteralPath $kernelBuilder -PathType Leaf)) {
     throw 'Kernel sources are unavailable; supply -KernelObject with a matching kernel.o'
   }
-  & $kernelBuilder
+  & $kernelBuilder -SkipDigitalSync
   $kernel = Join-Path $projectRoot 'build\kernel\kernel.o'
 }
 

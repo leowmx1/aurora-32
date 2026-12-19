@@ -24,15 +24,15 @@ static void ui_custom(void) {
   unsigned x=win_x+20,y=win_y+82,w=win_w-40;
   if(layout){
     UI_BOX(win_w-138,38,116,25,UI_TEAL);
-    ui_label(UI_XY(win_w-124,44),"Background",UI_WHITE,UI_TEAL);
+    UI_CENTER(win_w-138,44,116,Z_BACKGROUND,UI_WHITE,UI_TEAL);
   }
   ui_letter(UI_XY(22,44),48+progress/10,UI_NAV,UI_WHITE);
   ui_letter(UI_XY(30,44),48+progress%10,UI_NAV,UI_WHITE);
   if(layout)ui_label(UI_XY(38,44)," / 60 s",UI_DIM,UI_WHITE);
-  if(layout)ui_label(UI_XY(x,y),"SCHEDULER   /   60 SECOND RUN",UI_TEAL,UI_WHITE);
+  if(layout)ui_label(UI_XY(x,y),Z_SCHEDULER_60_SECOND_RUN,UI_TEAL,UI_WHITE);
   for(unsigned i=first;i<end;++i)
     UI_BOX(x+i*(w/30),y+22,w/30-2,22,i*2<progress?UI_TEAL:UI_TINT);
-  if(layout)ui_label(UI_XY(x,y+54),"Stack guard   OK",UI_INK,UI_WHITE);
+  if(layout)ui_label(UI_XY(x,y+54),Z_STACK_GUARD_OK,UI_INK,UI_WHITE);
 }
 static void key(aurora_word_t event) {
   aurora_word_t c=aurora_event_character(event);

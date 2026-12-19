@@ -360,7 +360,7 @@ static void initialize_screen(void) {
   UI_BOX(2,24,win_w-4,win_h-26,COLOR_BACKGROUND);
   UI_BOX(left-3,top-3,12*side+6,8*side+6,0x960f);
   UI_BOX(left,top,12*side,8*side,0x912b);
-  ui_label(UI_XY(left,38),"SCORE",COLOR_BODY,COLOR_BACKGROUND);
+  ui_label(UI_XY(left,38),Z_SCORE,COLOR_BODY,COLOR_BACKGROUND);
   ui_label(UI_XY(win_w-left-48,38),"MS",COLOR_BODY,COLOR_BACKGROUND);
   for(int i=0;i<SNAKE_CELLS;i++)painted[i]=wm_passive?-1:0;
   previous_score=previous_step=previous_border=-1;
@@ -387,7 +387,7 @@ __attribute__((noinline)) static void draw_screen(void) {
   int state=!started?0:paused?1:2;
   if(state!=previous_border){
     UI_BOX(win_w/2-60,32,120,24,state==2?COLOR_BODY:COLOR_HEAD);
-    ui_label(UI_XY(win_w/2-48,38),!started?"SPACE  START":paused?"P   RESUME":"   PLAYING",COLOR_BACKGROUND,state==2?COLOR_BODY:COLOR_HEAD);
+    UI_CENTER(win_w/2-60,38,120,!started?Z_SPACE_START_MORE:paused?Z_P_RESUME:Z_PLAYING_MORE,COLOR_BACKGROUND,state==2?COLOR_BODY:COLOR_HEAD);
     previous_border=state;
   }
   int head_cell = game.y[game.head] * SNAKE_WIDTH + game.x[game.head];

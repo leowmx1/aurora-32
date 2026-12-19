@@ -122,6 +122,7 @@ final class HdlHostServices {
                 }
             });
             terminal.setFocusTraversalKeysEnabled(false);
+            DesktopKeys.attach(terminal,keys::add);
             terminal.addKeyListener(new TerminalKeys());
             console=new JFrame("Aurora-32 HDL Terminal (keyboard input)");
             console.add(new JScrollPane(terminal)); console.pack(); console.setVisible(true);
@@ -185,6 +186,7 @@ final class HdlHostServices {
                     panel.setPreferredSize(new Dimension(width*2,height*2));
                     panel.setFocusable(true);
                     panel.setFocusTraversalKeysEnabled(false);
+                    DesktopKeys.attach(panel,keys::add);
                     panel.addKeyListener(new TerminalKeys());
                     ScreenMouse.attach(panel);
                     display=panel;screen.add(panel);

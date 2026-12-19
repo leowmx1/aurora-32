@@ -61,7 +61,7 @@ static int equal(const aurora_word_t *s,const char *t) {
 }
 static void error(int code) { if(ui_active)return;put_text("Error: "); system.io.PutInt(code); put_text(" - ");put_text(aurora_error_text(code));system.io.PutChar('\n'); }
 static void prompt(void) { put_text(dirty?"editor* > ":"editor > "); }
-static unsigned document_serial,load_ok;
+static unsigned document_serial,load_ok,wide,bad_text;
 static void show(void) {
   if(ui_active)return;
   if(!opened) { put_text("Open a text file first.\n"); return; }
@@ -83,7 +83,7 @@ static void list(const aurora_word_t *path) {
   }
 }
 static void open_text(const aurora_word_t *path) {
-  load_ok=0;
+  load_ok=bad_text=0;
   if(dirty) { put_text("Unsaved edits: save or discard first.\n"); return; }
   int id=system.fs.Open((const char *)path); if(id<0) { error(id); return; }
   if(opened && current.id==(aurora_word_t)id) { load_ok=1;show();return; }
@@ -107,6 +107,18 @@ static void open_text(const aurora_word_t *path) {
     request.offset+=(aurora_word_t)status;
     loading(request.offset*100u/info.words);
   }
+  unsigned nonascii=0;
+  if(ui_active){
+    utf8_state utf;utf.left=0;
+    for(unsigned k=0;k<info.words;k++){
+      unsigned c=scratch[base+k];
+      if(!utf.left && c>=32 && c<=126)continue;
+      if(c>=128)nonascii=1;
+      if(utf8_step(&utf,c)<0){bad_text=1;break;}
+    }
+    if(utf.left || bad_text){bad_text=1;system.fs.Unlock(id);return;}
+  }
+  wide=nonascii;
   /* Commit local view only after all reads succeed. */
   if(opened) system.fs.Unlock(current.id);
   read_only=readonly;
@@ -223,7 +235,25 @@ static void seek_gap(unsigned p){
 static unsigned bol(unsigned p){while(p && at(p-1)!=10)--p;return p;}
 static unsigned eol(unsigned p){while(p<length && at(p)!=10)++p;return p;}
 static unsigned column_at(unsigned p,unsigned x){
-  while(x && p<length && at(p)!=10){++p;--x;}return p;
+  while(x && p<length && at(p)!=10){
+    unsigned c=at(p),w=c<128?1:2;
+    if(w>x)break;
+    x-=w;p+=c<128?1:c<224?2:c<240?3:4;
+  }return p;
+}
+static unsigned visual(unsigned start,unsigned p){
+  if(!wide)return p-start;
+  unsigned n=0;
+  while(start<p){unsigned b=at(start++);if(b<128)++n;else if(b>=192)n+=2;}
+  return n;
+}
+static unsigned forward(unsigned p){
+  if(p>=length)return length;
+  ++p;while(p<length && (at(p)&192)==128)++p;return p;
+}
+static unsigned backward(unsigned p){
+  if(!p)return 0;
+  --p;while(p && (at(p)&192)==128)--p;return p;
 }
 static void queue_key(unsigned e){
   unsigned end=(kw+1)%128;
@@ -231,7 +261,7 @@ static void queue_key(unsigned e){
   else overflow=1;
 }
 static const unsigned *ui_hit(int x,int y){
-  if(y>=32 && y<52){if(x<82)return (const unsigned*)"\017";if(x<150)return (const unsigned*)"\023";if(x<214)return (const unsigned*)"\036";return 0;}
+  if(y>=32 && y<52){if(x<82)return (const unsigned*)"\017";if(x<150)return (const unsigned*)"\023";if(x<214)return (const unsigned*)"\036";if(x<294)return (const unsigned*)"\014";return (const unsigned*)"\007";}
   if(opened && x>=16 && y>=56 && x<16+8*(int)ui_width && y<56+12*(int)ui_visible){
     if(!valid || document_serial!=ui_serial)return 0;
     unsigned p=starts[(y-56)/12];
@@ -241,19 +271,40 @@ static const unsigned *ui_hit(int x,int y){
   }
   return 0;
 }
-static unsigned creating;
+static unsigned creating,mark;
 static void gui_open(void){
+  mark=0;
+  if(creating==2 && length>2048){notice=Z_FILE_CAPACITY_REACHED;return;}
   if(creating){
     int rc=__aurora_fs_call(AURORA_SYSCALL_ADMIN,2,(unsigned)(unsigned long)modal_path,0);
     if(rc<0){notice=aurora_error_text(rc);return;}
   }
+  if(creating==2){
+    int id=system.fs.Open((const char*)modal_path);
+    int rc=id<1?id:system.fs.Lock(id);
+    if(rc<0){notice=aurora_error_text(rc);return;}
+    seek_gap(length);rc=system.fs.Save(id,text,length);system.fs.Unlock(id);
+    if(rc!=(int)length){notice=Z_INCOMPLETE_SAVE;return;}
+    dirty=0;wm_command(53,3,0);
+  }
   unsigned prev=current.id;
   open_text(modal_path);
   if(!load_ok){
-    notice="Cannot open file. Check path and permissions.";return;
+    notice=bad_text?Z_INVALID_UTF_8_TEXT:Z_CANNOT_OPEN_FILE_CHECK_PATH_AND_PERMISSIONS;return;
   }
   if(prev!=current.id){valid=gap=caret=first=col0=goal=0;}
   notice=0;
+}
+static void edit_toolbar(void){
+  UI_BOX(12,28,win_w-24,24,UI_TINT);
+  if(!py_len){
+    UI_CENTER(12,34,70,Z_OPEN_MORE,UI_INK,UI_TINT);
+    UI_CENTER(82,34,68,Z_SAVE,UI_TEAL,UI_TINT);
+    UI_CENTER(150,34,64,Z_NEW,UI_INK,UI_TINT);
+    UI_CENTER(214,34,80,Z_SAVE_AS,UI_INK,UI_TINT);
+    if(win_w>=498)UI_CENTER(win_w-128,34,116,read_only?Z_READ_ONLY:Z_PLAIN_TEXT,UI_INK,UI_TINT);
+  }
+  ui_label(UI_XY(py_len?24:300,34),py_label(),UI_TEAL,UI_TINT);
 }
 static void gui_key(unsigned c){
   redraw=1;
@@ -265,29 +316,61 @@ static void gui_key(unsigned c){
     redraw=rc==1;return;
   }
   notice=0;
+  if(py_key(c)){
+    edit_toolbar();
+    if(!py_commit){redraw=0;return;}
+    if(!opened){notice=Z_OPEN_A_TEXT_FILE_TO_EDIT;return;}
+    if(read_only){notice=Z_READ_ONLY_MORE;return;}
+    unsigned bytes[PY_BYTES],count=py_encode(bytes);
+    if(length+count>TEXT_MAX || length+count>current.capacity){notice=Z_FILE_CAPACITY_REACHED;return;}
+    mark=goal=0;edited(caret,0);seek_gap(caret);
+    for(unsigned k=0;k<count;k++)text[gap++]=bytes[k];
+    length+=count;caret+=count;wide=dirty=1;return;
+  }
   if(c==17){
     if(!dirty || confirm)system.Exit(0);
-    confirm=1;notice="Unsaved. Quit again to discard.";return;
+    confirm=1;notice=Z_UNSAVED_QUIT_AGAIN_TO_DISCARD;return;
   }
   confirm=0;
+  if(c==12 && opened){creating=2;modal_open(Z_SAVE_AS);redraw=0;return;}
   if(c==15 || c==30){
-    if(dirty){notice="Save this draft before opening another file.";return;}
-    creating=c!=15;modal_open(creating?"New text file":"Open text file");redraw=0;return;
+    if(dirty){notice=Z_SAVE_THIS_DRAFT_BEFORE_OPENING_ANOTHER_FILE;return;}
+    creating=c!=15;modal_open(creating?Z_NEW_TEXT_FILE:Z_OPEN_TEXT_FILE);redraw=0;return;
   }
-  if(!opened){notice="Open a text file to edit.";return;}
+  if(!opened){notice=Z_OPEN_A_TEXT_FILE_TO_EDIT;return;}
+  if(c==20){mark=mark?0:caret+1;notice=mark?Z_MARK_START:0;return;}
+  if(c==3 || c==24 || c==22){
+    if(c!=3 && read_only){notice=Z_READ_ONLY_MORE;return;}
+    unsigned a=mark?mark-1:caret,b=caret;
+    if(!mark && c!=22){a=bol(caret);b=eol(caret);if(b<length)++b;}
+    if(a>b){unsigned tmp=a;a=b;b=tmp;}
+    unsigned n=0;
+    if(c==22){
+      int count=clip_get();if(count<=0)return;n=count;
+      if(length-(b-a)+n>TEXT_MAX || length-(b-a)+n>current.capacity){notice=Z_FILE_CAPACITY_REACHED;return;}
+    }else{
+      if(b-a>2048){notice=Z_CLIPBOARD_FULL;return;}
+      for(unsigned j=a;j<b;j++)clipboard[j-a]=at(j);
+      if(clip_put(b-a)<=0)return;
+      mark=0;if(c==3){notice=Z_COPIED;return;}
+    }
+    edited(a,1);seek_gap(a);length-=b-a;
+    for(unsigned j=0;j<n;j++)text[gap++]=clipboard[j];
+    length+=n;caret=a+n;mark=goal=0;dirty=wide=1;return;
+  }
   if(c==11){caret=clicked>length?length:clicked;goal=0;return;}
   if(c==19){
-    if(read_only){notice="Read only";return;}
+    if(read_only){notice=Z_READ_ONLY_MORE;return;}
     seek_gap(length);
     int rc=system.fs.Save(current.id,text,length);
-    if(rc==(int)length){dirty=0;notice="Saved";}
-    else notice=rc<0?aurora_error_text(rc):"Incomplete save";
+    if(rc==(int)length){dirty=0;notice=Z_SAVED;wm_command(53,3,0);}
+    else notice=rc<0?aurora_error_text(rc):Z_INCOMPLETE_SAVE;
     return;
   }
   if(c==16 || c==14){
     unsigned cached=valid && !changed && caret>=starts[ui_y] && caret<starts[ui_y+1];
     unsigned p=cached?starts[ui_y]:bol(caret);
-    if(!goal)goal=caret-p+1;
+    if(!goal)goal=visual(p,caret)+1;
     if(c==16){if(!p)return;p=cached && ui_y?starts[ui_y-1]:bol(p-1);}
     else if(cached){p=starts[ui_y+1];if(p>length)return;}
     else {p=eol(caret);if(p==length)return;++p;}
@@ -296,17 +379,18 @@ static void gui_key(unsigned c){
   goal=0;
   if(c==1){caret=bol(caret);return;}
   if(c==5){caret=eol(caret);return;}
-  if(c==2){if(caret)--caret;return;}
-  if(c==6){if(caret<length)++caret;return;}
-  if(read_only){notice="Read only";return;}
+  if(c==2){caret=backward(caret);return;}
+  if(c==6){caret=forward(caret);return;}
+  mark=0;
+  if(read_only){notice=Z_READ_ONLY_MORE;return;}
   if(c==8 || c==127 || c==4){
     if(c==4){if(caret==length)return;}
-    else if(!caret)return;else --caret;
-    edited(caret,at(caret)==10);seek_gap(caret);--length;dirty=1;return;
+    else if(!caret)return;else caret=backward(caret);
+    unsigned count=forward(caret)-caret;edited(caret,at(caret)==10);seek_gap(caret);length-=count;dirty=1;return;
   }
   if(c==13)c=10;
   if(c!=10 && c!=9 && (c<32 || c>126))return;
-  if(length>=TEXT_MAX || length>=current.capacity){notice="File capacity reached";return;}
+  if(length>=TEXT_MAX || length>=current.capacity){notice=Z_FILE_CAPACITY_REACHED;return;}
   edited(caret,c==10);seek_gap(caret);text[gap++]=c;++caret;++length;dirty=1;
 }
 static void cursor_cell(unsigned active){
@@ -317,20 +401,29 @@ static void cursor_cell(unsigned active){
 static void paint_row(unsigned row){
   unsigned slot=(ui_first+row)%ui_visible,*cache=ui_seen[slot];
   unsigned p=column_at(starts[row],col0),j=0,prior=widths[slot];
-  while(j<ui_width && p<length && at(p)!=10){
-    unsigned c=at(p++);if(c<32 || c>126)c=' ';
-    if(j>=prior || cache[j]!=c){
-      unsigned begin=j,n=0;
-      do {
-        cache[j++]=c;ui_packet[2+n++]=c;
-        if(n==12 || j==ui_width || p==length || at(p)==10)break;
-        c=at(p);if(c<32 || c>126)c=' ';
-        if(j<prior && cache[j]==c)break;
-        ++p;
-      }while(1);
+  unsigned second=0;
+  while(j<ui_width && (second || (p<length && at(p)!=10))){
+    unsigned n=0,begin=j;
+    while(n<12 && j<ui_width && (second || (p<length && at(p)!=10))){
+      unsigned c=second;
+      if(c)second=0;
+      else{
+        c=at(p++);
+        if(c>=128){
+          utf8_state state;state.left=0;
+          int cp=utf8_step(&state,c);
+          while(!cp && p<length)cp=utf8_step(&state,at(p++));
+          if(j+1==ui_width)c=' ';
+          else{c=utf8_cell(cp);second=c+1;}
+        }else if(c<32)c=' ';
+      }
+      if(!n && j<prior && cache[j]==c){++j;begin=j;continue;}
+      cache[j++]=c;ui_packet[2+n++]=c;
+    }
+    if(n){
       ui_packet[0]=UI_TEXT;ui_packet[1]=UI_PAPER;
       ui_run(desktop_x+16+8*begin,desktop_y+56+12*row,n);
-    }else ++j;
+    }
   }
   if(j<prior)UI_BOX(16+8*j,56+12*row,8*(prior-j),12,UI_PAPER);
   widths[slot]=j;
@@ -359,7 +452,7 @@ static int scroll_one(unsigned up){
  * operations succeed so the row renderer remains a safe fallback. */
 static int shift_tail(unsigned added){
   unsigned k=(ui_first+ui_y)%ui_visible,n=widths[k];
-  unsigned col=edit_pos-starts[ui_y]-col0;
+  unsigned col=visual(starts[ui_y],edit_pos)-col0;
   if(col>=n || n>=ui_width || n-col<8)return 0;
   int px=desktop_x+16+8*col,py=desktop_y+56+ui_y*12;
   if(px<0 || px+(int)(8*(n-col+added))>864 || py+12>548)return 0;
@@ -390,7 +483,7 @@ static void gui_render(void){
   ui_dirty=0;
   if(!opened){
     if(layout){
-      ui_label(UI_XY(16,56),"New or Open to start editing",UI_TEXT,UI_PAPER);
+      ui_label(UI_XY(16,56),Z_NEW_OR_OPEN_TO_START_EDITING,UI_TEXT,UI_PAPER);
       widths[ui_first]=28;
       for(unsigned j=0;j<28;j++)ui_seen[ui_first][j]=0;
     }
@@ -414,7 +507,7 @@ static void gui_render(void){
       first=starts[0];++advanced;
       if(starts[ui_visible]>caret)--row;
     }
-    unsigned column=caret-starts[row];
+    unsigned column=visual(starts[row],caret);
     if(column<col0)col0=column;
     if(column>=col0+ui_width)col0=column-ui_width+1;
     if(old_col!=col0)rebuild=1;
@@ -423,7 +516,7 @@ static void gui_render(void){
     }
     if(rebuild){
       for(unsigned r=0;r<ui_visible;r++)paint_row(r);
-    }else if(changed && (changed!=1 || !shift_tail(length>old_length)))paint_row(ui_y);
+    }else if(changed && (changed!=1 || (length!=old_length+1 && old_length!=length+1) || !shift_tail(length>old_length)))paint_row(ui_y);
     ui_y=row;ui_x=column-col0;
     cursor_cell(1);
     valid=1;old_length=length;changed=structural=0;
@@ -431,39 +524,38 @@ static void gui_render(void){
   static const char *old_msg;
   static unsigned old_dirty,old_file;
   if(document_serial==ui_serial && old_msg==notice && old_dirty==dirty && old_file==current.id){redraw=0;return;}
-  if(notice && notice!=old_msg && !equal((const unsigned*)notice,"Saved") && !confirm)wm_alert(notice);
   old_msg=notice;old_dirty=dirty;old_file=current.id;
   UI_BOX(146,5,win_w-222,15,UI_CHROME);
   const char *msg=notice?notice:!opened?"":(const char*)current.name;
   if(dirty)ui_letter(UI_XY(146,6),'*',UI_GOLD,UI_CHROME);
   unsigned limit=(win_w-234)/8;
-  static char title[84];unsigned n=0;
-  while(n<limit && n<83 && msg[n]){title[n]=msg[n];++n;}
-  title[n]=0;
-  ui_label(UI_XY(156,6),title,read_only?UI_GOLD:UI_TINT,UI_CHROME);
+  static unsigned title[84];
+  const unsigned *cells=ui_string((const unsigned*)msg);
+  unsigned i=0;
+  while(i<limit && i<83 && cells[i]){title[i]=cells[i];++i;}
+  if(i && cells[i]>=0x20000 && (cells[i]&1))--i;
+  title[i]=0;
+  ui_label(UI_XY(156,6),(const char*)title,read_only?UI_GOLD:UI_TINT,UI_CHROME);
   redraw=0;document_serial=ui_serial;
 }
 static void ui_custom(void){
   if(document_serial==ui_serial)return;
-  UI_BOX(12,28,win_w-24,24,UI_TINT);
-  ui_label(UI_XY(24,34),"Open...",UI_INK,UI_TINT);
-  ui_label(UI_XY(92,34),"Save",UI_TEAL,UI_TINT);
-  ui_label(UI_XY(156,34),"New...",UI_INK,UI_TINT);
-  ui_label(UI_XY(win_w-128,34),read_only?"READ ONLY":"PLAIN TEXT",UI_INK,UI_TINT);
+  edit_toolbar();
   redraw=1;
 }
 static void gui_loop(int launch){
   if(system.io.Subscribe(queue_key)!=AURORA_OK)system.Exit(1);
-  if(launch>0){open_text(launch_path);gap=0;if(!opened)notice="Could not open file";}
+  if(launch>0){open_text(launch_path);gap=0;if(!opened)notice=bad_text?Z_INVALID_UTF_8_TEXT:Z_COULD_NOT_OPEN_FILE;}
   redraw=1;
   for(;;){
     const unsigned *action=ui_poll();
     if(win_min || win_drag || wm_ignore){if(action)gui_key(*action);system.Sleep(20);continue;}
+    if(wm_wheel && !modal){int v=wm_wheel;wm_wheel=0;for(int j=0;j<(v<0?-v:v)*3;++j)gui_key(v<0?16:14);}
     if(action)gui_key(*action);
     while(kr!=kw){unsigned c=keys[kr];kr=(kr+1)%128;gui_key(c);}
-    if(overflow){overflow=0;notice="Input queue full";redraw=1;}
+    if(overflow){overflow=0;notice=Z_INPUT_QUEUE_FULL;redraw=1;}
     if(redraw && !modal)gui_render();
-    system.Sleep(14);
+    if(kr==kw)ui_idle();
   }
 }
 

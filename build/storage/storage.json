@@ -2,8 +2,8 @@
   "Format": "ASFS",
   "Version": 2,
   "BaseAddress": "0x0B000000",
-  "Words": 2283026,
-  "SHA256": "CEAA83C0010DC8A9CEEB8FC69561B4D78287E96569C94F8160A13D7849581C58",
+  "Words": 2606065,
+  "SHA256": "8226649A23C9D09BF9F14015AE19F3D95A59594E032E63B2C97776E3273319B9",
   "Files": [
     {
       "Name": "usr",
@@ -21,76 +21,76 @@
       "ID": 2,
       "Parent": 1,
       "OffsetWords": 8192,
-      "Words": 60500,
-      "CapacityWords": 60500,
-      "Checksum": "921CA533"
+      "Words": 78004,
+      "CapacityWords": 78004,
+      "Checksum": "C9B97B8A"
     },
     {
       "Name": "usr/guess-number",
       "Type": "Executable",
       "ID": 3,
       "Parent": 1,
-      "OffsetWords": 68692,
-      "Words": 22114,
-      "CapacityWords": 22114,
-      "Checksum": "E669C495"
+      "OffsetWords": 86196,
+      "Words": 35512,
+      "CapacityWords": 35512,
+      "Checksum": "F1B9E184"
     },
     {
       "Name": "usr/snake",
       "Type": "Executable",
       "ID": 4,
       "Parent": 1,
-      "OffsetWords": 90806,
-      "Words": 26740,
-      "CapacityWords": 26740,
-      "Checksum": "AECA2C71"
+      "OffsetWords": 121708,
+      "Words": 38402,
+      "CapacityWords": 38402,
+      "Checksum": "9F83204A"
     },
     {
       "Name": "usr/maze",
       "Type": "Executable",
       "ID": 5,
       "Parent": 1,
-      "OffsetWords": 117546,
-      "Words": 23002,
-      "CapacityWords": 23002,
-      "Checksum": "D4E7F4E6"
+      "OffsetWords": 160110,
+      "Words": 35082,
+      "CapacityWords": 35082,
+      "Checksum": "E8F4BD64"
     },
     {
       "Name": "usr/gomoku",
       "Type": "Executable",
       "ID": 6,
       "Parent": 1,
-      "OffsetWords": 140548,
-      "Words": 26306,
-      "CapacityWords": 26306,
-      "Checksum": "B100F1C1"
+      "OffsetWords": 195192,
+      "Words": 38499,
+      "CapacityWords": 38499,
+      "Checksum": "62404E2D"
     },
     {
       "Name": "usr/tetris",
       "Type": "Executable",
       "ID": 7,
       "Parent": 1,
-      "OffsetWords": 166854,
-      "Words": 23479,
-      "CapacityWords": 23479,
-      "Checksum": "3A3E2144"
+      "OffsetWords": 233691,
+      "Words": 35276,
+      "CapacityWords": 35276,
+      "Checksum": "CAF3AB3A"
     },
     {
       "Name": "usr/editor",
       "Type": "Executable",
       "ID": 8,
       "Parent": 1,
-      "OffsetWords": 190333,
-      "Words": 32697,
-      "CapacityWords": 32697,
-      "Checksum": "DC87527F"
+      "OffsetWords": 268967,
+      "Words": 58549,
+      "CapacityWords": 58549,
+      "Checksum": "0E4911B4"
     },
     {
       "Name": "usr/compiler",
       "Type": "Executable",
       "ID": 9,
       "Parent": 1,
-      "OffsetWords": 223030,
+      "OffsetWords": 327516,
       "Words": 20414,
       "CapacityWords": 20414,
       "Checksum": "B2E8B4C9"
@@ -100,10 +100,10 @@
       "Type": "Executable",
       "ID": 10,
       "Parent": 1,
-      "OffsetWords": 243444,
-      "Words": 15329,
-      "CapacityWords": 15329,
-      "Checksum": "C87AE91F"
+      "OffsetWords": 347930,
+      "Words": 26980,
+      "CapacityWords": 26980,
+      "Checksum": "B97A991A"
     },
     {
       "Name": "home",
@@ -136,7 +136,7 @@
       "Checksum": "00000000"
     },
     {
-      "Name": "home/leowmx/docs",
+      "Name": "home/leowmx/文档",
       "Type": "Directory",
       "ID": 14,
       "Parent": 13,
@@ -146,27 +146,27 @@
       "Checksum": "00000000"
     },
     {
-      "Name": "home/leowmx/docs/welcome.txt",
+      "Name": "home/leowmx/文档/welcome.txt",
       "Type": "Text",
       "ID": 15,
       "Parent": 14,
-      "OffsetWords": 258773,
-      "Words": 395,
+      "OffsetWords": 374910,
+      "Words": 409,
       "CapacityWords": 2048,
-      "Checksum": "00008B5A"
+      "Checksum": "00009143"
     },
     {
-      "Name": "home/leowmx/docs/notes.txt",
+      "Name": "home/leowmx/文档/notes.txt",
       "Type": "Text",
       "ID": 16,
       "Parent": 14,
-      "OffsetWords": 260821,
-      "Words": 140,
+      "OffsetWords": 376958,
+      "Words": 142,
       "CapacityWords": 2048,
-      "Checksum": "000030D4"
+      "Checksum": "00003358"
     },
     {
-      "Name": "home/leowmx/src",
+      "Name": "home/leowmx/源码",
       "Type": "Directory",
       "ID": 17,
       "Parent": 13,
@@ -176,74 +176,74 @@
       "Checksum": "00000000"
     },
     {
-      "Name": "home/leowmx/src/hello.c",
+      "Name": "home/leowmx/源码/hello.c",
       "Type": "Text",
       "ID": 18,
       "Parent": 17,
-      "OffsetWords": 262869,
+      "OffsetWords": 379006,
       "Words": 148,
       "CapacityWords": 2048,
       "Checksum": "0000246F"
     },
     {
-      "Name": "home/leowmx/src/keys.c",
+      "Name": "home/leowmx/源码/keys.c",
       "Type": "Text",
       "ID": 19,
       "Parent": 17,
-      "OffsetWords": 264917,
+      "OffsetWords": 381054,
       "Words": 243,
       "CapacityWords": 2048,
       "Checksum": "00003EC6"
     },
     {
-      "Name": "home/leowmx/src/recursion.c",
+      "Name": "home/leowmx/源码/recursion.c",
       "Type": "Text",
       "ID": 20,
       "Parent": 17,
-      "OffsetWords": 266965,
+      "OffsetWords": 383102,
       "Words": 373,
       "CapacityWords": 2048,
       "Checksum": "00007142"
     },
     {
-      "Name": "home/leowmx/src/arrays.c",
+      "Name": "home/leowmx/源码/arrays.c",
       "Type": "Text",
       "ID": 21,
       "Parent": 17,
-      "OffsetWords": 269013,
+      "OffsetWords": 385150,
       "Words": 702,
       "CapacityWords": 2048,
       "Checksum": "0000B288"
     },
     {
-      "Name": "home/leowmx/src/pointers.c",
+      "Name": "home/leowmx/源码/pointers.c",
       "Type": "Text",
       "ID": 22,
       "Parent": 17,
-      "OffsetWords": 271061,
+      "OffsetWords": 387198,
       "Words": 492,
       "CapacityWords": 2048,
       "Checksum": "0000868B"
     },
     {
-      "Name": "home/leowmx/src/readme.txt",
+      "Name": "home/leowmx/源码/readme.txt",
       "Type": "Text",
       "ID": 23,
       "Parent": 17,
-      "OffsetWords": 273109,
-      "Words": 1765,
+      "OffsetWords": 389246,
+      "Words": 1815,
       "CapacityWords": 2048,
-      "Checksum": "000265A4"
+      "Checksum": "00027089"
     },
     {
-      "Name": "home/leowmx/src/compiler.c",
+      "Name": "home/leowmx/源码/compiler.c",
       "Type": "Text",
       "ID": 24,
       "Parent": 17,
-      "OffsetWords": 275157,
-      "Words": 31916,
+      "OffsetWords": 391294,
+      "Words": 32598,
       "CapacityWords": 65536,
-      "Checksum": "00243F8E"
+      "Checksum": "00246230"
     },
     {
       "Name": "sys",
@@ -260,13 +260,13 @@
       "Type": "Registry",
       "ID": 26,
       "Parent": 25,
-      "OffsetWords": 340693,
-      "Words": 683,
+      "OffsetWords": 456830,
+      "Words": 797,
       "CapacityWords": 8192,
-      "Checksum": "0000F213"
+      "Checksum": "00011D46"
     },
     {
-      "Name": "home/leowmx/music",
+      "Name": "home/leowmx/音乐",
       "Type": "Directory",
       "ID": 27,
       "Parent": 13,
@@ -276,81 +276,81 @@
       "Checksum": "00000000"
     },
     {
-      "Name": "home/leowmx/music/night-crusing.opus",
+      "Name": "home/leowmx/音乐/night-crusing.opus",
       "Type": "Binary",
       "ID": 28,
       "Parent": 27,
-      "OffsetWords": 348885,
+      "OffsetWords": 465022,
       "Words": 97671,
       "CapacityWords": 97671,
       "Checksum": "56439A58"
     },
     {
-      "Name": "home/leowmx/music/kamin.opus",
+      "Name": "home/leowmx/音乐/kamin.opus",
       "Type": "Binary",
       "ID": 29,
       "Parent": 27,
-      "OffsetWords": 446556,
+      "OffsetWords": 562693,
       "Words": 173838,
       "CapacityWords": 173838,
       "Checksum": "6591E1AE"
     },
     {
-      "Name": "home/leowmx/music/unchanged-mind.opus",
+      "Name": "home/leowmx/音乐/unchanged-mind.opus",
       "Type": "Binary",
       "ID": 30,
       "Parent": 27,
-      "OffsetWords": 620394,
+      "OffsetWords": 736531,
       "Words": 292269,
       "CapacityWords": 292269,
       "Checksum": "6A8E5A1E"
     },
     {
-      "Name": "home/leowmx/music/pod-lunoy.opus",
+      "Name": "home/leowmx/音乐/pod-lunoy.opus",
       "Type": "Binary",
       "ID": 31,
       "Parent": 27,
-      "OffsetWords": 912663,
+      "OffsetWords": 1028800,
       "Words": 118003,
       "CapacityWords": 118003,
       "Checksum": "3307B7D5"
     },
     {
-      "Name": "home/leowmx/music/x-cool.opus",
+      "Name": "home/leowmx/音乐/x-cool.opus",
       "Type": "Binary",
       "ID": 32,
       "Parent": 27,
-      "OffsetWords": 1030666,
+      "OffsetWords": 1146803,
       "Words": 98360,
       "CapacityWords": 98360,
       "Checksum": "CFF70813"
     },
     {
-      "Name": "home/leowmx/music/once-upon-a-time.opus",
+      "Name": "home/leowmx/音乐/once-upon-a-time.opus",
       "Type": "Binary",
       "ID": 33,
       "Parent": 27,
-      "OffsetWords": 1129026,
+      "OffsetWords": 1245163,
       "Words": 346072,
       "CapacityWords": 346072,
       "Checksum": "762D8320"
     },
     {
-      "Name": "home/leowmx/music/the-best-of-me.opus",
+      "Name": "home/leowmx/音乐/the-best-of-me.opus",
       "Type": "Binary",
       "ID": 34,
       "Parent": 27,
-      "OffsetWords": 1475098,
+      "OffsetWords": 1591235,
       "Words": 245961,
       "CapacityWords": 245961,
       "Checksum": "21481610"
     },
     {
-      "Name": "home/leowmx/music/dongnan-kuxingshan.opus",
+      "Name": "home/leowmx/音乐/dongnan-kuxingshan.opus",
       "Type": "Binary",
       "ID": 35,
       "Parent": 27,
-      "OffsetWords": 1721059,
+      "OffsetWords": 1837196,
       "Words": 212312,
       "CapacityWords": 212312,
       "Checksum": "2EC73F4E"
@@ -360,67 +360,67 @@
       "Type": "Executable",
       "ID": 36,
       "Parent": 1,
-      "OffsetWords": 1933371,
-      "Words": 36645,
-      "CapacityWords": 36645,
-      "Checksum": "1A8F7516"
+      "OffsetWords": 2049508,
+      "Words": 65117,
+      "CapacityWords": 65117,
+      "Checksum": "B5A6163A"
     },
     {
-      "Name": "home/leowmx/music/readme.txt",
+      "Name": "home/leowmx/音乐/readme.txt",
       "Type": "Text",
       "ID": 37,
       "Parent": 27,
-      "OffsetWords": 1970016,
-      "Words": 2958,
+      "OffsetWords": 2114625,
+      "Words": 3039,
       "CapacityWords": 4096,
-      "Checksum": "0003FD32"
+      "Checksum": "00041559"
     },
     {
-      "Name": "home/leowmx/music/dongnan-kuxingshan.mid",
+      "Name": "home/leowmx/音乐/dongnan-kuxingshan.mid",
       "Type": "Music",
       "ID": 38,
       "Parent": 27,
-      "OffsetWords": 1974112,
+      "OffsetWords": 2118721,
       "Words": 2036,
       "CapacityWords": 2036,
       "Checksum": "760478DC"
     },
     {
-      "Name": "home/leowmx/music/tori-no-uta.mid",
+      "Name": "home/leowmx/音乐/tori-no-uta.mid",
       "Type": "Music",
       "ID": 39,
       "Parent": 27,
-      "OffsetWords": 1976148,
+      "OffsetWords": 2120757,
       "Words": 1942,
       "CapacityWords": 1942,
       "Checksum": "9ECBCF6A"
     },
     {
-      "Name": "home/leowmx/music/never-gonna-give-you-up.mid",
+      "Name": "home/leowmx/音乐/never-gonna-give-you-up.mid",
       "Type": "Music",
       "ID": 40,
       "Parent": 27,
-      "OffsetWords": 1978090,
+      "OffsetWords": 2122699,
       "Words": 5660,
       "CapacityWords": 5660,
       "Checksum": "DA341E5D"
     },
     {
-      "Name": "home/leowmx/music/that-girl.mid",
+      "Name": "home/leowmx/音乐/that-girl.mid",
       "Type": "Music",
       "ID": 41,
       "Parent": 27,
-      "OffsetWords": 1983750,
+      "OffsetWords": 2128359,
       "Words": 2176,
       "CapacityWords": 2176,
       "Checksum": "8A567274"
     },
     {
-      "Name": "home/leowmx/music/x-cool.mid",
+      "Name": "home/leowmx/音乐/x-cool.mid",
       "Type": "Music",
       "ID": 42,
       "Parent": 27,
-      "OffsetWords": 1985926,
+      "OffsetWords": 2130535,
       "Words": 5032,
       "CapacityWords": 5032,
       "Checksum": "1F4A7C5D"
@@ -430,7 +430,7 @@
       "Type": "Config",
       "ID": 43,
       "Parent": 25,
-      "OffsetWords": 1990958,
+      "OffsetWords": 2135567,
       "Words": 14,
       "CapacityWords": 512,
       "Checksum": "000004C3"
@@ -450,27 +450,27 @@
       "Type": "Executable",
       "ID": 45,
       "Parent": 44,
-      "OffsetWords": 1991470,
-      "Words": 5039,
-      "CapacityWords": 5039,
-      "Checksum": "1D0E6FFE"
+      "OffsetWords": 2136079,
+      "Words": 5205,
+      "CapacityWords": 5205,
+      "Checksum": "A005B131"
     },
     {
       "Name": "sys/bin/programs",
       "Type": "Executable",
       "ID": 46,
       "Parent": 44,
-      "OffsetWords": 1996509,
-      "Words": 5126,
-      "CapacityWords": 5126,
-      "Checksum": "27A53952"
+      "OffsetWords": 2141284,
+      "Words": 5292,
+      "CapacityWords": 5292,
+      "Checksum": "AA9C7EF0"
     },
     {
       "Name": "sys/bin/tree",
       "Type": "Executable",
       "ID": 47,
       "Parent": 44,
-      "OffsetWords": 2001635,
+      "OffsetWords": 2146576,
       "Words": 4101,
       "CapacityWords": 4101,
       "Checksum": "4950D8CE"
@@ -480,7 +480,7 @@
       "Type": "Executable",
       "ID": 48,
       "Parent": 44,
-      "OffsetWords": 2005736,
+      "OffsetWords": 2150677,
       "Words": 4850,
       "CapacityWords": 4850,
       "Checksum": "0157CE8D"
@@ -490,7 +490,7 @@
       "Type": "Executable",
       "ID": 49,
       "Parent": 44,
-      "OffsetWords": 2010586,
+      "OffsetWords": 2155527,
       "Words": 4155,
       "CapacityWords": 4155,
       "Checksum": "BBABDD2C"
@@ -500,7 +500,7 @@
       "Type": "Executable",
       "ID": 50,
       "Parent": 44,
-      "OffsetWords": 2014741,
+      "OffsetWords": 2159682,
       "Words": 3985,
       "CapacityWords": 3985,
       "Checksum": "D6EBC106"
@@ -510,7 +510,7 @@
       "Type": "Executable",
       "ID": 51,
       "Parent": 44,
-      "OffsetWords": 2018726,
+      "OffsetWords": 2163667,
       "Words": 3822,
       "CapacityWords": 3822,
       "Checksum": "122E38CE"
@@ -520,7 +520,7 @@
       "Type": "Executable",
       "ID": 52,
       "Parent": 44,
-      "OffsetWords": 2022548,
+      "OffsetWords": 2167489,
       "Words": 3889,
       "CapacityWords": 3889,
       "Checksum": "1BC2C45D"
@@ -530,7 +530,7 @@
       "Type": "Executable",
       "ID": 53,
       "Parent": 44,
-      "OffsetWords": 2026437,
+      "OffsetWords": 2171378,
       "Words": 3843,
       "CapacityWords": 3843,
       "Checksum": "17128981"
@@ -540,7 +540,7 @@
       "Type": "Executable",
       "ID": 54,
       "Parent": 44,
-      "OffsetWords": 2030280,
+      "OffsetWords": 2175221,
       "Words": 5249,
       "CapacityWords": 5249,
       "Checksum": "23ABC66F"
@@ -550,7 +550,7 @@
       "Type": "Executable",
       "ID": 55,
       "Parent": 44,
-      "OffsetWords": 2035529,
+      "OffsetWords": 2180470,
       "Words": 4776,
       "CapacityWords": 4776,
       "Checksum": "029B910F"
@@ -560,7 +560,7 @@
       "Type": "Executable",
       "ID": 56,
       "Parent": 44,
-      "OffsetWords": 2040305,
+      "OffsetWords": 2185246,
       "Words": 6064,
       "CapacityWords": 6064,
       "Checksum": "7D9BBA18"
@@ -570,7 +570,7 @@
       "Type": "Executable",
       "ID": 57,
       "Parent": 44,
-      "OffsetWords": 2046369,
+      "OffsetWords": 2191310,
       "Words": 3543,
       "CapacityWords": 3543,
       "Checksum": "73D1DA3E"
@@ -580,7 +580,7 @@
       "Type": "Executable",
       "ID": 58,
       "Parent": 44,
-      "OffsetWords": 2049912,
+      "OffsetWords": 2194853,
       "Words": 5382,
       "CapacityWords": 5382,
       "Checksum": "7565E520"
@@ -590,7 +590,7 @@
       "Type": "Executable",
       "ID": 59,
       "Parent": 44,
-      "OffsetWords": 2055294,
+      "OffsetWords": 2200235,
       "Words": 3779,
       "CapacityWords": 3779,
       "Checksum": "0F27029E"
@@ -600,7 +600,7 @@
       "Type": "Executable",
       "ID": 60,
       "Parent": 44,
-      "OffsetWords": 2059073,
+      "OffsetWords": 2204014,
       "Words": 3676,
       "CapacityWords": 3676,
       "Checksum": "885E7249"
@@ -610,7 +610,7 @@
       "Type": "Executable",
       "ID": 61,
       "Parent": 44,
-      "OffsetWords": 2062749,
+      "OffsetWords": 2207690,
       "Words": 1072,
       "CapacityWords": 1072,
       "Checksum": "A9DA0F5F"
@@ -620,7 +620,7 @@
       "Type": "Executable",
       "ID": 62,
       "Parent": 44,
-      "OffsetWords": 2063821,
+      "OffsetWords": 2208762,
       "Words": 5285,
       "CapacityWords": 5285,
       "Checksum": "9336963E"
@@ -630,7 +630,7 @@
       "Type": "Executable",
       "ID": 63,
       "Parent": 44,
-      "OffsetWords": 2069106,
+      "OffsetWords": 2214047,
       "Words": 4977,
       "CapacityWords": 4977,
       "Checksum": "4C4E9A67"
@@ -640,7 +640,7 @@
       "Type": "Executable",
       "ID": 64,
       "Parent": 44,
-      "OffsetWords": 2074083,
+      "OffsetWords": 2219024,
       "Words": 3774,
       "CapacityWords": 3774,
       "Checksum": "A71E60C4"
@@ -650,7 +650,7 @@
       "Type": "Executable",
       "ID": 65,
       "Parent": 44,
-      "OffsetWords": 2077857,
+      "OffsetWords": 2222798,
       "Words": 2044,
       "CapacityWords": 2044,
       "Checksum": "706E1087"
@@ -660,7 +660,7 @@
       "Type": "Executable",
       "ID": 66,
       "Parent": 44,
-      "OffsetWords": 2079901,
+      "OffsetWords": 2224842,
       "Words": 2952,
       "CapacityWords": 2952,
       "Checksum": "9547A07D"
@@ -670,7 +670,7 @@
       "Type": "Executable",
       "ID": 67,
       "Parent": 44,
-      "OffsetWords": 2082853,
+      "OffsetWords": 2227794,
       "Words": 3413,
       "CapacityWords": 3413,
       "Checksum": "F6B72931"
@@ -680,7 +680,7 @@
       "Type": "Executable",
       "ID": 68,
       "Parent": 44,
-      "OffsetWords": 2086266,
+      "OffsetWords": 2231207,
       "Words": 3577,
       "CapacityWords": 3577,
       "Checksum": "79FE0630"
@@ -690,7 +690,7 @@
       "Type": "Executable",
       "ID": 69,
       "Parent": 44,
-      "OffsetWords": 2089843,
+      "OffsetWords": 2234784,
       "Words": 3668,
       "CapacityWords": 3668,
       "Checksum": "27A5C642"
@@ -700,7 +700,7 @@
       "Type": "Executable",
       "ID": 70,
       "Parent": 44,
-      "OffsetWords": 2093511,
+      "OffsetWords": 2238452,
       "Words": 3656,
       "CapacityWords": 3656,
       "Checksum": "A147D42E"
@@ -710,17 +710,17 @@
       "Type": "Executable",
       "ID": 71,
       "Parent": 44,
-      "OffsetWords": 2097167,
-      "Words": 25713,
-      "CapacityWords": 25713,
-      "Checksum": "D67FC711"
+      "OffsetWords": 2242108,
+      "Words": 49496,
+      "CapacityWords": 49496,
+      "Checksum": "C2F0FB9E"
     },
     {
       "Name": "sys/bin/help",
       "Type": "Executable",
       "ID": 72,
       "Parent": 44,
-      "OffsetWords": 2122880,
+      "OffsetWords": 2291604,
       "Words": 5515,
       "CapacityWords": 5515,
       "Checksum": "F698BE15"
@@ -730,7 +730,7 @@
       "Type": "Executable",
       "ID": 73,
       "Parent": 44,
-      "OffsetWords": 2128395,
+      "OffsetWords": 2297119,
       "Words": 5544,
       "CapacityWords": 5544,
       "Checksum": "4DF0112E"
@@ -740,7 +740,7 @@
       "Type": "Executable",
       "ID": 74,
       "Parent": 44,
-      "OffsetWords": 2133939,
+      "OffsetWords": 2302663,
       "Words": 8675,
       "CapacityWords": 8675,
       "Checksum": "E8AF13C2"
@@ -750,17 +750,17 @@
       "Type": "Executable",
       "ID": 75,
       "Parent": 1,
-      "OffsetWords": 2142614,
-      "Words": 21112,
-      "CapacityWords": 21112,
-      "Checksum": "C58DE457"
+      "OffsetWords": 2311338,
+      "Words": 33061,
+      "CapacityWords": 33061,
+      "Checksum": "4DDB823B"
     },
     {
       "Name": "sys/bin/cp",
       "Type": "Executable",
       "ID": 76,
       "Parent": 44,
-      "OffsetWords": 2163726,
+      "OffsetWords": 2344399,
       "Words": 3876,
       "CapacityWords": 3876,
       "Checksum": "18A68267"
@@ -770,7 +770,7 @@
       "Type": "Executable",
       "ID": 77,
       "Parent": 44,
-      "OffsetWords": 2167602,
+      "OffsetWords": 2348275,
       "Words": 5529,
       "CapacityWords": 5529,
       "Checksum": "98C435AD"
@@ -780,7 +780,7 @@
       "Type": "Executable",
       "ID": 78,
       "Parent": 44,
-      "OffsetWords": 2173131,
+      "OffsetWords": 2353804,
       "Words": 4540,
       "CapacityWords": 4540,
       "Checksum": "016F402F"
@@ -790,7 +790,7 @@
       "Type": "Executable",
       "ID": 79,
       "Parent": 44,
-      "OffsetWords": 2177671,
+      "OffsetWords": 2358344,
       "Words": 5064,
       "CapacityWords": 5064,
       "Checksum": "27B45702"
@@ -800,7 +800,7 @@
       "Type": "Executable",
       "ID": 80,
       "Parent": 44,
-      "OffsetWords": 2182735,
+      "OffsetWords": 2363408,
       "Words": 4486,
       "CapacityWords": 4486,
       "Checksum": "E8C26449"
@@ -810,7 +810,7 @@
       "Type": "Executable",
       "ID": 81,
       "Parent": 44,
-      "OffsetWords": 2187221,
+      "OffsetWords": 2367894,
       "Words": 6186,
       "CapacityWords": 6186,
       "Checksum": "5013A4E3"
@@ -820,23 +820,23 @@
       "Type": "Executable",
       "ID": 82,
       "Parent": 1,
-      "OffsetWords": 2193407,
-      "Words": 18353,
-      "CapacityWords": 18353,
-      "Checksum": "ECDB387A"
+      "OffsetWords": 2374080,
+      "Words": 29716,
+      "CapacityWords": 29716,
+      "Checksum": "B09194E8"
     },
     {
       "Name": "usr/viewer",
       "Type": "Executable",
       "ID": 83,
       "Parent": 1,
-      "OffsetWords": 2211760,
-      "Words": 17499,
-      "CapacityWords": 17499,
-      "Checksum": "0F8E56C5"
+      "OffsetWords": 2403796,
+      "Words": 30078,
+      "CapacityWords": 30078,
+      "Checksum": "C39D636D"
     },
     {
-      "Name": "home/leowmx/images",
+      "Name": "home/leowmx/图片",
       "Type": "Directory",
       "ID": 84,
       "Parent": 13,
@@ -846,44 +846,94 @@
       "Checksum": "00000000"
     },
     {
-      "Name": "home/leowmx/images/dusk.aimg",
+      "Name": "home/leowmx/图片/dusk.aimg",
       "Type": "Binary",
       "ID": 85,
       "Parent": 84,
-      "OffsetWords": 2229259,
+      "OffsetWords": 2433874,
       "Words": 1543,
       "CapacityWords": 1543,
       "Checksum": "19E78E1C"
     },
     {
-      "Name": "home/leowmx/images/aurora.aimg",
+      "Name": "home/leowmx/图片/aurora.aimg",
       "Type": "Binary",
       "ID": 86,
       "Parent": 84,
-      "OffsetWords": 2230802,
+      "OffsetWords": 2435417,
       "Words": 1900,
       "CapacityWords": 1900,
       "Checksum": "F119E2A7"
     },
     {
+      "Name": "home/leowmx/文档/拼音输入.txt",
+      "Type": "Text",
+      "ID": 87,
+      "Parent": 14,
+      "OffsetWords": 2437317,
+      "Words": 722,
+      "CapacityWords": 4096,
+      "Checksum": "0001B3B5"
+    },
+    {
       "Name": "usr/terminal",
       "Type": "Executable",
-      "ID": 87,
+      "ID": 88,
       "Parent": 1,
-      "OffsetWords": 2232702,
-      "Words": 17518,
-      "CapacityWords": 17518,
-      "Checksum": "C4117B12"
+      "OffsetWords": 2441413,
+      "Words": 37830,
+      "CapacityWords": 37830,
+      "Checksum": "349ED181"
     },
     {
       "Name": "usr/explorer",
       "Type": "Executable",
-      "ID": 88,
+      "ID": 89,
       "Parent": 1,
-      "OffsetWords": 2250220,
-      "Words": 32806,
-      "CapacityWords": 32806,
-      "Checksum": "5269FBF0"
+      "OffsetWords": 2479243,
+      "Words": 54294,
+      "CapacityWords": 54294,
+      "Checksum": "5E524A04"
+    },
+    {
+      "Name": "sys/wallpapers",
+      "Type": "Directory",
+      "ID": 90,
+      "Parent": 25,
+      "OffsetWords": 0,
+      "Words": 0,
+      "CapacityWords": 0,
+      "Checksum": "00000000"
+    },
+    {
+      "Name": "sys/wallpapers/aurora.aimg",
+      "Type": "Binary",
+      "ID": 91,
+      "Parent": 90,
+      "OffsetWords": 2533537,
+      "Words": 1900,
+      "CapacityWords": 1900,
+      "Checksum": "F119E2A7"
+    },
+    {
+      "Name": "usr/paint",
+      "Type": "Executable",
+      "ID": 92,
+      "Parent": 1,
+      "OffsetWords": 2535437,
+      "Words": 40161,
+      "CapacityWords": 40161,
+      "Checksum": "7669AA95"
+    },
+    {
+      "Name": "usr/tasks",
+      "Type": "Executable",
+      "ID": 93,
+      "Parent": 1,
+      "OffsetWords": 2575598,
+      "Words": 30467,
+      "CapacityWords": 30467,
+      "Checksum": "04DD3BA9"
     }
   ]
 }

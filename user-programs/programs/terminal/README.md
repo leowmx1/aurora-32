@@ -19,7 +19,7 @@ The output buffer holds 8192 characters. A burst that overflows the buffer
 ends with an ellipsis. Redirect long reports to a file to keep them.
 
 The prompt shows the session account and working directory, for example
-`leowmx@aurora:~/music >`. The installed terminal has its own account,
+`leowmx@aurora:~/音乐 >`. The installed terminal has its own account,
 sudo authorization, path, working directory and history. A local `su`
 does not switch the desktop. While the account differs from the desktop,
 applications launched by this shell use text mode. Use the desktop power

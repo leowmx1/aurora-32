@@ -125,6 +125,9 @@ __attribute__((noinline, optnone)) static void glyph(int x, int y, int c,
 
 __attribute__((noinline, optnone)) static void text(int x, int y, const char *s,
                                                       aurora_word_t color) {
+  if(ui_chinese){
+    ui_label(UI_XY(game_x(49+x*12/5)-desktop_x,game_y(2+y*12/5)-desktop_y),s,color,BACKGROUND);return;
+  }
   while (*s) {
     if (*s != ' ') glyph(x, y, *s, color);
     x += 8;
@@ -184,12 +187,12 @@ __attribute__((noinline, optnone)) static void draw_status(int message) {
   if (shown_message != message) {
     if (shown_message == BAD || shown_message == OCCUPIED)
       fill(112, 56, 40, 10, BACKGROUND);
-    if (message == BAD) text(112, 56, "BAD", RED);
-    else if (message == OCCUPIED) text(112, 56, "TAKEN", RED);
+    if (message == BAD) text(112, 56, Z_BAD, RED);
+    else if (message == OCCUPIED) text(112, 56, Z_TAKEN, RED);
     else if (message >= WIN) {
       fill(112, 24, 40, 10, BACKGROUND);
-      if (message == WIN) text(112, 24, "WIN", INK);
-      else if (message == DRAW) text(112, 24, "DRAW", INK);
+      if (message == WIN) text(112, 24, Z_WIN, INK);
+      else if (message == DRAW) text(112, 24, Z_DRAW, INK);
       else text(112, 24, "QUIT", INK);
     }
     shown_message = message;
@@ -313,7 +316,7 @@ static void repaint_board(void){
     glyph(12, BY + i * TILE + 3, 'A' + i, INK);
   }
   glyph(112, 8, 'P', INK);
-  text(112, 24, "TURN", INK);
+  text(112, 24, Z_TURN, INK);
   }
   if(graphical){
     for(int i=0;i<CELLS;i++)if(board[i])draw_piece(i/SIZE,i%SIZE,board[i]);

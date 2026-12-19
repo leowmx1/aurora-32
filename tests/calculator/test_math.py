@@ -56,6 +56,8 @@ for name,fn in [('exp',math.exp),('sinh',math.sinh),('cosh',math.cosh),('tanh',m
         x=i/10;v=fn(x)
         number(f'{name}({x})',v,Decimal(str(max(0.000006,abs(v)*0.000015))))
 exact('base 4294967295','hex      0xFFFFFFFF')
+exact('base 0b1000','binary   0b0000 0000 0000 0000 0000 0000 0000 1000')
+exact('base 0xF0A531BC','binary   0b1111 0000 1010 0101 0011 0001 1011 1100')
 exact('base 0x80 >> 3','unsigned 16');exact('base 1 << 32','Shift count')
 exact('base ~0','unsigned 4294967295');exact('base 4294967296','exceeds 32')
 exact('stats 1,2,3,4','Median: 2.5');exact('add 5,1/0','Division by zero')

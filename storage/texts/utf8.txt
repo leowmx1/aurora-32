@@ -1,0 +1,14 @@
+你好，世界！ Hello, Aurora-32!
+
+单按 Shift 或 Ctrl+G 切换拼音和英文输入。
+输入 pinyinshurufa，按空格选中“拼音输入法”。
+输入 nihao，按空格选中“你好”。
+输入 ws、wos、wshi 或 woshi，首选都是“我是”。
+连续输入 wojintianxiangqugongyuan 可选“我今天想去公园”。
+用英文单引号分音节，xian 是“先”，xi'an 是“西安”。
+试试 fang'an（方案）和 fan'gan（反感）。
+按 Ctrl+R 切换普通拼音和小鹤双拼，双拼 nihc 是“你好”。
+输入 shi，用 1 到 5 选字，[ 上一页，] 下一页。
+减号和等号也可以翻页。
+按 Esc 取消组词，按 Ctrl+S 保存。
+拼音里的 ü 请用 v 代替。

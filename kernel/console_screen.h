@@ -2,7 +2,9 @@
 #define AURORA_KERNEL_CONSOLE_SCREEN_H
 /* Kernel-owned 864x576 console wallpaper. 48x64 large master glyphs drawn at scale=2 (24x32).
  * No active user is runnable while this renderer owns the graphics device. */
-enum { LOGO_BACKGROUND = 0x98e8u, LOGO_TEXT = 0xf39au, LOGO_ACCENT = 0xb6d6u };
+#define SKY_RGB(r,g,b) (0x8000u + ((r)<<10) + ((g)<<5) + (b))
+enum { LOGO_BACKGROUND=SKY_RGB(2,3,8), LOGO_TEXT=SKY_RGB(29,30,31),
+       LOGO_ACCENT=SKY_RGB(14,29,27) };
 static const aurora_word_t logo_glyphs[9][96] = {
   {0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000ff8u,0x1ff80000u,0x00000000u,0x00001ff8u,0x1ffc0000u,0x00000000u,0x00003ffcu,0x3ffc0000u,0x00000000u,0x00003ffeu,0x7f7e0000u,0x00000000u,0x00007f7eu,0x7e7f0000u,0x00000000u,0x0000fe3fu,0xfe3f0000u,0x80000000u,0x0000fc3fu,0xfc1f8000u,0x80000001u,0x0001fc1fu,0xf81fc000u,0xc0000001u,0x0003f80fu,0xf80fc000u,0xe0000003u,0x0003f00fu,0xf007e000u,0xe0000007u,0x0007f007u,0xe007f000u,0xf0000007u,0x000fe003u,0xe003f000u,0xf800000fu,0x000fe003u,0xc003f800u,0xf800001fu,0x001fc001u,0xc001fc00u,0xfc00001fu,0x003f8001u,0x8000fc00u,0xfe00003fu,0x003fffffu,0xfffffe00u,0xfe00007fu,0x007fffffu,0xffffff00u,0xff00007fu,0x00ffffffu,0xffffff00u,0x3f8000ffu,0x00fe0000u,0x00003f80u,0x1f8001fcu,0x01fc0000u,0x00001fc0u,0x1fc001fcu,0x01f80000u,0x00000fc0u,0x0fe003f8u,0x03f80000u,0x00000fe0u,0x07e003f0u,0x07f00000u,0x000007f0u,0x000007f0u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* A */
   {0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x3f000000u,0x00fe0000u,0x00003f00u,0x3f0000feu,0x00fe0000u,0x00003f00u,0x3f0000feu,0x00fe0000u,0x00003f00u,0x3f0000feu,0x00fe0000u,0x00003f00u,0x3f0000feu,0x00fe0000u,0x00003f00u,0x3f0000feu,0x00fe0000u,0x00003f00u,0x3f0000feu,0x00fe0000u,0x00003f00u,0x3f0000feu,0x00fe0000u,0x00003f00u,0x3f0000feu,0x00fe0000u,0x00003f00u,0x3f0000feu,0x00fe0000u,0x00003f00u,0x3f0000feu,0x00fe0000u,0x00003f00u,0x3f0000feu,0x00fe0000u,0x00003f00u,0x3f0000feu,0x00fe0000u,0x00003f00u,0x3f0000feu,0x00fe0000u,0x00003f00u,0x3f0000feu,0x00fe0000u,0x00003f00u,0x3f0000feu,0x00fe0000u,0x00003f00u,0x3f0000feu,0x00fe0000u,0x00003f00u,0x3f0000feu,0x007e0000u,0x00007f00u,0x7f00007eu,0x007f0000u,0x00007e00u,0xfe00007fu,0x003f8000u,0xc001fe00u,0xfc00003fu,0x001fe003u,0xfc1ff800u,0xf800000fu,0x000fffffu,0xfffff000u,0xc0000003u,0x0001ffffu,0x7fff8000u,0x00000000u,0x00000ffcu,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u}, /* U */
@@ -32,14 +34,89 @@ static int console_screen_rect(aurora_word_t pos, aurora_word_t size, aurora_wor
   aurora_status_t result = kernel_graphics_fill_rect(pos, size, color);
   aurora.EnableInterrupt(); return result == AURORA_OK;
 }
+/* Static pixel landscape. Only the initial banner paints the sky and terrain. */
+#define SKY(x,y,w,h,c) console_screen_rect((x)+65536u*(y),(w)+65536u*(h),c)
+static void sky_pine(unsigned x,unsigned base,unsigned scale) {
+  unsigned ink=SKY_RGB(1,2,6);
+  SKY(x-scale,base-24*scale,2*scale,24*scale,ink);
+  for(unsigned i=0;i<8;i++) {
+    unsigned w=(2+i+(i%3)-i/3)*scale;
+    SKY(x-w,base-(22-2*i)*scale,2*w,2*scale,ink);
+  }
+}
+static void sky_landscape(void) {
+  static const unsigned bands[]={
+    LOGO_BACKGROUND, SKY_RGB(3,4,10), SKY_RGB(4,5,12), SKY_RGB(6,6,14),
+    SKY_RGB(9,8,16), SKY_RGB(13,9,17), SKY_RGB(18,11,18), SKY_RGB(23,13,18),
+    SKY_RGB(29,17,17), SKY_RGB(31,21,16)
+  };
+  static const unsigned edge[]={204,246,278,306,334,360,386,410,436,576};
+  unsigned y=0;
+  for(unsigned i=0;i<10;i++) {
+    SKY(0,y,864,edge[i]-y,bands[i]);y=edge[i];
+  }
+  unsigned seed=127;
+  for(unsigned i=0;i<72;i++) {
+    seed=seed*1664525u+1013904223u;
+    unsigned sx=8+(seed>>16)%848,sy=10+(seed&255);
+    if((sx>=260 && sx<604 && sy>122) || (sx>657 && sx<754 && sy>62 && sy<150))continue;
+    SKY(sx,sy,2,2,i%3?SKY_RGB(12,15,22):LOGO_TEXT);
+    if(!(i%9)) { SKY(sx-4,sy,10,2,LOGO_TEXT);SKY(sx,sy-4,2,10,LOGO_TEXT); }
+  }
+  /* Stepped crescent and narrow sunset clouds. */
+  static const unsigned radius[]={10,16,20,23,25,26,27};
+  for(unsigned i=0;i<13;i++) {
+    unsigned r=radius[i>6?12-i:i];
+    SKY(699-r,82+i*4,r*2,4,SKY_RGB(31,29,23));
+  }
+  for(unsigned i=0;i<13;i++){
+    unsigned r=radius[i>6?12-i:i];
+    SKY(710-r,72+i*4,r*2+2,4,LOGO_BACKGROUND);
+  }
+  SKY(22,317,131,3,SKY_RGB(17,12,19));SKY(99,311,103,6,SKY_RGB(17,12,19));
+  SKY(652,354,165,4,SKY_RGB(24,15,19));SKY(726,349,72,5,SKY_RGB(24,15,19));
+  /* Each ridge is a sequence of 12-pixel columns, in units of 6 pixels. */
+  static const unsigned ridge[72]={
+    65,64,62,63,61,59,57,55,57,58,60,62,61,62,64,66,67,68,
+    69,68,67,68,69,70,71,73,74,73,72,73,74,75,76,75,74,73,
+    72,71,72,71,70,68,69,70,68,69,70,71,70,69,68,67,65,63,
+    62,63,64,62,60,58,56,54,52,54,55,57,59,60,62,61,59,58
+  };
+  for(unsigned i=0;i<72;i++) {
+    unsigned h=ridge[i]*6;
+    SKY(i*12,h,12,576-h,SKY_RGB(7,8,15));
+    if(i<7 || (i>=54 && i<62)) {
+      unsigned peak=i<7?7:62;
+      SKY(i*12,h,12,(peak-i)*10,SKY_RGB(11,11,19));
+    }
+    if(h<366) {
+      unsigned light=(i<8 || (i>=57 && i<=62));
+      SKY(i*12,h,12,6+(366-h)/3,light?SKY_RGB(26,20,23):SKY_RGB(16,14,22));
+    }
+  }
+  for(unsigned i=0;i<48;i++) {
+    unsigned depth=(i<24?i:47-i);
+    unsigned h=393+depth*5+((i*19)%7)*3;
+    SKY(i*18,h,18,576-h,SKY_RGB(4,5,11));
+  }
+  for(unsigned i=0;i<36;i++) {
+    unsigned depth=(i<18?i:35-i);
+    unsigned h=467+depth*5+((i*17)%5)*4;
+    SKY(i*24,h,24,576-h,SKY_RGB(1,2,6));
+  }
+  sky_pine(28,490,3);sky_pine(73,500,2);sky_pine(108,508,4);
+  sky_pine(164,520,2);sky_pine(661,530,2);sky_pine(749,510,3);
+  sky_pine(810,496,4);sky_pine(843,485,2);
+}
+#undef SKY
 static void console_screen_draw_logo(void) {
-  if (!console_screen_rect(0u, 864u + 65536u * 576u, LOGO_BACKGROUND)) return;
+  sky_landscape();
   for (aurora_word_t i = 0; i < 9u; ++i) {
     if (!console_screen_wait()) return;
     aurora.DisableInterrupt();
     aurora.Write(AURORA_GRAPHICS_STATUS_DEVICE, 0u);
     aurora.Write(AURORA_GRAPHICS_X_DEVICE, 300u + i * 30u);
-    aurora.Write(AURORA_GRAPHICS_Y_DEVICE, 160u);
+    aurora.Write(AURORA_GRAPHICS_Y_DEVICE, 146u);
     aurora.Write(AURORA_GRAPHICS_W_DEVICE, 24u);
     aurora.Write(AURORA_GRAPHICS_H_DEVICE, 32u);
     aurora.Write(AURORA_GRAPHICS_COLOR_DEVICE, LOGO_TEXT);
@@ -51,7 +128,7 @@ static void console_screen_draw_logo(void) {
     aurora.Write(AURORA_GRAPHICS_STATUS_DEVICE, 1u);
     aurora.EnableInterrupt();
   }
-  if (!console_screen_rect(300u + 65536u * 207u, 264u + 65536u * 2u, LOGO_ACCENT)) return;
+  if (!console_screen_rect(410u + 65536u * 191u, 44u + 65536u * 2u, LOGO_ACCENT)) return;
   (void)console_screen_wait();
 }
 static void console_screen_logo(void) {

@@ -44,55 +44,55 @@
       "Type": "Directory"
     },
     {
-      "Name": "home/leowmx/docs/welcome.txt",
+      "Name": "home/leowmx/文档/welcome.txt",
       "Type": "Text",
       "Source": "texts/welcome.txt",
       "ReserveWords": 2048
     },
     {
-      "Name": "home/leowmx/docs/notes.txt",
+      "Name": "home/leowmx/文档/notes.txt",
       "Type": "Text",
       "Source": "texts/notes.txt",
       "ReserveWords": 2048
     },
     {
-      "Name": "home/leowmx/src/hello.c",
+      "Name": "home/leowmx/源码/hello.c",
       "Type": "Text",
       "Source": "texts/hello.c",
       "ReserveWords": 2048
     },
     {
-      "Name": "home/leowmx/src/keys.c",
+      "Name": "home/leowmx/源码/keys.c",
       "Type": "Text",
       "Source": "texts/keys.c",
       "ReserveWords": 2048
     },
     {
-      "Name": "home/leowmx/src/recursion.c",
+      "Name": "home/leowmx/源码/recursion.c",
       "Type": "Text",
       "Source": "texts/recursion.c",
       "ReserveWords": 2048
     },
     {
-      "Name": "home/leowmx/src/arrays.c",
+      "Name": "home/leowmx/源码/arrays.c",
       "Type": "Text",
       "Source": "texts/arrays.c",
       "ReserveWords": 2048
     },
     {
-      "Name": "home/leowmx/src/pointers.c",
+      "Name": "home/leowmx/源码/pointers.c",
       "Type": "Text",
       "Source": "texts/pointers.c",
       "ReserveWords": 2048
     },
     {
-      "Name": "home/leowmx/src/readme.txt",
+      "Name": "home/leowmx/源码/readme.txt",
       "Type": "Text",
       "Source": "texts/tinyc-readme.txt",
       "ReserveWords": 2048
     },
     {
-      "Name": "home/leowmx/src/compiler.c",
+      "Name": "home/leowmx/源码/compiler.c",
       "Type": "Text",
       "Source": "../user-programs/programs/compiler/compiler.c",
       "ReserveWords": 65536
@@ -104,42 +104,42 @@
       "ReserveWords": 8192
     },
     {
-      "Name": "home/leowmx/music/night-crusing.opus",
+      "Name": "home/leowmx/音乐/night-crusing.opus",
       "Type": "Binary",
       "Source": "music/night-crusing.opus"
     },
     {
-      "Name": "home/leowmx/music/kamin.opus",
+      "Name": "home/leowmx/音乐/kamin.opus",
       "Type": "Binary",
       "Source": "music/kamin.opus"
     },
     {
-      "Name": "home/leowmx/music/unchanged-mind.opus",
+      "Name": "home/leowmx/音乐/unchanged-mind.opus",
       "Type": "Binary",
       "Source": "music/unchanged-mind.opus"
     },
     {
-      "Name": "home/leowmx/music/pod-lunoy.opus",
+      "Name": "home/leowmx/音乐/pod-lunoy.opus",
       "Type": "Binary",
       "Source": "music/pod-lunoy.opus"
     },
     {
-      "Name": "home/leowmx/music/x-cool.opus",
+      "Name": "home/leowmx/音乐/x-cool.opus",
       "Type": "Binary",
       "Source": "music/x-cool.opus"
     },
     {
-      "Name": "home/leowmx/music/once-upon-a-time.opus",
+      "Name": "home/leowmx/音乐/once-upon-a-time.opus",
       "Type": "Binary",
       "Source": "music/once-upon-a-time.opus"
     },
     {
-      "Name": "home/leowmx/music/the-best-of-me.opus",
+      "Name": "home/leowmx/音乐/the-best-of-me.opus",
       "Type": "Binary",
       "Source": "music/the-best-of-me.opus"
     },
     {
-      "Name": "home/leowmx/music/dongnan-kuxingshan.opus",
+      "Name": "home/leowmx/音乐/dongnan-kuxingshan.opus",
       "Type": "Binary",
       "Source": "music/dongnan-kuxingshan.opus"
     },
@@ -148,33 +148,33 @@
       "Hex": "../build/user/music-player/music-player.hex"
     },
     {
-      "Name": "home/leowmx/music/readme.txt",
+      "Name": "home/leowmx/音乐/readme.txt",
       "Type": "Text",
       "Source": "music/readme.txt",
       "ReserveWords": 4096
     },
     {
-      "Name": "home/leowmx/music/dongnan-kuxingshan.mid",
+      "Name": "home/leowmx/音乐/dongnan-kuxingshan.mid",
       "Type": "Music",
       "Source": "music/dongnan-kuxingshan.mid"
     },
     {
-      "Name": "home/leowmx/music/tori-no-uta.mid",
+      "Name": "home/leowmx/音乐/tori-no-uta.mid",
       "Type": "Music",
       "Source": "music/tori-no-uta.mid"
     },
     {
-      "Name": "home/leowmx/music/never-gonna-give-you-up.mid",
+      "Name": "home/leowmx/音乐/never-gonna-give-you-up.mid",
       "Type": "Music",
       "Source": "music/never-gonna-give-you-up.mid"
     },
     {
-      "Name": "home/leowmx/music/that-girl.mid",
+      "Name": "home/leowmx/音乐/that-girl.mid",
       "Type": "Music",
       "Source": "music/that-girl.mid"
     },
     {
-      "Name": "home/leowmx/music/x-cool.mid",
+      "Name": "home/leowmx/音乐/x-cool.mid",
       "Type": "Music",
       "Source": "music/x-cool.mid"
     },
@@ -414,14 +414,20 @@
       "Hex": "../build/user/viewer/viewer.hex"
     },
     {
-      "Name": "home/leowmx/images/dusk.aimg",
+      "Name": "home/leowmx/图片/dusk.aimg",
       "Type": "Binary",
       "Source": "images/dusk.aimg"
     },
     {
-      "Name": "home/leowmx/images/aurora.aimg",
+      "Name": "home/leowmx/图片/aurora.aimg",
       "Type": "Binary",
       "Source": "images/aurora.aimg"
+    },
+    {
+      "Name": "home/leowmx/文档/拼音输入.txt",
+      "Type": "Text",
+      "Source": "texts/utf8.txt",
+      "ReserveWords": 4096
     },
     {
       "Name": "usr/terminal",
@@ -431,12 +437,29 @@
     {
       "Name": "usr/explorer",
       "Hex": "../build/user/explorer/explorer.hex",
-      "Capabilities": ["files"]
+      "Capabilities": ["files","info"]
+    },
+    {
+      "Name": "sys/wallpapers/aurora.aimg",
+      "Type": "Binary",
+      "Source": "images/aurora.aimg"
+    },
+    {
+      "Name": "usr/paint",
+      "Hex": "../build/user/paint/paint.hex",
+      "Capabilities": ["create-text"]
+    },
+    {
+      "Name": "usr/tasks",
+      "Hex": "../build/user/tasks/tasks.hex",
+      "Capabilities": ["info","process"]
     }
   ],
   "Accounts": [
     {
       "Name": "leowmx",
+      "Language": "zh",
+      "Wallpaper": "/home/leowmx/图片/dusk.aimg",
       "Salt": "8bb5d2840baa144a3c39b0cd31e8ef51",
       "Hash": "42a482726ae9f537e361a465d8110ef2f14b9e725f90aeab63aa05b9e1fafda6"
     }

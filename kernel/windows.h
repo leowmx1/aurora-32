@@ -1,5 +1,99 @@
 #pragma once
 #include "../user-programs/include/aurora_gui_font.h"
+/* Unicode lookup and word-packed IME data live in ROM behind the boot jump. */
+static const unsigned *wm_glyph(unsigned c){
+  if(c>=0x10000u && c<0x10000u+3755u*2u)
+    return (const unsigned *)(unsigned long)(4u+3u*(c-0x10000u));
+  if(c>=0x20000u && c<0x240000u){
+    unsigned cp=(c-0x20000u)/2,i=~0u,slot=HAN_UNKNOWN;
+    if(cp>=0x4e00 && cp<0xa000)i=cp-0x4e00;
+    else if(cp>=0x3000 && cp<0x3040)i=0x5200+cp-0x3000;
+    else if(cp>=0xff00 && cp<0xff60)i=0x5240+cp-0xff00;
+    else if(cp>=0x2000 && cp<0x2030)i=0x52a0+cp-0x2000;
+    else if(cp>=0x3040 && cp<0x3100)i=0x52d0+cp-0x3040;
+    else if(cp>=0xa0 && cp<0x530)i=0x5390+cp-0xa0;
+    if(i!=~0u){
+      unsigned pair=aurora.Read(HAN_INDEX+i/2);
+      slot=i&1?pair>>16:pair&65535;
+    }
+    return (const unsigned *)(unsigned long)(4u+6u*slot+3u*(c&1));
+  }
+  return terminal_font_12[c>=32 && c<=126?c-32:0];
+}
+/* Return the total count and at most five candidates. b[0] is the
+ * zero-based offset. Pinyin composition and page state belong to the app. */
+static int wm_candidates(unsigned key,unsigned b){
+  if(!fs_user_span(b,6,1))return AURORA_EFAULT;
+  unsigned dst=user_physical(b),offset=aurora.Read(dst),lo=0,hi=PY_COUNT;
+  while(lo<hi){
+    unsigned mid=(lo+hi)/2,addr=PY_TABLE+2*mid,k=aurora.Read(addr);
+    if(k<key)lo=mid+1;
+    else if(k>key)hi=mid;
+    else {
+      unsigned record=aurora.Read(addr+1),n=record&4095;
+      if(offset>=n)return 0;
+      for(unsigned j=0;j<5 && offset+j<n;j++)
+        aurora.Write(dst+1+j,aurora.Read((record>>12)+offset+j));
+      return n;
+    }
+  }
+  return 0;
+}
+/* Op 44: first candidate index in a[31:2], chunk count minus one in
+ * a[1:0]. The user packet has 4 key chunks followed by 5 x 3 output words.
+ * Match all chunks so spellings longer than six letters cannot alias. */
+/* Op 48 uses initial/mixed keys. Op 49 uses packet word 4 as a set of
+ * required syllable breaks, one bit per letter position, before output. */
+static int wm_pinyin_words(unsigned a,unsigned b,unsigned op){
+  unsigned abbreviated=op==48;
+  if(!fs_user_span(b,19,1))return AURORA_EFAULT;
+  unsigned dst=user_physical(b),extra=a&3,offset=a>>2,key[4];
+  for(unsigned j=0;j<=extra;++j){
+    key[j]=aurora.Read(dst+j);
+    if(!key[j] || key[j]>=387420489u)return AURORA_EINVAL;
+  }
+  key[0]=4*key[0]+extra;
+  unsigned lo=0,hi=abbreviated?PY_SHORT_COUNT:PY_WORD_COUNT;
+  unsigned table=abbreviated?PY_SHORT_TABLE:PY_WORD_TABLE;
+  while(lo<hi){
+    unsigned mid=(lo+hi)/2,index=table+2*mid,v=aurora.Read(index);
+    if(v<key[0]){lo=mid+1;continue;}
+    if(v>key[0]){hi=mid;continue;}
+    unsigned record=aurora.Read(index+1),ptr=record>>12,n=record&4095;
+    if(abbreviated)ptr+=PY_SHORT_DATA;
+    unsigned j=1;
+    while(j<=extra && (v=aurora.Read(ptr+j-1))==key[j])++j;
+    if(j<=extra){
+      if(v<key[j])lo=mid+1;else hi=mid;
+      continue;
+    }
+    if(offset>=n)return 0;
+    if(op==49){
+      unsigned mask=aurora.Read(dst+4),matches=0,start=ptr+extra;
+      if(!mask || mask>=0x1000000u)return AURORA_EINVAL;
+      unsigned flags=PY_BREAK_TABLE+(start-PY_PAYLOAD)/3;
+      for(unsigned t=0;t<n;++t){
+        if((aurora.Read(flags+t)&mask)!=mask)continue;
+        if(matches>=offset && matches-offset<5)
+          for(unsigned k=0;k<3;++k)
+            aurora.Write(dst+4+3*(matches-offset)+k,aurora.Read(start+3*t+k));
+        ++matches;
+      }
+      return matches>offset?matches:0;
+    }
+    unsigned count=n-offset;
+    if(count>5)count=5;
+    ptr+=extra;
+    /* Alias entries point at existing full-spelling records. Only ROM
+       supplies these addresses. The user packet contains spelling, never pointers. */
+    for(j=0;j<count;++j){
+      unsigned at=abbreviated?aurora.Read(ptr+offset+j):ptr+3*(offset+j);
+      for(unsigned k=0;k<3;++k)aurora.Write(dst+4+3*j+k,aurora.Read(at+k));
+    }
+    return n;
+  }
+  return 0;
+}
 /* Only animated clients can draw without focus. Every primitive is checked
  * against the captured client rectangle and every higher visible layer. */
 static int wm_animated(unsigned kind){
@@ -46,8 +140,7 @@ __attribute__((noinline)) static int wm_text(unsigned packed,unsigned ptr) {
   for(unsigned k=0;k<n;++k){
     if(wm_passive_slot && !wm_visible(x+8*k,y,8,12))continue;
     unsigned c=aurora.Read(ptr+2+k);
-    if(c<32 || c>126)c=32;
-    const unsigned *bits=terminal_font_12[c-32];
+    const unsigned *bits=wm_glyph(c);
     unsigned wait=0;
     while(aurora.Read(AURORA_GRAPHICS_STATUS_DEVICE))if(++wait>32)return AURORA_EBUSY;
     aurora.Write(AURORA_GRAPHICS_X_DEVICE,x+8*k);
@@ -80,6 +173,7 @@ static unsigned wm_top(unsigned files,unsigned include_hidden) {
 static void wm_activate(unsigned i) {
   unsigned pid=windows[i].pid;
   volatile aurora_process_context *u=&process_table[pid];
+  if(elevation_pid && elevation_pid!=pid)elevation_clear();
   mouse_client=mouse_pending=0;
   desktop_idle=0;
   windows[i].hidden=0;windows[i].order=++wm_order;
@@ -90,6 +184,7 @@ static void wm_activate(unsigned i) {
   tick_policy_dirty=1;wm_pending=0;
 }
 static void wm_drop(unsigned pid) {
+  if(elevation_pid==pid)elevation_clear();
   if(wm_alert_pid==pid)wm_alert_pid=0;
   if(mouse_client==pid)mouse_client=mouse_pending=0;
   unsigned i=wm_find(pid);
@@ -137,8 +232,62 @@ static int wm_spans_checked(unsigned a,unsigned b){
     }
     return b;
   }
+static int elevation_check(unsigned,unsigned,unsigned);
+static int terminal_power_request(unsigned,const unsigned *);
+static void desktop_notify(unsigned pid,unsigned kind,unsigned value){
+  if(!desktop_ready || (pid && process_uid[pid]!=session_uid[9]))return;
+  unsigned *d=desktop_news+24*news_tail;
+  news_tail=(news_tail+1)%8;if(news_count<8)++news_count;
+  d[0]=aurora.Read(AURORA_TIMER_DEVICE);d[1]=kind;d[2]=value;
+  unsigned n=3;
+  if(pid)for(unsigned j=0;j<64 && process_table[pid].name[j];++j){
+    unsigned c=process_table[pid].name[j];
+    if(c=='/')n=3;else if(n<23)d[n++]=c;
+  }
+  while(n<24)d[n++]=0;
+}
+static int desktop_data(unsigned op,unsigned a,unsigned b){
+  if(op==50 || op==51){
+    if(op==51)b=wm_clip_size;
+    if(!b)return 0;
+    if(b>2048 || !fs_user_span(a,b,op==51))return AURORA_EFAULT;
+    a=user_physical(a);
+    if(op==50){
+      utf8_state st;st.left=0;
+      for(unsigned j=0;j<b;j++){
+        unsigned c=aurora.Read(a+j);
+        if(!c || c>255 || utf8_step(&st,c)<0)return AURORA_EINVAL;
+      }
+      if(st.left)return AURORA_EINVAL;
+      for(unsigned j=0;j<b;j++)wm_clip[j]=aurora.Read(a+j);
+      wm_clip_size=b;
+    }else for(unsigned j=0;j<b;j++)aurora.Write(a+j,wm_clip[j]);
+    return b;
+  }
+  if(op==52){
+    if(!a){if(b)news_count=0;return news_count;}
+    if(!fs_user_span(a,192,1))return AURORA_EFAULT;
+    a=user_physical(a);
+    for(unsigned j=0;j<news_count;++j){
+      unsigned *r=desktop_news+24*((news_tail+7-j)%8);
+      for(unsigned k=0;k<24;k++)aurora.Write(a++,r[k]);
+    }
+    return news_count;
+  }
+  if(b>=5 || !fs_user_span(a,128,op==54))return AURORA_EFAULT;
+  unsigned *path=links+128*b;
+  if(op==55){
+    if(!(process_table[current_process].capabilities&2))return AURORA_EPERM;
+    unsigned tmp[128];if(admin_string(a,tmp,128)<0)return AURORA_EINVAL;
+    unsigned j=0;for(;tmp[j];j++)path[j]=tmp[j];path[j]=0;return 0;
+  }
+  a=user_physical(a);
+  unsigned n=0;while(path[n]){aurora.Write(a+n,path[n]);++n;}aurora.Write(a+n,0);return n;
+}
 __attribute__((noinline,optnone)) static int wm_call(unsigned op,unsigned a,unsigned b) {
   unsigned pid=current_process;
+  if(op==53 && pid && !user_console && (a==2 || a==3)){desktop_notify(pid,a,b);return 0;}
+  if(op==21 || op==37)++perf_draws;
   if(!pid || user_console || display_mode[pid]!=2) return AURORA_EPERM;
   if(process_uid[pid]!=session_uid[9])return op==4?0:AURORA_EPERM;
   unsigned i=wm_find(pid);
@@ -153,6 +302,7 @@ __attribute__((noinline,optnone)) static int wm_call(unsigned op,unsigned a,unsi
     unsigned repaint=windows[i].refresh;windows[i].refresh=0;
     return repaint?3:2;
   }
+  if(op==42)return process_uid[pid]<=16 && language_zh[process_uid[pid]];
   if(op==32)return terminal_renderer(pid);
   if(foreground[0]!=pid || graphics_owner!=pid){
     if((op==21 || op==37) && wm_live_client(pid)){
@@ -163,7 +313,7 @@ __attribute__((noinline,optnone)) static int wm_call(unsigned op,unsigned a,unsi
     if(!terminal_renderer(pid) || (op!=8 && op!=21 && op!=30 && op!=31))return AURORA_EPERM;
   }
   if(op==0) {
-    if(!a || a>16 || !fs_user_span(b,35,1)) return AURORA_EINVAL;
+    if(!a || a>18 || !fs_user_span(b,35,1)) return AURORA_EINVAL;
     if(!i) {
       if(a==16 && (desktop_slot || process_session[pid]!=9 || process_table[pid].arguments[0]!='@'))return AURORA_EPERM;
       i=wm_find(0);if(!i) return AURORA_ENOSPC;
@@ -189,6 +339,9 @@ __attribute__((noinline,optnone)) static int wm_call(unsigned op,unsigned a,unsi
   if(!i) return AURORA_EINVAL;
   /* AIMG spans: at most eight checked fills per interrupt. Report
    * progress rather than spinning with interrupts disabled on Digital. */
+  if(op>=50 && op<=55)return desktop_data(op,a,b);
+  if(op==43)return wm_candidates(a,b);
+  if(op==44 || op==48 || op==49)return wm_pinyin_words(a,b,op);
   if(op==37)return wm_spans_checked(a,b);
   if(op==41){
     if(!wm_launch_error || wm_error_uid!=session_uid[9])return 0;
@@ -350,18 +503,33 @@ __attribute__((noinline,optnone)) static int wm_call(unsigned op,unsigned a,unsi
     for(unsigned k=0;k<n;k++)aurora.Write(out+k,command_output[i][command_pos[i]++]);
     return n;
   }
+  /* Only a successful one-shot check inside this call may bypass the
+   * regular power policy. No UID, terminal sudo flag or capability changes. */
+  unsigned approved=0;
+  if(op>=45 && op<=47){
+    if(command_slot || wm_stage || process_table[pid].callback_active)return AURORA_EBUSY;
+    int result=elevation_check(op,a,pid);
+    if(op!=47 || result<=0)return result;
+    approved=1;op=9;a=result;b=0;
+  }
   if(op==7 || op==9 || op==10) {
     if(wm_stage)return AURORA_EBUSY;
     if(command_slot || process_table[pid].callback_active)return AURORA_EBUSY;
-    if(op==9 && (a<1 || a>4 || (a<=2 && session_uid[9])))return AURORA_EPERM;
+    if(op==9 && (a<1 || a>4 || (a<=2 && session_uid[9] && !approved)))return AURORA_EPERM;
     if(op==10 && (b>63 || !fs_user_span(a,65,0)))return AURORA_EINVAL;
     if(op==7 || op==10) {
+      utf8_state utf;utf.left=0;
       for(unsigned k=0;k<64;k++) {
         if(!fs_user_span(a+k,1,0))return AURORA_EFAULT;
         unsigned c=aurora.Read(user_physical(a+k));command_line[k]=c;
-        if(!c)break;
-        if(k==63 || c<32 || c>126)return AURORA_EINVAL;
+        if(!c){if(utf.left)return AURORA_EINVAL;break;}
+        if(op==10 && k==b && utf.left && aurora.Read(user_physical(a+64))==9)return AURORA_EINVAL;
+        if(k==63 || c<32 || utf8_step(&utf,c)<0)return AURORA_EINVAL;
       }
+    }
+    if(op==7 && windows[i].kind==8){
+      int request=terminal_power_request(1+i,command_line);
+      if(request)return -100-request;
     }
     wm_edit=op==10;wm_key=wm_edit?aurora.Read(user_physical(a+64)):0;
     if(wm_edit && (b>63 || (wm_key!=9 && wm_key!=14 && wm_key!=16)))return AURORA_EINVAL;

@@ -2,7 +2,7 @@ Aurora-32 AM32 binary music
 The .mid extension uses Aurora's compact AM32 format,
 not Standard MIDI; import SMF with midi-to-am32.py.
 run music-player
-open ~/music/dongnan-kuxingshan.mid
+open ~/音乐/dongnan-kuxingshan.mid
 play
 
 Commands: open PATH, play, loop, stop,
@@ -52,14 +52,14 @@ Use the host MIDI converter to replace the score.
 MIDI remains exclusive until the owning process exits.
 
 PCM audio via Opus peripheral:
-  music-player ~/music/night-crusing.opus
-  music-player ~/music/kamin.opus
-  music-player ~/music/unchanged-mind.opus
-  music-player ~/music/pod-lunoy.opus
-  music-player ~/music/x-cool.opus
-  music-player ~/music/once-upon-a-time.opus
-  music-player ~/music/the-best-of-me.opus
-  music-player ~/music/dongnan-kuxingshan.opus
+  music-player ~/音乐/night-crusing.opus
+  music-player ~/音乐/kamin.opus
+  music-player ~/音乐/unchanged-mind.opus
+  music-player ~/音乐/pod-lunoy.opus
+  music-player ~/音乐/x-cool.opus
+  music-player ~/音乐/once-upon-a-time.opus
+  music-player ~/音乐/the-best-of-me.opus
+  music-player ~/音乐/dongnan-kuxingshan.opus
 All eight recordings are complete, uncut:
   night-crusing, kamin, unchanged-mind, pod-lunoy, x-cool,
   once-upon-a-time, the-best-of-me, dongnan-kuxingshan.

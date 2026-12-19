@@ -9,7 +9,7 @@ compiler.c   The compiler itself: exact seed source, no rewriting.
 
 Example:
   run compiler
-  Source > src/arrays.c
+  Source > 源码/arrays.c
   Output > sorted
   Run in background? [Y/n] > Y
   (wait for the compiler exit notice with code 0)
@@ -17,12 +17,12 @@ Example:
 
 Self-host:
   run compiler
-  Source > src/compiler.c
+  Source > 源码/compiler.c
   Output > compiler2
   Run in background? [Y/n] > Y
   (wait for the compiler exit notice with code 0)
   run compiler2
-  Source > src/compiler.c
+  Source > 源码/compiler.c
   Output > compiler3
   Run in background? [Y/n] > Y
 

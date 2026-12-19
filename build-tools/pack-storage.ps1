@@ -1,14 +1,15 @@
 param(
   [string]$Manifest = (Join-Path $PSScriptRoot '../storage/programs.json'),
   [string]$OutputFile,
-  [uint32]$CapacityWords = 16777216
+  [uint32]$CapacityWords = 16777216,
+  [switch]$SkipDigitalSync
 )
 $ErrorActionPreference = 'Stop'
 $manifestPath = (Get-Item -LiteralPath $Manifest).FullName
 $root = Split-Path -Parent $manifestPath
 if (-not $OutputFile) { $OutputFile = Join-Path $PSScriptRoot '../build/storage/storage.hex' }
 $output = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputFile)
-$config = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+$config = Get-Content -LiteralPath $manifestPath -Encoding UTF8 -Raw | ConvertFrom-Json
 if ($config.Version -ne 2 -or $config.Files.Count -gt 128 -or $config.Files.Count -lt 1) {
   throw 'Expected manifest version 2 and 1..128 files'
 }
@@ -17,18 +18,44 @@ if ($CapacityWords -gt 16777216 -or $CapacityWords -lt 16) { throw 'Invalid devi
 if ($dataOffset -lt (16 + 40 * 128) -or $dataOffset -gt $CapacityWords) {
   throw 'DataOffsetWords overlaps directory or exceeds device capacity'
 }
+# Format large audio images in one compiled loop instead of millions of
+# PowerShell method dispatches. The raw HEX layout stays 16 words per row.
+if (-not ('AuroraStorageHex' -as [type])) {
+  Add-Type -TypeDefinition @"
+public static class AuroraStorageHex {
+  public static void Binary(System.Collections.Generic.List<uint> words,byte[] bytes) {
+    for(int i=0;i<bytes.Length;i+=4) words.Add(System.BitConverter.ToUInt32(bytes,i));
+  }
+  public static uint Sum(System.Collections.Generic.List<uint> words){
+    uint result=0;
+    foreach(uint word in words) result=unchecked(result+word);
+    return result;
+  }
+  public static void Write(string path, System.Collections.Generic.List<uint> words) {
+    using (var writer=new System.IO.StreamWriter(path,false,new System.Text.UTF8Encoding(false))) {
+      writer.Write("v2.0 raw\n");
+      for(int i=0;i<words.Count;i++) {
+        writer.Write(words[i].ToString("X8"));
+        writer.Write((i%16==15 || i==words.Count-1)?'\n':' ');
+      }
+    }
+  }
+}
+"@
+}
 $image = New-Object 'System.Collections.Generic.List[uint32]'
 for ($i=0; $i -lt $dataOffset; ++$i) { $image.Add(0) }
 $listing = @()
  $entries = New-Object 'System.Collections.Generic.List[object]'
- $paths = @{}
+ $paths = [System.Collections.Generic.Dictionary[string,int]]::new([StringComparer]::Ordinal)
+ $utf8 = [Text.UTF8Encoding]::new($false,$true)
  foreach ($file in $config.Files) {
    $path = [string]$file.Name
-   if ($path.Length -gt 127 -or $path -cnotmatch '^[a-z0-9_.-]+(/[a-z0-9_.-]+)*$') { throw "Invalid path: $path" }
+   if ($utf8.GetByteCount('/'+$path) -gt 127 -or $path -cmatch '[^a-z0-9_./\u00a0-\uffff-]|[\ufeff\u2028-\u202e\u2066-\u2069]') { throw "Invalid path: $path" }
    $parts = $path.Split('/'); $prefix = ''; $parent = 0
    for ($p=0; $p -lt $parts.Length; ++$p) {
      $part = $parts[$p]
-     if ($part.Length -gt 31 -or $part -in @('.','..')) { throw "Invalid component: $part" }
+     if ($part.Length -eq 0 -or $utf8.GetByteCount($part) -gt 31 -or $part -in @('.','..')) { throw "Invalid component: $part" }
      $prefix = if ($prefix) { "$prefix/$part" } else { $part }
      if ($paths.ContainsKey($prefix)) {
        if ($p -eq $parts.Length-1 -or $entries[$paths[$prefix]-1].Kind -ne 'Directory') { throw "Duplicate/conflicting path: $prefix" }
@@ -97,28 +124,51 @@ foreach ($item in $entries) {
     $source = [IO.Path]::GetFullPath((Join-Path $root $item.Source))
     $bytes = [IO.File]::ReadAllBytes($source)
     if (!$bytes.Length -or ($bytes.Length % 4)) { throw "Binary must contain whole little-endian 32-bit words: $source" }
-    for($i=0; $i -lt $bytes.Length; $i+=4) { $exe.Add([BitConverter]::ToUInt32($bytes,$i)) }
+    [AuroraStorageHex]::Binary($exe,$bytes)
     $reserve=$exe.Count
   } elseif ($item.Kind -in @('Text','Source','Registry','Config')) {
     $type = 2
     $source = [IO.Path]::GetFullPath((Join-Path $root $item.Source))
-    $content = [IO.File]::ReadAllText($source).Replace("`r`n","`n").Replace("`r","`n")
-    foreach ($ch in $content.ToCharArray()) {
-      $v = [uint32][char]$ch
-      if ($v -ne 9 -and $v -ne 10 -and ($v -lt 32 -or $v -gt 126)) { throw "Text must be ASCII (TAB/LF allowed): $source" }
-      $exe.Add($v)
+    $utf8 = [Text.UTF8Encoding]::new($false,$true)
+    $content = $utf8.GetString([IO.File]::ReadAllBytes($source))
+    if ($item.Kind -ne 'Text') {
+      $content = $content.TrimStart([char]0xfeff).Replace("`r`n","`n").Replace("`r","`n")
+    }
+    if ($item.Kind -eq 'Registry' -and $item.Path -ceq 'sys/registry') {
+      # Resolve UID and application IDs from this build's directory order.
+      $uid=0
+      foreach ($account in $config.Accounts) {
+        ++$uid
+        $key='users/{0:00}' -f $uid
+        if ($account.Language) {
+          if ($account.Language -cnotin @('en','zh')) { throw "Invalid language for $key" }
+          $content=$content.TrimEnd([char]10)+"`n$key/account/language=$($account.Language)`n"
+        }
+        if ($account.Wallpaper) {
+          $path=[string]$account.Wallpaper
+          if (!$paths.ContainsKey('usr/explorer') -or !$path.StartsWith('/') -or !$paths.ContainsKey($path.Substring(1))) { throw "Invalid wallpaper: $path" }
+          $app='{0:000}' -f $paths['usr/explorer']
+          $content=$content.TrimEnd([char]10)+"`n$key/apps/$app/wallpaper=$path`n"
+        }
+      }
+    }
+    foreach ($v in $utf8.GetBytes($content)) {
+      if (($v -lt 32 -and $v -notin 9,10,13) -or $v -eq 127 -or ($v -gt 127 -and $item.Kind -eq 'Source')) {
+        throw "Invalid text byte for $($item.Kind): $source"
+      }
+      $exe.Add([uint32]$v)
     }
     $reserve = if ($item.ReserveWords) { [uint32]$item.ReserveWords } else { 2048 }
     if ($reserve -lt $exe.Count -or $reserve -gt 65536) { throw "Text capacity must fit text and be <=65536: $source" }
   } else { $type = 3 }
   if ([uint64]$image.Count + $reserve -gt $CapacityWords) { throw 'Storage image exceeds device capacity' }
-  [uint64]$sum = 0
-  foreach ($word in $exe) { $sum = ($sum + $word) -band [uint64]4294967295 }
+  $sum = [AuroraStorageHex]::Sum($exe)
   $index = 16 + 40 * $listing.Count
   $offset = if ($type -eq 3) { 0 } else { $image.Count }
   $image[$index] = $type; $image[$index+1] = $offset
   $image[$index+2] = $exe.Count; $image[$index+3] = [uint32]$sum
-  for ($i=0; $i -lt $name.Length; ++$i) { $image[$index+4+$i] = [uint32][char]$name[$i] }
+  $nameBytes=$utf8.GetBytes($name)
+  for ($i=0; $i -lt $nameBytes.Length; ++$i) { $image[$index+4+$i] = [uint32]$nameBytes[$i] }
   $image[$index+36] = $item.Parent; $image[$index+37] = $reserve
   $format = switch($item.Kind) { 'Executable' {1} 'Text' {if($name.EndsWith('.c')) {3} else {2}} 'Source' {3} 'Music' {4} 'Registry' {5} 'Config' {6} 'Binary' {7} 'Directory' {8} }
   $image[$index+38] = [uint32]$format
@@ -141,26 +191,14 @@ foreach ($account in $config.Accounts) {
 $header = @(0x41534653,2,16,$image.Count,$listing.Count,16,40,$dataOffset,3)
 for ($i=0; $i -lt $header.Count; ++$i) { $image[$i] = [uint32]$header[$i] }
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $output) | Out-Null
-# Format large audio images in one compiled loop instead of millions of
-# PowerShell method dispatches. The raw HEX layout stays 16 words per row.
-if (-not ('AuroraStorageHex' -as [type])) {
-  Add-Type -TypeDefinition @"
-public static class AuroraStorageHex {
-  public static void Write(string path, System.Collections.Generic.List<uint> words) {
-    using (var writer=new System.IO.StreamWriter(path,false,new System.Text.UTF8Encoding(false))) {
-      writer.Write("v2.0 raw\n");
-      for(int i=0;i<words.Count;i++) {
-        writer.Write(words[i].ToString("X8"));
-        writer.Write((i%16==15 || i==words.Count-1)?'\n':' ');
-      }
-    }
-  }
-}
-"@
-}
 [AuroraStorageHex]::Write($output,$image)
 $utf8 = New-Object Text.UTF8Encoding($false)
 $report = [ordered]@{ Format='ASFS'; Version=2; BaseAddress='0x0B000000'; Words=$image.Count;
   SHA256=(Get-FileHash -LiteralPath $output -Algorithm SHA256).Hash; Files=$listing }
 [IO.File]::WriteAllText([IO.Path]::ChangeExtension($output, '.json'), ($report | ConvertTo-Json -Depth 5) + "`n", $utf8)
 Write-Output "Built storage: $output ($($image.Count) words, $($listing.Count) entries)"
+if (!$SkipDigitalSync -and $CapacityWords -eq 16777216 -and
+    $manifestPath -eq [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../storage/programs.json')) -and
+    $output -eq [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../build/storage/storage.hex'))) {
+  & (Join-Path $PSScriptRoot 'sync-digital.ps1') -Image Storage
+}

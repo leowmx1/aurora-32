@@ -9,21 +9,23 @@
     bin/               系统命令：ls、tree、setting、ps 等
     registry           设置及文件关联
     path               PATH 配置
+    wallpapers/        公共默认壁纸
   home/
     root/              管理员的主目录，简称 ~
-      docs/            示例文档
     leowmx/            普通用户的主目录
-      src/             Tiny C 示例和编译器源码
-      music/           AM32 MIDI 和 Opus 音乐
+      文档/            示例文档和拼音输入说明
+      图片/            图片和壁纸
+      源码/             Tiny C 示例和编译器源码
+      音乐/           AM32 MIDI 和 Opus 音乐
 ```
 
-本地与远程终端分别登录和保存工作目录。登录后进入对应账户的主目录，提示符如 root@aurora:~ > 或 leowmx@aurora-remote:~/music >。使用 cd 返回自己的主目录。详见[账户和命令](user-commands.md)。
+本地与远程终端分别登录和保存工作目录。登录后进入对应账户的主目录，提示符如 root@aurora:~ > 或 leowmx@aurora-remote:~/音乐 >。使用 cd 返回自己的主目录。详见[账户和命令](user-commands.md)。
 
 ```text
 pwd
-cd docs
+cd 文档
 cat notes.txt
-cd ~/music
+cd ~/音乐
 music-player never-gonna-give-you-up.mid
 cd
 ls /usr

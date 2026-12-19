@@ -48,8 +48,9 @@ static int registry_key_valid(const aurora_word_t *key) {
 static int registry_put(registry_state *r,const aurora_word_t *key,const aurora_word_t *value) {
   if(!registry_key_valid(key)) return 0;
   aurora_word_t n=0u;
-  while(value[n] && n<127u) { if(value[n]<32u || value[n]>126u) return 0; ++n; }
-  if(value[n]) return 0;
+  utf8_state utf;utf.left=0;
+  while(n<127u && value[n]) { if(value[n]<32u || utf8_step(&utf,value[n])<0)return 0; ++n; }
+  if(value[n] || utf.left) return 0;
   int i=registry_find(r,key);
   if(i<0) {
     for(aurora_word_t j=0u;j<r->count;++j) {
@@ -65,7 +66,7 @@ static int registry_put(registry_state *r,const aurora_word_t *key,const aurora_
 static void registry_defaults(registry_state *r) {
   r->count=0u;
   #define REG_DEFAULT(k,v) (void)registry_put(r,(const aurora_word_t*)k,(const aurora_word_t*)v)
-  REG_DEFAULT("account/name","root");
+  REG_DEFAULT("account/name","root");REG_DEFAULT("security/login/language","en");
   REG_DEFAULT("security/login/local","on");REG_DEFAULT("security/login/remote","on");
   REG_DEFAULT("security/password/salt","00000000000000000000000000000000");
   REG_DEFAULT("security/password/sha256","0000000000000000000000000000000000000000000000000000000000000000");
@@ -98,12 +99,14 @@ __attribute__((noinline)) static int registry_load(void) {
       if(pos-start>63u) return 0;
     }
     if(pos==file.words) return 0;
-    registry_text[pos++]=0u;aurora_word_t value_start=pos;
+    registry_text[pos++]=0u;aurora_word_t value_start=pos;utf8_state utf;utf.left=0;
     while(pos<file.words && registry_text[pos]!='\n') {
       aurora_word_t c=registry_text[pos++];
-      if(c!='\r' && (c<32u || c>126u)) return 0;
+      if(c=='\r' && (pos==file.words || registry_text[pos]=='\n'))break;
+      if(c<32u || utf8_step(&utf,c)<0)return 0;
       if(pos-value_start>127u) return 0;
     }
+    if(utf.left)return 0;
     if(pos>value_start && registry_text[pos-1u]=='\r') registry_text[pos-1u]=0u;
     registry_text[pos++]=0u;
     const aurora_word_t *key=registry_text+start,*value=registry_text+value_start;

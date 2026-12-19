@@ -4,6 +4,12 @@
 
 本地可点击键盘或直接输入，使用 calculator -c 进入终端模式。
 
+窗口宽度达到 620 像素、高度达到 292 像素时，键盘从 22 键切换至 38 键。右侧为数字和四则运算，左侧 20 键随模式切换。进制页可直接输入 A–F、前缀、移位和按位运算符。单位页点击换算方向即可重新计算。窄窗口把二进制结果按高 16 位、低 16 位分行，宽窗口显示完整的 32 位。
+
+![全屏进制键盘和 32 位结果](expanded.png)
+
+表达式错误显示在结果区。可直接退格修改并按回车重算。
+
 源程序：[calculator.c](../../../user-programs/programs/calculator/calculator.c)。
 产物：项目根目录 `build/user/calculator/calculator.hex`；存储内 `/usr/calculator`。
 所有计算在用户态进行，不依赖浮点硬件、malloc、64 位整数 ABI 或内核数学服务。

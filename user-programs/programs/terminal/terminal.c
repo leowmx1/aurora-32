@@ -14,10 +14,10 @@ static void key(unsigned e){
 }
 static unsigned n,pos,browse,esc,prefix;
 static void line(void){
-  unsigned *r=ui_lines[(ui_head+ui_y)%ui_rows];
-  for(unsigned i=0;i<n;++i)r[prefix+i]=input[i];
-  ui_used[(ui_head+ui_y)%ui_rows]=prefix+n;
-  ui_x=prefix+pos;ui_dirty|=1u<<ui_y;
+  unsigned *r=ui_lines[(ui_head+ui_y)%UI_RING];
+  unsigned cells=utf8_cells(input,r+prefix,UI_COLS-prefix-1);
+  ui_used[(ui_head+ui_y)%UI_RING]=prefix+cells;
+  ui_x=prefix+utf8_width(input,pos);ui_dirty|=1u<<ui_y;
 }
 static void prompt(void){
   int len=wm_command(33,(unsigned)(unsigned long)output,180);
@@ -35,7 +35,7 @@ __attribute__((noreturn)) void _start(void){
   int startup=system.Arguments(input,64);
   if(startup>0 && startup<64){
     ui_write(input,startup);ui_emit(10);ui_refresh();
-    if(!wm_execute(input,0))pending=1;
+    if(!wm_execute(input,0))pending=1;else prompt();
     input[0]=0;
   }
   for(;;){
@@ -58,7 +58,7 @@ __attribute__((noreturn)) void _start(void){
           unsigned v=output[j];
           if(marker==0){
             if(v==1){marker=1;continue;}
-            if(!listed){ui_x=prefix+n;listed=1;}
+            if(!listed){ui_x=prefix+utf8_width(input,n);listed=1;}
             ui_emit(v);
           }else if(marker==1){
             if(input[64]==9)pos=v;else browse=v;
@@ -83,9 +83,30 @@ __attribute__((noreturn)) void _start(void){
       if(ui_x)ui_emit(10);
       prompt();pending=0;
     }
-    if(rd==wr){system.Sleep(22);continue;}
+    if(rd==wr){ui_idle();continue;}
+    if(ui_history_back){ui_history_back=0;ui_dirty=~0u;}
     unsigned c=keybuf[rd];rd=(rd+1)%128;
     if(c==10 && skip){skip=0;continue;}skip=c==13;
+    if(!esc && !py_len && (c==3 || c==24 || c==22)){
+      if(c==22){
+        int len=clip_get();unsigned size=0;
+        while((int)size<len && clipboard[size]>=32 && n+size<63)size++;
+        while(size && (int)size<len && (clipboard[size]&192)==128)--size;
+        for(unsigned k=n+1;k>pos;--k)input[k-1+size]=input[k-1];
+        for(unsigned k=0;k<size;k++)input[pos++]=clipboard[k];
+        n+=size;
+      }else if(n){
+        for(unsigned k=0;k<n;++k)clipboard[k]=input[k];
+        if(clip_put(n)>0 && c==24)n=pos=input[0]=0;
+      }
+      line();continue;
+    }
+    if(!esc && py_key(c)){
+      if(py_commit){input_edit(input,&n,&pos,63,0);line();}
+      UI_BOX(120,5,win_w-202,15,UI_CHROME);
+      ui_label(UI_XY(120,6),py_label(),UI_WHITE,UI_CHROME);
+      continue;
+    }
     if(c==27){esc=1;continue;}
     if(esc==1 && (c=='[' || c=='O')){esc=2;continue;}
     if(esc==2)c=c=='A'?16:c=='B'?14:c=='D'?2:c=='C'?6:c=='H'?1:c=='F'?5:0;
@@ -97,19 +118,19 @@ __attribute__((noreturn)) void _start(void){
       continue;
     }
     if(c==10 || c==13){
-      ui_x=prefix+n;
+      ui_x=prefix+utf8_width(input,n);
       input[n]=0;ui_emit(10);
       if((n==1 && *input=='q') || (n==4 && input[0]=='e' && input[1]=='x' && input[2]=='i' && input[3]=='t'))system.Exit(0);
       if(n){
         ui_refresh();
         int status=wm_execute(input,0);
         if(status<0){system.io.PutString(aurora_error_text(status));ui_emit(10);prompt();}
+        else if(status==1)prompt();
         else pending=1;
       }else prompt();
-      n=pos=browse=0;
+      n=pos=browse=0;input[0]=0;
     }else {
-      unsigned state=aurora_edit_word(input,n+65536*pos,63,c);
-      n=state%65536;pos=state/65536;
+      input_edit(input,&n,&pos,63,c);
       input[n]=0;line();
     }
   }

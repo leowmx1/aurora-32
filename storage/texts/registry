@@ -1,5 +1,6 @@
 AURORA-REGISTRY 1
 account/name=root
+security/login/language=en
 security/login/local=on
 security/login/remote=on
 security/password/salt=00000000000000000000000000000000

@@ -185,7 +185,7 @@ static void number(unsigned y,unsigned n,int old){
   if(n==(unsigned)old)return;
   unsigned digits[7];digits[6]=0;
   for(int i=5;i>=0;i--){digits[i]=48+n%10;n/=10;}
-  ui_label(UI_XY(left-110,y),(const char*)digits,UI_WHITE,WELL);
+  UI_CENTER(left-126,y,106,(const char*)digits,UI_WHITE,WELL);
 }
 static void screen_begin(void){
   side=(win_h-44)/40*2;
@@ -196,14 +196,14 @@ static void screen_begin(void){
   UI_BOX(left,top,side*10,side*20,WELL);
   UI_BOX(left-126,top,106,126,WELL);
   UI_BOX(left-126,top,106,3,UI_TINT);
-  ui_label(UI_XY(left-110,top+14),"SCORE",UI_TINT,WELL);
-  ui_label(UI_XY(left-110,top+74),"LINES",UI_GOLD,WELL);
+  UI_CENTER(left-126,top+14,106,Z_SCORE,UI_TINT,WELL);
+  UI_CENTER(left-126,top+74,106,Z_LINES,UI_GOLD,WELL);
   UI_BOX(rack,top,108,128,WELL);
   UI_BOX(rack,top,108,3,UI_GOLD);
-  ui_label(UI_XY(rack+16,top+14),"NEXT",UI_GOLD,WELL);
-  ui_label(UI_XY(rack,top+146),"SPACE  TURN",UI_WHITE,BG);
-  ui_label(UI_XY(rack,top+166),"A / D  MOVE",UI_WHITE,BG);
-  ui_label(UI_XY(rack,top+186),"W      DROP",UI_WHITE,BG);
+  UI_CENTER(rack,top+14,108,Z_NEXT_MORE_MORE,UI_GOLD,WELL);
+  ui_label(UI_XY(rack,top+146),Z_SPACE_TURN,UI_WHITE,BG);
+  ui_label(UI_XY(rack,top+166),Z_A_D_MOVE,UI_WHITE,BG);
+  ui_label(UI_XY(rack,top+186),Z_W_DROP,UI_WHITE,BG);
 }
 static void draw(void) {
   for(int i=0;i<200;++i) canvas[i]=board[i];
@@ -242,7 +242,7 @@ static void draw(void) {
   int state=!started?0:paused?1:2;
   if(state!=shown_pause){
     UI_BOX(left-126,top+150,106,30,UI_TINT);
-    ui_label(UI_XY(left-117,top+159),!started?"SPACE START":paused?"P   RESUME":"  PLAYING",UI_NAV,UI_TINT);
+    UI_CENTER(left-126,top+159,106,!started?Z_SPACE_START:paused?Z_P_RESUME:Z_PLAYING,UI_NAV,UI_TINT);
     shown_pause=state;
   }
   if(next_kind!=shown_next){
